@@ -61,7 +61,7 @@ var SCHEMA = {
         vzorec: '=ARRAYFORMULA(IF((A2:A="")+(F2:F=""),,IF(F2:F<COUNTIF(\'Účasti\'!B2:B,A2:A),0,F2:F-COUNTIF(\'Účasti\'!B2:B,A2:A))))' }
     ],
     ukazka: [
-      [1, '2022-12-07', 'konal se', '', '', 12, 9, 3, 7, 5, true, '', 'UKÁZKOVÝ ŘÁDEK – smaž']
+      [1, '2023-01-04', 'konal se', '', '', 12, 9, 3, 7, 5, true, '', 'UKÁZKOVÝ ŘÁDEK – smaž']
     ]
   },
 

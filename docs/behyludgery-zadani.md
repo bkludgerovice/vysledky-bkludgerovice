@@ -123,3 +123,6 @@ Aplikace bude nová karta #BehyLudgery na webu vysledky.bkludgerovice.cz (tento 
 10. **Sloučení hosta** přes sloupec „Sloučit do ID“.
 11. **Frontend je čisté HTML/CSS/JS bez build kroku** (stejně jako `fotky.html`), ne Astro – nasazení stávajícího webu zůstává beze změny.
 12. **Okno zápisu 16:45–17:45** pro obě aktivity (hodnoty v listu Nastavení).
+13. **Historie:** ruční tabulka neexistuje, jen fotky očíslované podle výběhů. Výběhy se konají každou středu bez vynechání od **4. 1. 2023 (č. 1)**; č. 205 = 2. 12. 2026. Číslo výběhu = počet týdnů od 4. 1. 2023 + 1. Počty z fotek a odkazy doplní admin do listu Výběhy.
+14. **„Najdi se na fotce“:** jména k historickým výběhům doplní sami členové v aplikaci tlačítkem „Byl/a jsem tam“ (zdroj fotka, km jako odhad, ne víc lidí, než je na fotce; admin může opravit). Odznak Pamětník.
+

@@ -13,6 +13,8 @@ function onOpen() {
     .addSeparator()
     .addItem('Doplnit ID a výchozí hodnoty členům', 'doplnitIdClenum')
     .addItem('Zkontrolovat seznam členů', 'zkontrolovatClenyMenu')
+    .addSeparator()
+    .addItem('Vygenerovat výběhy do dneška', 'vygenerovatVybehy')
     .addToUi();
 }
 
@@ -175,6 +177,9 @@ function vychoziNastaveni() {
 
     ['Sezóna', 'sezona', 'kalendářní rok', 'Sezóna = 1. 1. – 31. 12.'],
 
+    ['Historie', 'prvni_vybeh_datum', '2023-01-04', 'Datum výběhu č. 1 (RRRR-MM-DD). Od té doby se konal každou středu, číslo se z data dopočítá.'],
+    ['Historie', 'prvni_vybeh_cislo', '1', 'Číslo prvního výběhu.'],
+
     ['Body', 'body_ucast', '10', 'Body za každou účast.'],
     ['Body', 'body_km', '1', 'Body za každý zadaný kilometr (odhadnuté km z historie se počítají také).'],
     ['Body', 'body_serie_od', '4', 'Od kolikáté středy v řadě se přidává bonus za sérii.'],
@@ -243,6 +248,7 @@ function vychoziOdznaky() {
   o.push(['privedl', 'Přiveď parťáka', 'speciální', 'celkem', 1, 0, '📣', 'Přivedl/a jsi nového člověka a ten má aspoň 3 účasti.']);
   o.push(['obojzivelnik', 'Obojživelník', 'speciální', 'celkem', 5, 20, '🔁', 'Aspoň 5× běh a 5× Nordic walking.']);
   o.push(['fotograf', 'Fotograf', 'speciální', 'celkem', 1, 10, '📸', 'Admin schválil tvou fotku z výběhu.']);
+  o.push(['pametnik', 'Pamětník', 'speciální', 'celkem', 10, 20, '🗂️', 'Našel/našla ses na 10 historických fotkách (Najdi se na fotce).']);
   o.push(['navrat', 'Návrat', 'speciální', 'celkem', 8, 10, '↩️', 'Vrátil/a ses po pauze delší než 8 týdnů.']);
   return o.map(function (r) { return r.concat([true]); });
 }
