@@ -21,17 +21,17 @@ for (let c = 191; c <= 200; c++) ucast(c, 'M001');   // 10 v řadě, 26. 8. – 
 const z = get({ akce: 'zebricek', cas: '2026-12-10T09:00' });
 const jana = z.lide.find(l => l.j === 'Jana Zkušební'), petr = z.lide.find(l => l.j === 'Petr Pokusný');
 const ma = (l, k) => l.o.includes(k);
-['ucast-beh-1', 'ucast-beh-10', 'km-beh-50', 'serie-4', 'serie-8', 'jubilejni', 'cely-mesic', 'privedl'].forEach(k => assert(ma(jana, k), 'Jana má ' + k));
+['prvni', 'ucast-beh-1', 'ucast-beh-10', 'km-beh-50', 'serie-4', 'serie-8', 'jubilejni', 'cely-mesic', 'privedl'].forEach(k => assert(ma(jana, k), 'Jana má ' + k));
 assert(!ma(jana, 'serie-12') && !ma(jana, 'navrat') && !ma(jana, 'km-beh-100'), 'Jana nemá série 12, návrat, 100 km');
-// body: 10× (10 + 8 km) = 180, série od 4.: 7 × 5 = 35, odznaky 10+10+20+20+40+10+15+0 = 125, parťák 20 → 360
-assert(jana.b === 360, 'Jana body 360 – ' + jana.b);
-assert(jana.u === 'Středeční pravidelník' && jana.r[2026].p === 360, 'úroveň podle bodů, body za sezónu');
+// body: 10× (10 + 8 km) = 180, série od 4.: 7 × 5 = 35, odznaky 5+10+10+20+20+40+10+15+0 = 130, parťák 20 → 365
+assert(jana.b === 365, 'Jana body 365 – ' + jana.b);
+assert(jana.u === 'Středeční pravidelník' && jana.r[2026].p === 365, 'úroveň podle bodů, body za sezónu');
 assert(ma(petr, 'navrat') && ma(petr, 'jubilejni') && !ma(petr, 'privedl'), 'Petr: návrat a jubilejní');
 assert(z.odznaky['serie-4'][1] === '🔥' && z.urovne.length >= 2, 'katalog odznaků a úrovně pro web');
 
 const m = get({ akce: 'moje', clen: 'M001', cas: '2026-10-28T20:00' });   // večer výběhu 200
 const h = m.hodnoceni;
-assert(h && h.body === 360 && h.dalsi.nazev === 'Ludgeřovická stálice' && h.dalsi.body === 400, 'moje: body a další úroveň');
+assert(h && h.body === 365 && h.dalsi.nazev === 'Ludgeřovická stálice' && h.dalsi.body === 400, 'moje: body a další úroveň');
 assert(h.dnes.map(x => x.kod).join() === 'ucast-beh-10,jubilejni,privedl', 'moje: dnes získané odznaky – ' + h.dnes.map(x => x.kod));
 assert(h.blizko.length && h.blizko[0].ma <= h.blizko[0].cil && h.blizko.every(x => x.nazev), 'moje: nejbližší odznaky s průběhem');
 g('Odznaky', 2, 9).v = false;   // vypnutý odznak (ucast-beh-1) se nepočítá

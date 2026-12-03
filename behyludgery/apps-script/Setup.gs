@@ -25,6 +25,7 @@ function onOpen() {
     .addItem('Zrušit klíč pro fotky', 'zrusitKlicFotek')
     .addItem('Vyzkoušet fotky na webu', 'vyzkousetNahledFotky')
     .addSeparator()
+    .addItem('Schválit čekající hosty', 'schvalitHosty')
     .addItem('Zapnout režim trenéra (nový klíč)', 'zapnoutRezimTrenera')
     .addItem('Vypnout režim trenéra', 'vypnoutRezimTrenera')
     .addToUi();
@@ -257,6 +258,7 @@ function vychoziOdznaky() {
     o.push(['serie-' + n, n + (n < 5 ? ' středy' : ' střed') + ' v řadě', 'série', 'celkem', n, n * 5, '🔥',
       n + ' konaných výběhů v řadě bez vynechání. Zrušená středa sérii nepřeruší.']);
   });
+  o.push(['prvni', 'První výběh', 'speciální', 'celkem', 1, 5, '🌱', 'Vítej na #BehyLudgery! Tvoje první středa s námi.']);
   o.push(['zimni', 'Zimní drsňák', 'speciální', 'celkem', 8, 30, '❄️', 'Aspoň 8 účastí v jedné zimě (prosinec–únor).']);
   o.push(['cely-mesic', 'Celý měsíc', 'speciální', 'celkem', '', 15, '📅', 'Všechny konané středy v jednom kalendářním měsíci.']);
   o.push(['jubilejni', 'Jubilejní výběh', 'speciální', 'celkem', 50, 10, '🎉', 'Účast na jubilejním výběhu (každý 50. – 250., 300. …).']);
@@ -388,4 +390,23 @@ function pad_(n, d) { var s = String(n); while (s.length < d) s = '0' + s; retur
 function oznamit_(text) {
   try { SpreadsheetApp.getUi().alert(text); } catch (e) { Logger.log(text); }
   return text;
+}
+
+/**
+ * Menu: všechny hosty se stavem „host_čeká“ přepne na „host_schválen“ (objeví se v žebříčku).
+ * Před potvrzením ukáže seznam jmen – duplicitu raději nejdřív slouč (Sloučit do ID + Stav = sloučen).
+ */
+function schvalitHosty() {
+  var ui = SpreadsheetApp.getUi(), list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SCHEMA.clenove.nazev);
+  var c = sloupce_(SCHEMA.clenove), n = posledniRadek_(list) - 1;
+  if (n < 1) { ui.alert('Seznam členů je prázdný.'); return; }
+  var data = list.getRange(2, 1, n, SCHEMA.clenove.sloupce.length).getValues(), cekaji = [];
+  data.forEach(function (r, i) { if (r[c.stav] === 'host_čeká') cekaji.push(i); });
+  if (!cekaji.length) { ui.alert('Žádný host nečeká na schválení.'); return; }
+  var jmena = cekaji.map(function (i) { return '• ' + data[i][c.jmeno] + ' (' + data[i][c.id] + ')'; }).join('\n');
+  var o = ui.alert('Schválit hosty (' + cekaji.length + ')', jmena + '\n\nJe někdo z nich už v seznamu pod jiným jménem? Toho nejdřív slouč (Sloučit do ID + Stav = sloučen).\n\nSchválit všechny?', ui.ButtonSet.YES_NO);
+  if (o !== ui.Button.YES) return;
+  cekaji.forEach(function (i) { list.getRange(i + 2, c.stav + 1).setValue('host_schválen'); });
+  smazatMezipameti_();
+  ui.alert('Schváleno hostů: ' + cekaji.length + '. V žebříčku budou do pár minut.');
 }

@@ -86,6 +86,10 @@ function zpracovat_(p, test) {
       var host = pripravitHosta_(p.jmeno, aktivita, stav, test);
       if (!host.ok) return host;
       clen = host.clen;
+      if (clen.novy && p.pozval) {   // kdo hosta přivedl – jen existující veřejný člen
+        var kdo = najitClena_(String(p.pozval).trim());
+        if (kdo && kdo.id !== clen.id && (kdo.stav === 'člen' || kdo.stav === 'host_schválen')) clen.pozval = kdo.id;
+      }
     } else {
       clen = najitClena_(String(p.clen || '').trim());
       if (!clen) return { ok: false, kod: 'neznamy_clen', zprava: 'Tohle jméno v seznamu není. Vyber ho znovu, nebo se zapiš jako nový účastník.' };
@@ -290,6 +294,7 @@ function ulozitHosta_(clen) {
   var r = SCHEMA.clenove.sloupce.map(function () { return ''; });
   r[c.id] = clen.id; r[c.jmeno] = clen.jmeno; r[c.aktivita] = clen.aktivita; r[c.stav] = 'host_čeká';
   r[c.aktivni] = true; r[c.fotka_skryta] = false; r[c.pridano] = new Date(); r[c.poznamka] = 'Zapsal/a se sám/sama přes QR';
+  if (clen.pozval) r[c.pozval] = clen.pozval;
   list.getRange(posledniRadek_(list) + 1, 1, 1, r.length).setValues([r]);
   CacheService.getScriptCache().remove(CACHE_CLENOVE);
 }

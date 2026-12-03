@@ -227,6 +227,9 @@ footer a{color:inherit}
       <input id="hostJmeno" class="pole" type="text" autocomplete="name" autocapitalize="words" maxlength="60" placeholder="např. Jana Nováková" required>
       <p class="muted" style="font-size:15px;margin-top:6px">Celé jméno, žádnou přezdívku – podle něj tě najdeme v žebříčku.</p>
       <fieldset class="aktivita" id="hostAktivita"></fieldset>
+      <label class="popis" for="hostPozval">Kdo tě k nám přivedl? <span class="muted" style="font-weight:400">(nepovinné)</span></label>
+      <select id="hostPozval" class="pole"><option value="">Nikdo, přišel/přišla jsem sám/sama</option></select>
+      <p class="muted" style="font-size:15px;margin-top:6px">Kdo tě přivedl, dostane odznak 📣 Přiveď parťáka, až budeš mít 3 účasti.</p>
       <label class="zapamatovat"><input type="checkbox" id="hostPamatovat" checked> Zapamatovat si mě na tomto telefonu</label>
       <button class="hlavni" id="btnHost" type="submit">Jsem tady</button>
       <div id="hostHlaska"></div>
@@ -370,6 +373,9 @@ footer a{color:inherit}
     $('hostJmeno').value = $('hledat').value.trim().indexOf(' ') > 0 ? $('hledat').value.trim() : '';
     $('hostPamatovat').checked = !jinyClovek;
     vykreslitAktivitu($('hostAktivita'), 'aktHost', 'běh', stav ? stav.nw : false);
+    var sel = $('hostPozval'), pr = sel.value; while (sel.options.length > 1) sel.remove(1);
+    (clenove || []).slice().sort(function (a, b) { return a.jmeno.localeCompare(b.jmeno, 'cs'); }).forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.jmeno; sel.appendChild(o); });
+    sel.value = pr;
     hlaska('hostHlaska', '');
     ukaz('vHost');
     setTimeout(function () { $('hostJmeno').focus(); }, 50);
@@ -478,7 +484,7 @@ footer a{color:inherit}
     e.preventDefault();
     var jmeno = $('hostJmeno').value.replace(/\s+/g, ' ').trim();
     if (jmeno.split(' ').length < 2) { hlaska('hostHlaska', 'Napiš prosím jméno i příjmení (např. Jana Nováková).'); return; }
-    zapsat({ akce: 'host', jmeno: jmeno, aktivita: vybranaAktivita($('hostAktivita')) }, 'hostHlaska', $('hostPamatovat').checked);
+    zapsat({ akce: 'host', jmeno: jmeno, aktivita: vybranaAktivita($('hostAktivita')), pozval: $('hostPozval').value }, 'hostHlaska', $('hostPamatovat').checked);
   });
   $('btnDalsi').addEventListener('click', function () { zobrazVyber(true); });
   $('btnZpetDomu').addEventListener('click', function () { jinyClovek = false; kdo = ja; zobrazZnameho(); });
