@@ -127,3 +127,4 @@ Aplikace bude nová karta #BehyLudgery na webu vysledky.bkludgerovice.cz (tento 
 14. **„Najdi se na fotce“:** jména k historickým výběhům doplní sami členové v aplikaci tlačítkem „Byl/a jsem tam“ (zdroj fotka, km jako odhad, ne víc lidí, než je na fotce; admin může opravit). Odznak Pamětník.
 
 15. **Nordic walking** chodí (nepravidelně) od **10. 4. 2024 = výběh č. 67**; v Nastavení `nw_od_cisla = 67`. Počty NW z historie nejsou známé – NW účasti do historie doplní sami členové přes „Najdi se na fotce“. Fotky výběhů jsou na Google Drive (200 z 205, chybí 53, 54, 58, 95, 102).
+16. **Kilometry (Fáze 8):** připomínka doplnit km **jen na stránce zápisu**, žádné e-maily. Km si člen zadá sám **na důvěru**, do 7 dní po výběhu. Kdo se na místě zapomněl zapsat, doplní účast sám **týž den do půlnoci** (poznámka „Zapsáno dodatečně“). Počty lidí ve Výběhech doplňuje večerní přepočet ze zápisů, admin je jen zvyšuje podle fotky. Strava/Garmin až ve Fázi 15.

@@ -16,6 +16,7 @@ function makeSheet(name){
       const each=f=>{for(let i=0;i<nr;i++)for(let j=0;j<nc;j++)f(cell(i,j),i,j)};
       const rg={
         getValues(){const o=[];for(let i=0;i<nr;i++){const row=[];for(let j=0;j<nc;j++)row.push(cell(i,j).v);o.push(row)}return o},
+        setValue(v){ each(x=>{x.v=v; delete x.f}); return rg},
         setValues(v){ if(v.length!==nr||v[0].length!==nc) throw new Error(`setValues size ${v.length}x${v[0].length} vs ${nr}x${nc}`); each((x,i,j)=>{x.v=v[i][j]; delete x.f}); return rg},
         getFormula(){return cell(0,0).f||''}, setFormula(f){cell(0,0).f=f; return rg},
         getNote(){return cell(0,0).note||''}, setNote(n){cell(0,0).note=n; return rg},
@@ -42,7 +43,8 @@ const ctx={ SpreadsheetApp:{ getActiveSpreadsheet:()=>ss, getUi(){throw new Erro
   DriveApp:{ getFolderById(id){ if(id!=='SLOZKA') throw new Error('nenalezeno'); return mockSlozka; } },
   Utilities:{ formatDate(d,tz,f){ const p=n=>String(n).padStart(2,'0');
     const o=-d.getTimezoneOffset();
-    const map={'yyyy-MM-dd':()=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),
+    const map={'yyyy':()=>String(d.getFullYear()),
+      'yyyy-MM-dd':()=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),
       'd. M. yyyy':()=>d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear(),
       'd. M. yyyy HH:mm':()=>d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes()),
       'd. M.':()=>d.getDate()+'. '+(d.getMonth()+1)+'.',

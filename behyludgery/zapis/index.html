@@ -108,6 +108,24 @@ label.popis{display:block;font-weight:600;margin-bottom:6px}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.fajfka{animation:none}}
 
+.kmkarta{border-width:2px}
+.kmkarta.ceka{border-color:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 12%,transparent)}
+.kmradek{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.kmradek:first-of-type{border-top:0}
+.kmradek .co{font-weight:600;line-height:1.25}
+.kmradek .co small{display:block;font-weight:500;color:var(--muted);font-size:14px}
+.kmradek .hodnota{font-family:var(--display);font-weight:800;font-size:22px;white-space:nowrap}
+.kmradek .hodnota.odhad{color:var(--muted)}
+.kmform{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.kmform input{flex:1;min-width:0;min-height:50px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:20px;background:var(--paper);text-align:right}
+.kmform input:focus{outline:none;border-color:var(--red)}
+.kmform .jedn{font-weight:700}
+.kmform button{min-height:50px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;padding:0 18px;cursor:pointer;font-size:17px}
+.kmform button:disabled{opacity:.6}
+.kmok{grid-column:1/-1;color:var(--ok);font-weight:700;font-size:15px}
+.kmchyba{grid-column:1/-1;color:var(--red-deep);font-weight:600;font-size:15px}
+.souhrn{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.souhrn span{background:var(--soft);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px}
 .nacitani{display:inline-block;width:22px;height:22px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:toc .8s linear infinite}
 @keyframes toc{to{transform:rotate(360deg)}}
 
@@ -137,10 +155,20 @@ footer a{color:inherit}
     <h2>Ahoj, <span id="znamyJmeno"></span>!</h2>
     <fieldset class="aktivita" id="znamyAktivita"></fieldset>
     <button class="hlavni" id="btnTady" type="button">Jsem tady</button>
+    <p class="muted" id="pozdeInfo" hidden style="margin:10px 0 0;font-size:15px">Zapomněl/a ses na místě zapsat? Dnes do půlnoci to jde ještě doplnit.</p>
     <div id="znamyHlaska"></div>
     <div class="radek">
       <button class="odkaz" id="btnNejsemTo" type="button">Nejsem to já</button>
     </div>
+  </section>
+
+  <!-- 1b) Moje kilometry (jen pro zapamatovaného člověka) -->
+  <section id="vKm" class="card kmkarta" hidden aria-live="polite">
+    <p class="vybeh">Moje kilometry</p>
+    <h2 id="kmNadpis">Moje kilometry</h2>
+    <p class="muted" id="kmPopis"></p>
+    <div id="kmSeznam"></div>
+    <div class="souhrn" id="kmSouhrn"></div>
   </section>
 
   <!-- 2) Výběr jména -->
@@ -178,12 +206,13 @@ footer a{color:inherit}
     <p id="hotovoText"></p>
     <p class="cislo" id="hotovoCislo"></p>
     <p class="muted" id="hotovoKm"></p>
+    <button class="vedlejsi" id="btnZpetDomu" type="button" hidden>Hotovo – moje kilometry</button>
     <button class="vedlejsi" id="btnDalsi" type="button">Zapsat někoho dalšího</button>
   </section>
 </main>
 
 <footer>
-  <p>Ukládáme jen jméno, aktivitu a čas zápisu. Veřejně se zobrazí jméno, počet účastí, kilometry a odznaky – nikdy e-mail ani kontakt. Telefon si pamatuje jen tvé jméno, nic dalšího.</p>
+  <p>Ukládáme jen jméno, aktivitu, čas zápisu a kilometry. Veřejně se zobrazí jméno, počet účastí, kilometry a odznaky – nikdy e-mail ani kontakt. Telefon si pamatuje jen tvé jméno, nic dalšího.</p>
   <p><a href="../../">Výsledky závodů BK Ludgeřovice</a></p>
 </footer>
 
@@ -196,7 +225,7 @@ footer a{color:inherit}
   var CAS = url.get('cas') || '';            // simulovaný čas jen pro zkoušku, např. 2026-12-09T17:10
   var KLIC_JA = 'behy-ja', KLIC_CLENOVE = 'behy-clenove';
 
-  var stav = null, clenove = [], ja = nacist(KLIC_JA), kdo = ja, jinyClovek = false, odesilam = false;
+  var stav = null, clenove = [], ja = nacist(KLIC_JA), kdo = ja, jinyClovek = false, odesilam = false, moje = null;
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------- úložiště telefonu (může být zakázané) ---------- */
@@ -209,8 +238,8 @@ footer a{color:inherit}
   function krestni(j) { return String(j || '').split(' ')[0]; }
 
   /* ---------- API ---------- */
-  function apiGet(akce) {
-    var q = '?akce=' + encodeURIComponent(akce) + (TEST && CAS ? '&cas=' + encodeURIComponent(CAS) : '');
+  function apiGet(akce, dalsi) {
+    var q = '?akce=' + encodeURIComponent(akce) + (dalsi || '') + (TEST && CAS ? '&cas=' + encodeURIComponent(CAS) : '');
     return fetch(API + q, { cache: 'no-store' }).then(function (r) { return r.json(); });
   }
   function apiPost(data) {
@@ -238,6 +267,7 @@ footer a{color:inherit}
   /* ---------- obrazovky ---------- */
   function ukaz(id) {
     ['vZnamy', 'vVyber', 'vHost', 'vHotovo'].forEach(function (v) { $(v).hidden = v !== id; });
+    zobrazKm();
     window.scrollTo(0, 0);
   }
   function hlaska(el, text, typ) { $(el).innerHTML = text ? '<div class="hlaska ' + (typ || 'chyba') + '" role="alert"></div>' : ''; if (text) $(el).firstChild.textContent = text; }
@@ -254,13 +284,21 @@ footer a{color:inherit}
     $('znamyVybeh').textContent = stav.vybeh ? 'Výběh č. ' + stav.vybeh + ' · ' + stav.datum : '';
     nastavTlacitka();
   }
+  function dnesZapsan() { return !jinyClovek && moje && moje.ucasti.some(function (u) { return u.dnes; }); }
+  function bylJsem(rod) { return rod === 'z' ? 'Byla jsem tam' : rod === 'm' ? 'Byl jsem tam' : 'Byl/a jsem tam'; }
   function nastavTlacitka() {
-    var otevreno = stav && stav.otevreno;
+    if (odesilam) return;
+    var otevreno = stav && stav.otevreno, pozde = stav && !stav.otevreno && stav.dodatecne;
+    var rod = !jinyClovek && moje && moje.clen ? moje.clen.rod : '';
     [$('btnTady'), $('btnHost')].forEach(function (b) {
-      if (odesilam) return;
-      b.disabled = !otevreno;
-      b.textContent = otevreno ? 'Jsem tady' : (stav ? 'Zápis je zavřený' : 'Načítám…');
+      b.disabled = !(otevreno || pozde);
+      b.textContent = otevreno ? 'Jsem tady' : pozde ? bylJsem(b.id === 'btnTady' ? rod : '') + ' – zapsat' : (stav ? 'Zápis je zavřený' : 'Načítám…');
+      b.style.fontSize = pozde ? '24px' : '';
     });
+    if (dnesZapsan() && stav && stav.vybeh) { $('btnTady').disabled = true; $('btnTady').textContent = '✓ Dnes jsi ' + (moje.clen.rod === 'z' ? 'zapsaná' : moje.clen.rod === 'm' ? 'zapsaný' : 'zapsaný/á'); }
+    $('pozdeInfo').hidden = !pozde || dnesZapsan();
+    $('pozdeInfo').textContent = (rod === 'z' ? 'Zapomněla ses' : rod === 'm' ? 'Zapomněl ses' : 'Zapomněl/a ses') + ' na místě zapsat? Dnes do půlnoci to jde ještě doplnit.';
+    $('znamyAktivita').hidden = !!stav && (dnesZapsan() || !(otevreno || pozde));
   }
 
   function zobrazZnameho() {
@@ -270,6 +308,8 @@ footer a{color:inherit}
     var posledni = kdo.posledni || kdo.aktivita;
     vykreslitAktivitu($('znamyAktivita'), 'aktZnamy', posledni, stav ? stav.nw : false);
     hlaska('znamyHlaska', '');
+    if (!jinyClovek && (!moje || moje.clen.id !== kdo.id)) { moje = null; nacistMoje(); }
+    nastavTlacitka();
     ukaz('vZnamy');
   }
   function zobrazVyber(jiny) {
@@ -324,7 +364,8 @@ footer a{color:inherit}
   /* ---------- zápis ---------- */
   function zapsat(data, hlaskaEl, pamatovat) {
     if (odesilam) return;
-    if (!stav || !stav.otevreno) { hlaska(hlaskaEl, (stav && stav.zprava) || 'Zápis je teď zavřený.'); return; }
+    if (!stav || !(stav.otevreno || stav.dodatecne)) { hlaska(hlaskaEl, (stav && stav.zprava) || 'Zápis je teď zavřený.'); return; }
+    if (!stav.otevreno) data.dodatecne = true;
     odesilam = true;
     var tl = hlaskaEl === 'hostHlaska' ? $('btnHost') : $('btnTady');
     var puvodni = tl.textContent;
@@ -338,9 +379,10 @@ footer a{color:inherit}
           ja.id = o.clen.id; ja.jmeno = o.clen.jmeno; if (o.clen.osloveni) ja.osloveni = o.clen.osloveni; ja.posledni = o.aktivita; ulozit(KLIC_JA, ja);   // sloučený člen → nové ID
         }
         hotovo(o);
+        if (ja && kdo && kdo.id === ja.id) nacistMoje();
         return;
       }
-      if (o.kod === 'uz_zapsan') { hotovo(o, true); return; }
+      if (o.kod === 'uz_zapsan') { hotovo(o, true); if (ja) nacistMoje(); return; }
       if (o.kod === 'mimo_okno' && o.stav) { stav = o.stav; zobrazStav(); }
       if (o.kod === 'neznamy_clen' && ja && data.clen === ja.id) { ja = kdo = null; ulozit(KLIC_JA, null); }
       hlaska(hlaskaEl, o.zprava || 'Něco se pokazilo.');
@@ -356,7 +398,8 @@ footer a{color:inherit}
     $('hotovoNadpis').textContent = uz ? 'Už máš hotovo' : (o.test ? 'Zkouška prošla' : 'Zapsáno!');
     $('hotovoText').textContent = o.zprava || '';
     $('hotovoCislo').textContent = o.vybeh ? 'Výběh č. ' + o.vybeh + (o.aktivita ? ' · ' + popisAkt(o.aktivita) : '') : '';
-    $('hotovoKm').textContent = !uz && o.km ? 'Kilometry zatím odhadem ≈ ' + String(o.km).replace('.', ',') + ' km, upřesníš večer.' : '';
+    $('hotovoKm').textContent = !uz && o.km ? 'Kilometry zatím odhadem ≈ ' + String(o.km).replace('.', ',') + ' km. Po doběhu sem znovu zajdi (nebo naskenuj QR) a doplň skutečné.' : '';
+    $('btnZpetDomu').hidden = !ja || jinyClovek;
     if (o.novyHost) $('hotovoKm').textContent += (o.km ? ' ' : '') + 'Vítej poprvé! Trenér tvé jméno ještě potvrdí.';
     ukaz('vHotovo');
     if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
@@ -391,10 +434,81 @@ footer a{color:inherit}
     zapsat({ akce: 'host', jmeno: jmeno, aktivita: vybranaAktivita($('hostAktivita')) }, 'hostHlaska', $('hostPamatovat').checked);
   });
   $('btnDalsi').addEventListener('click', function () { zobrazVyber(true); });
+  $('btnZpetDomu').addEventListener('click', function () { jinyClovek = false; kdo = ja; zobrazZnameho(); });
+
+  /* ---------- kilometry ---------- */
+  function cislo(km) { return km === '' || km == null ? '' : String(Math.round(km * 100) / 100).replace('.', ','); }
+  function nacistMoje() {
+    var id = kdo && kdo.id;
+    if (!id || jinyClovek) return;
+    apiGet('moje', '&clen=' + encodeURIComponent(id)).then(function (o) {
+      if (!o || !o.ok || !kdo || kdo.id !== id) return;
+      moje = o; zobrazKm(); nastavTlacitka();
+    }).catch(function () {});
+  }
+  function zobrazKm() {
+    var karta = $('vKm');
+    var videt = !$('vZnamy').hidden && !jinyClovek && moje && moje.ucasti.length > 0;
+    karta.hidden = !videt;
+    if (!videt) return;
+    var rod = moje.clen.rod, cekajici = moje.ucasti.filter(function (u) { return u.lzeUpravit && u.odhad; });
+    var dnes = moje.ucasti.filter(function (u) { return u.dnes; })[0];
+    var sloveso = function (akt) { return akt === 'NW' ? (rod === 'z' ? 'ušla' : rod === 'm' ? 'ušel' : 'ušel/a') : (rod === 'z' ? 'uběhla' : rod === 'm' ? 'uběhl' : 'uběhl/a'); };
+    var po = stav && !stav.otevreno;
+    if (dnes && dnes.odhad && po) $('kmNadpis').textContent = 'Kolik jsi dnes ' + sloveso(dnes.aktivita) + '?';
+    else if (cekajici.length) $('kmNadpis').textContent = 'Doplň kilometry';
+    else $('kmNadpis').textContent = 'Moje účasti';
+    $('kmPopis').textContent = cekajici.length ? 'Šedé ≈ je jen odhad podle trasy. Napiš skutečné km z hodinek nebo aplikace – jde to do 7 dní po výběhu.' : '';
+    karta.classList.toggle('ceka', cekajici.length > 0 && (!dnes || !dnes.odhad || po));
+    var box = $('kmSeznam'); box.innerHTML = '';
+    moje.ucasti.forEach(function (u) {
+      var r = document.createElement('div'); r.className = 'kmradek'; r.setAttribute('data-ucast', u.id);
+      r.innerHTML = '<div class="co"></div><div class="hodnota"></div>';
+      r.firstChild.innerHTML = '<span></span><small></small>';
+      r.firstChild.firstChild.textContent = (u.dnes ? 'Dnes · ' : '') + 'výběh č. ' + u.vybeh;
+      r.firstChild.lastChild.textContent = u.datum + ' · ' + popisAkt(u.aktivita);
+      r.lastChild.textContent = u.km === '' ? '–' : (u.odhad ? '≈ ' : '') + cislo(u.km) + ' km';
+      if (u.odhad) r.lastChild.classList.add('odhad');
+      if (u.lzeUpravit) {
+        var f = document.createElement('form'); f.className = 'kmform'; f.noValidate = true;
+        f.innerHTML = '<input type="text" inputmode="decimal" autocomplete="off" aria-label="Kilometry, výběh č. ' + u.vybeh + '">' +
+          '<span class="jedn">km</span><button type="submit">' + (u.odhad ? 'Uložit' : 'Opravit') + '</button>';
+        var inp = f.querySelector('input');
+        if (u.odhad) inp.placeholder = u.km === '' ? 'např. 8,5' : '≈ ' + cislo(u.km); else inp.value = cislo(u.km);
+        f.addEventListener('submit', function (e) { e.preventDefault(); ulozitKm(u, f, r); });
+        r.appendChild(f);
+      }
+      box.appendChild(r);
+    });
+    var s = moje.souhrn;
+    $('kmSouhrn').innerHTML = '';
+    [['Letos', s.letosUcasti + '× · ' + cislo(s.letosKm) + ' km'], ['Celkem', s.ucasti + '× · ' + cislo(s.km) + ' km']].forEach(function (x) {
+      var sp = document.createElement('span'); sp.textContent = x[0] + ': ' + x[1]; $('kmSouhrn').appendChild(sp);
+    });
+  }
+  function ulozitKm(u, f, r) {
+    var inp = f.querySelector('input'), btn = f.querySelector('button');
+    var stara = r.querySelector('.kmok, .kmchyba'); if (stara) stara.remove();
+    var hodnota = inp.value.trim().replace(',', '.');
+    var zprava = function (cls, text) { var p = document.createElement('div'); p.className = cls; p.textContent = text; r.appendChild(p); };
+    if (!hodnota || isNaN(+hodnota)) { zprava('kmchyba', 'Napiš číslo, např. 8,5.'); inp.focus(); return; }
+    btn.disabled = true; btn.textContent = '…';
+    apiPost({ akce: 'km', clen: kdo.id, ucast: u.id, km: hodnota }).then(function (o) {
+      btn.disabled = false; btn.textContent = 'Opravit';
+      if (!o.ok) { zprava('kmchyba', o.zprava || 'Nepodařilo se uložit.'); return; }
+      if (o.test) { zprava('kmok', '✓ ' + o.zprava); return; }
+      u.km = o.km; u.odhad = false;
+      zobrazKm();   // řádek se překreslí se skutečnými km
+      var novy = document.querySelector('.kmradek[data-ucast="' + u.id + '"]');
+      if (novy) { var p = document.createElement('div'); p.className = 'kmok'; p.textContent = '✓ ' + o.zprava; novy.appendChild(p); }
+      setTimeout(nacistMoje, 4000);   // souhrn km se dopočítá na serveru
+    }).catch(function () { btn.disabled = false; btn.textContent = 'Uložit'; zprava('kmchyba', 'Nepodařilo se spojit se serverem. Zkus to znovu.'); });
+  }
 
   /* ---------- načtení ---------- */
   function nacistStav() {
-    return apiGet('stav').then(function (o) { stav = o; zobrazStav(); if (!$('vZnamy').hidden && kdo) vykreslitAktivitu($('znamyAktivita'), 'aktZnamy', vybranaAktivita($('znamyAktivita')), stav.nw); })
+    return apiGet('stav').then(function (o) { stav = o; zobrazStav(); zobrazKm(); if (!$('vZnamy').hidden && kdo) { var el = $('znamyAktivita'); vykreslitAktivitu(el, 'aktZnamy', el.querySelectorAll('input').length > 1 ? vybranaAktivita(el) : (kdo.posledni || kdo.aktivita), stav.nw); }
+      if (!$('vHost').hidden && stav.nw && $('hostAktivita').querySelectorAll('input').length < 2) vykreslitAktivitu($('hostAktivita'), 'aktHost', 'běh', true); })
       .catch(function () { $('stavText').textContent = 'Nepodařilo se načíst stav. Zkontroluj připojení a obnov stránku.'; });
   }
   function nacistClenyZnovu() {

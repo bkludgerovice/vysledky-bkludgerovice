@@ -17,6 +17,9 @@ function onOpen() {
     .addItem('Vygenerovat výběhy do dneška', 'vygenerovatVybehy')
     .addItem('Doplnit odkazy na fotky z Google Drive', 'doplnitFotkyZDrive')
     .addItem('Nahrát data za rok 2023', 'nahratRok2023')
+    .addSeparator()
+    .addItem('Přepočítat účasti a počty', 'prepocitatUcastiMenu')
+    .addItem('Zapnout automatický přepočet (21:00 a 2:00)', 'zapnoutAutomatickyPrepocet')
     .addToUi();
 }
 

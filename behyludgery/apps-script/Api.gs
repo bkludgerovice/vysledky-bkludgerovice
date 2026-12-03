@@ -11,6 +11,9 @@
  *      Při zkoušce jde přidat &cas=2026-12-09T17:10 a nasimulovat čas.
  * POST {"akce":"zapis","clen":"M001","aktivita":"běh"}    – skutečný zápis
  * POST {"akce":"host","jmeno":"Jana Nová","aktivita":"NW"} – nový host + zápis
+ *      + "dodatecne":true – zapomenutý zápis po skončení okna (týž den do půlnoci)
+ * GET  ?akce=moje&clen=M001              – moje poslední účasti a km (Kilometry.gs)
+ * POST {"akce":"km","clen":"M001","ucast":"U00012","km":9.4} – skutečné km (do 7 dní)
  *
  * Skutečný zápis jde jen přes POST a jen v časovém okně. Server kontroluje vše
  * sám (čas, jedna účast na výběh, aktivita), prohlížeči se nevěří.
@@ -24,11 +27,13 @@ function doGet(e) {
   try {
     if (p.akce === 'stav') return json_(stavZapisu_(casZParametru_(p)));
     if (p.akce === 'clenove') return json_({ ok: true, clenove: seznamClenu_() });
+    if (p.akce === 'moje') return json_(mojeUcasti_(p.clen, casZParametru_(p)));
+    if (p.akce === 'km') return json_(ulozitKm_(p, true));   // přes GET jen zkouška
     if (p.akce === 'zapis' || p.akce === 'host') {
       // Přes GET jen zkouška – skutečný zápis musí přijít POSTem.
       return json_(zpracovat_(p, true));
     }
-    return json_({ ok: false, kod: 'neznama_akce', zprava: 'Neznámá akce. Použij akce=stav, clenove, zapis nebo host.' });
+    return json_({ ok: false, kod: 'neznama_akce', zprava: 'Neznámá akce. Použij akce=stav, clenove, moje, zapis, host nebo km.' });
   } catch (err) {
     return json_(chyba_(err));
   }
@@ -37,7 +42,9 @@ function doGet(e) {
 function doPost(e) {
   try {
     var data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    return json_(zpracovat_(data, data.test === true || data.test === 1 || data.test === '1'));
+    var test = data.test === true || data.test === 1 || data.test === '1';
+    if (data.akce === 'km') return json_(ulozitKm_(data, test));
+    return json_(zpracovat_(data, test));
   } catch (err) {
     return json_(chyba_(err));
   }
@@ -48,7 +55,8 @@ function doPost(e) {
 function zpracovat_(p, test) {
   var ted = test ? casZParametru_(p) : ted_();
   var stav = stavZapisu_(ted);
-  if (!stav.otevreno) return { ok: false, kod: 'mimo_okno', zprava: stav.zprava, stav: stav, test: test };
+  var pozde = !stav.otevreno && stav.dodatecne && ano_(p.dodatecne);
+  if (!stav.otevreno && !pozde) return { ok: false, kod: 'mimo_okno', zprava: stav.zprava, stav: stav, test: test };
 
   var aktivita = normalizovatAktivitu_(p.aktivita);
   if (!aktivita) return { ok: false, kod: 'aktivita', zprava: 'Vyber aktivitu: běh, nebo Nordic walking.' };
@@ -76,13 +84,14 @@ function zpracovat_(p, test) {
     var km = kmProVybeh_(stav.vybeh, aktivita);
     var vysledek = { ok: true, test: test, vybeh: stav.vybeh, datum: stav.datum, aktivita: aktivita,
       clen: verejnyClen_(clen), novyHost: !!clen.novy, km: km,
+      dodatecne: pozde,
       zprava: (test ? 'ZKOUŠKA – nic se nezapsalo. ' : '') + 'Díky, ' + osloveni_(clen.jmeno) +
-        '! Jsi ' + podleRodu_(clen.jmeno, 'zapsaný', 'zapsaná') + ' na výběh č. ' + stav.vybeh + ' (' + popisAktivity_(aktivita) + ').' };
+        '! Jsi ' + (pozde ? 'dodatečně ' : '') + podleRodu_(clen.jmeno, 'zapsaný', 'zapsaná') + ' na výběh č. ' + stav.vybeh + ' (' + popisAktivity_(aktivita) + ').' };
     if (test) return vysledek;
 
     if (clen.novy) ulozitHosta_(clen);
     zajistitVybeh_(stav.vybeh);
-    zapsatUcast_(stav.vybeh, clen.id, aktivita, km, ted);
+    zapsatUcast_(stav.vybeh, clen.id, aktivita, km, ted, pozde ? 'Zapsáno dodatečně po skončení zápisu' : '');
     if (clen.novy) upozornitNaHosta_(clen, stav);
     return vysledek;
   } finally {
@@ -124,7 +133,11 @@ function stavZapisu_(ted) {
     return o;
   }
   if (hodiny < casHHMM_(od)) { o.zprava = 'Zápis na výběh č. ' + vybeh + ' se otevře v ' + od + '.'; return o; }
-  if (hodiny > casHHMM_(dO)) { o.zprava = 'Zápis na dnešní výběh skončil v ' + dO + '.'; return o; }
+  if (hodiny > casHHMM_(dO)) {
+    o.dodatecne = true;   // zapomenutý zápis jde doplnit do půlnoci
+    o.zprava = 'Zápis na dnešní výběh skončil v ' + dO + '.';
+    return o;
+  }
   o.otevreno = true;
   o.zprava = 'Zápis na výběh č. ' + vybeh + ' je otevřený do ' + dO + '.';
   return o;
@@ -341,7 +354,7 @@ function najitUcast_(vybeh, clenId) {
   return null;
 }
 
-function zapsatUcast_(vybeh, clenId, aktivita, km, ted) {
+function zapsatUcast_(vybeh, clenId, aktivita, km, ted, poznamka) {
   var list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SCHEMA.ucasti.nazev);
   var c = sloupce_(SCHEMA.ucasti), n = posledniRadek_(list);
   var max = 0;
@@ -350,7 +363,7 @@ function zapsatUcast_(vybeh, clenId, aktivita, km, ted) {
   });
   var r = SCHEMA.ucasti.sloupce.map(function () { return ''; });
   r[c.id] = 'U' + pad_(max + 1, 5); r[c.vybeh] = vybeh; r[c.clen] = clenId; r[c.aktivita] = aktivita;
-  r[c.km] = km; r[c.km_odhad] = true; r[c.zdroj] = 'QR'; r[c.cas] = ted;
+  r[c.km] = km; r[c.km_odhad] = true; r[c.zdroj] = 'QR'; r[c.cas] = ted; r[c.poznamka] = poznamka || '';
   list.getRange(n + 1, 1, 1, r.length).setValues([r]);
 }
 
@@ -386,6 +399,8 @@ function cisloNeboPrazdne_(v) {
 }
 
 function ted_() { return new Date(); }
+
+function ano_(v) { return v === true || v === 1 || v === '1' || v === 'true' || v === 'ano'; }
 
 /** Pro zkoušky: &cas=2026-12-09T17:10 (pražský čas). Jinak teď. */
 function casZParametru_(p) {

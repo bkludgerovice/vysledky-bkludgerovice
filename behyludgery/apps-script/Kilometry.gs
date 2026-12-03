@@ -1,0 +1,177 @@
+/**
+ * #BehyLudgery – kilometry a večerní přepočet (Fáze 8).
+ *
+ * - mojeUcasti_: poslední účasti člena s km (pro stránku zápisu).
+ * - ulozitKm_:   člen si sám zapíše skutečné km (na důvěru, do KM_DNU_NA_UPRAVU dní).
+ * - prepocitatUcasti: doplní ID a km ručně přidaným účastem, přepočítá odhady
+ *   podle km u výběhu a počty lidí ve Výběhech (jen zvyšuje). Menu i časovač.
+ */
+
+var KM_DNU_NA_UPRAVU = 7;
+var KM_MIN = 0.5;
+var KM_MAX = 60;
+var MOJE_POSLEDNICH = 8;
+
+function nacistUcasti_() {
+  var list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SCHEMA.ucasti.nazev);
+  var c = sloupce_(SCHEMA.ucasti), n = posledniRadek_(list) - 1;
+  var data = n > 0 ? list.getRange(2, 1, n, SCHEMA.ucasti.sloupce.length).getValues() : [];
+  return { list: list, c: c, data: data };
+}
+
+/** Všechna ID, která vedou na stejného člověka (včetně sloučených hostů). */
+function idStejnehoClena_(clen) {
+  var ids = {};
+  ids[clen.id] = true;
+  nacistCleny_().forEach(function (c) {
+    if (c.stav === 'sloučen') { var cil = najitClena_(c.id); if (cil && cil.id === clen.id) ids[c.id] = true; }
+  });
+  return ids;
+}
+
+function lzeUpravitKm_(cisloVybehu, ted, nast) {
+  var rozdil = denniIndex_(ted) - denniIndex_(datumVybehu(cisloVybehu, nast));
+  return rozdil >= 0 && rozdil <= KM_DNU_NA_UPRAVU;
+}
+
+/** GET ?akce=moje&clen=M001 – poslední účasti a souhrn. Jen veřejné údaje. */
+function mojeUcasti_(clenId, ted) {
+  var clen = najitClena_(String(clenId || '').trim());
+  if (!clen) return { ok: false, kod: 'neznamy_clen', zprava: 'Tohle jméno v seznamu není.' };
+  var nast = nacistNastaveni(), ids = idStejnehoClena_(clen), u = nacistUcasti_(), c = u.c;
+  var rok = Utilities.formatDate(ted, 'Europe/Prague', 'yyyy');
+  var dnes = cisloVybehuProDatum(Utilities.formatDate(ted, 'Europe/Prague', 'yyyy-MM-dd'), nast);
+  var souhrn = { ucasti: 0, km: 0, letosUcasti: 0, letosKm: 0 };
+  var moje = [];
+  u.data.forEach(function (r) {
+    if (!ids[String(r[c.clen])] || !(+r[c.vybeh] > 0)) return;
+    var vybeh = +r[c.vybeh], datum = datumVybehu(vybeh, nast), km = cisloNeboPrazdne_(r[c.km]);
+    var letos = Utilities.formatDate(datum, 'Europe/Prague', 'yyyy') === rok;
+    souhrn.ucasti++; souhrn.km += +km || 0;
+    if (letos) { souhrn.letosUcasti++; souhrn.letosKm += +km || 0; }
+    moje.push({ id: String(r[c.id]), vybeh: vybeh, datum: Utilities.formatDate(datum, 'Europe/Prague', 'd. M. yyyy'),
+      aktivita: r[c.aktivita] === 'NW' ? 'NW' : 'běh', km: km, odhad: r[c.km_odhad] === true || km === '',
+      lzeUpravit: !!r[c.id] && lzeUpravitKm_(vybeh, ted, nast), dnes: vybeh === dnes });
+  });
+  moje.sort(function (a, b) { return b.vybeh - a.vybeh; });
+  souhrn.km = Math.round(souhrn.km * 10) / 10; souhrn.letosKm = Math.round(souhrn.letosKm * 10) / 10;
+  var v = verejnyClen_(clen); v.rod = rod_(clen.jmeno);
+  return { ok: true, clen: v, ucasti: moje.slice(0, MOJE_POSLEDNICH), souhrn: souhrn, rok: +rok };
+}
+
+/** POST {akce:'km', clen, ucast, km} – zapíše skutečné km (na důvěru). */
+function ulozitKm_(p, test) {
+  var km = +String(p.km === undefined ? '' : p.km).replace(',', '.').trim();
+  if (!(km >= KM_MIN && km <= KM_MAX)) {
+    return { ok: false, kod: 'km', zprava: 'Zadej kilometry jako číslo mezi ' + KM_MIN.toString().replace('.', ',') + ' a ' + KM_MAX + ' (např. 8,5).' };
+  }
+  km = Math.round(km * 100) / 100;
+  var clen = najitClena_(String(p.clen || '').trim());
+  if (!clen) return { ok: false, kod: 'neznamy_clen', zprava: 'Tohle jméno v seznamu není.' };
+  var ted = test ? casZParametru_(p) : ted_(), nast = nacistNastaveni();
+
+  var zamek = LockService.getScriptLock();
+  zamek.waitLock(20000);
+  try {
+    var u = nacistUcasti_(), c = u.c, ids = idStejnehoClena_(clen), radek = -1;
+    for (var i = 0; i < u.data.length; i++) if (String(u.data[i][c.id]) === String(p.ucast || '')) { radek = i; break; }
+    if (radek < 0 || !ids[String(u.data[radek][c.clen])]) {
+      return { ok: false, kod: 'ucast', zprava: 'Tuhle účast jsem u tebe nenašel. Obnov stránku a zkus to znovu.' };
+    }
+    var vybeh = +u.data[radek][c.vybeh];
+    if (!lzeUpravitKm_(vybeh, ted, nast)) {
+      return { ok: false, kod: 'pozde', zprava: 'Kilometry jde doplnit jen ' + KM_DNU_NA_UPRAVU + ' dní po výběhu. Opravu udělá trenér.' };
+    }
+    var vysledek = { ok: true, test: test, ucast: String(p.ucast), vybeh: vybeh, km: km,
+      zprava: (test ? 'ZKOUŠKA – nic se neuložilo. ' : '') + 'Uloženo: ' + String(km).replace('.', ',') + ' km na výběhu č. ' + vybeh + '.' };
+    if (test) return vysledek;
+    u.list.getRange(radek + 2, c.km + 1).setValue(km);
+    u.list.getRange(radek + 2, c.km_odhad + 1).setValue(false);
+    return vysledek;
+  } finally {
+    zamek.releaseLock();
+  }
+}
+
+/**
+ * Večerní přepočet (menu i časovač):
+ * 1. Účasti přidané ručně: doplní ID (U#####), zdroj „admin“, aktivitu podle člena a km z výběhu.
+ * 2. Účasti s odhadem km: km podle aktuální hodnoty u výběhu (změníš-li trasu, přepočítá se).
+ * 3. Výběhy: počty lidí (celkem, běh, NW) z Účastí – jen zvyšuje, vyšší číslo z fotky nepřepíše.
+ */
+function prepocitatUcasti() {
+  var zamek = LockService.getScriptLock();
+  zamek.waitLock(30000);   // ať se nepotká se zápisem nebo uložením km
+  try { return prepocitatUcasti_(); } finally { zamek.releaseLock(); }
+}
+
+function prepocitatUcasti_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), nast = nacistNastaveni();
+  var u = nacistUcasti_(), c = u.c;
+
+  // výběhy do mapy
+  var lv = ss.getSheetByName(SCHEMA.vybehy.nazev), cv = sloupce_(SCHEMA.vybehy), nv = posledniRadek_(lv) - 1;
+  var vData = nv > 0 ? lv.getRange(2, 1, nv, SCHEMA.vybehy.sloupce.length).getValues() : [];
+  var vybehy = {};
+  vData.forEach(function (r, i) { if (+r[cv.cislo] > 0) vybehy[+r[cv.cislo]] = { i: i, r: r }; });
+  var kmVybehu = function (cislo, akt) {
+    var v = vybehy[cislo], km = v ? (akt === 'NW' ? v.r[cv.km_nw] : v.r[cv.km_beh]) : '';
+    if (km === '' || km === null) km = akt === 'NW' ? nast.km_nw_vychozi : nast.km_beh_vychozi;
+    return cisloNeboPrazdne_(km);
+  };
+
+  var clenove = {};
+  nacistCleny_().forEach(function (m) { clenove[m.id] = m; });
+  var max = 0;
+  u.data.forEach(function (r) { var m = String(r[c.id]).match(/^U(\d+)$/); if (m) max = Math.max(max, +m[1]); });
+
+  var zmenUcasti = 0, novych = 0, pocty = {};
+  u.data.forEach(function (r) {
+    var vybeh = +r[c.vybeh], clenId = String(r[c.clen] || '').trim();
+    if (!(vybeh > 0) || !clenId) return;
+    var puvodni = r.join('\u0001');
+    if (!r[c.id]) { r[c.id] = 'U' + pad_(++max, 5); novych++; }
+    if (!r[c.zdroj]) r[c.zdroj] = 'admin';
+    if (!r[c.aktivita]) r[c.aktivita] = (clenove[clenId] && clenove[clenId].aktivita) || 'běh';
+    if (r[c.km] === '' || r[c.km] === null) { r[c.km_odhad] = true; }
+    if (r[c.km_odhad] === true) { var k = kmVybehu(vybeh, r[c.aktivita]); if (k !== '') r[c.km] = k; }
+    if (r.join('\u0001') !== puvodni) zmenUcasti++;
+
+    // počty: každý člověk na výběhu jednou (sloučené ID → cílové)
+    var cil = clenove[clenId] && clenove[clenId].stav === 'sloučen' ? (najitClena_(clenId) || {}).id || clenId : clenId;
+    var p = pocty[vybeh] || (pocty[vybeh] = { lide: {}, beh: 0, nw: 0 });
+    if (p.lide[cil]) return;
+    p.lide[cil] = true;
+    if (r[c.aktivita] === 'NW') p.nw++; else p.beh++;
+  });
+  if (zmenUcasti) u.list.getRange(2, 1, u.data.length, SCHEMA.ucasti.sloupce.length).setValues(u.data);
+
+  var zmenVybehu = 0;
+  Object.keys(pocty).forEach(function (k) {
+    var v = vybehy[+k], p = pocty[k];
+    if (!v) return;   // výběh v listu chybí – doplní ho generátor výběhů
+    var r = v.r, celkem = p.beh + p.nw, zmena = false;
+    [[cv.pocet, celkem], [cv.pocet_beh, p.beh], [cv.pocet_nw, p.nw]].forEach(function (x) {
+      if (x[1] > (+r[x[0]] || 0)) { r[x[0]] = x[1]; zmena = true; }
+    });
+    if (zmena) { lv.getRange(v.i + 2, 1, 1, SCHEMA.vybehy.sloupce.length).setValues([r]); zmenVybehu++; }
+  });
+
+  var zprava = 'Přepočet hotový. Účastí upraveno: ' + zmenUcasti + (novych ? ' (nová ID: ' + novych + ')' : '') +
+    ', výběhů s novým počtem lidí: ' + zmenVybehu + '.';
+  Logger.log(zprava);
+  return zprava;
+}
+
+function prepocitatUcastiMenu() { oznamit_(prepocitatUcasti()); }
+
+/** Nastaví automatický přepočet každý den ve 21 h a ve 2 h v noci (po půlnočním dodatečném zápisu). */
+function zapnoutAutomatickyPrepocet() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'prepocitatUcasti') ScriptApp.deleteTrigger(t);
+  });
+  [21, 2].forEach(function (h) {
+    ScriptApp.newTrigger('prepocitatUcasti').timeBased().atHour(h).everyDays(1).inTimezone('Europe/Prague').create();
+  });
+  oznamit_('Automatický přepočet zapnutý: každý den kolem 21:00 a 2:00. Ručně ho spustíš přes menu „Přepočítat účasti a počty“.');
+}

@@ -13,7 +13,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 5 | Testovací nasazení, kontrola stávajícího webu, QR kód | ✅ nasazeno 3. 12. 2026, web zkontrolován, QR ověřen |
 | 6 | Pilot 1–2 středy | |
 | 7 | Hosté – upozornění, schválení, sloučení | |
-| 8 | Kilometry – připomínka a formulář | |
+| 8 | Kilometry – připomínka a formulář, zapomenutý zápis, večerní přepočet | 🔧 hotovo ve větvi, čeká na nasazení |
 | 9 | Žebříčky a statistiky | |
 | 10 | Body, úrovně, odznaky | |
 | 11 | Profil a avatar | |
@@ -151,6 +151,36 @@ Ve složce [`docs/behyludgery-qr/`](../docs/behyludgery-qr/):
 
 QR vede na `https://vysledky.bkludgerovice.cz/behyludgery/zapis/` a má nejvyšší opravu chyb (H), takže snese i poškrábání. Adresa se nikdy nemění – změny se dělají jen na stránce a v tabulce, plakát zůstává.
 
+## Fáze 8 – kilometry, zapomenutý zápis, přepočet
+
+Rozhodnutí (3. 12. 2026): připomínka **jen na stránce** (žádné e-maily), km se zadávají **na důvěru**, zapomenutý zápis jde doplnit **týž den do půlnoci**.
+
+### Pro členy (stránka zápisu)
+
+- Pod „Ahoj, Jano!“ je karta **Moje kilometry**: posledních 8 účastí, souhrn letos / celkem.
+- Při zápisu se uloží odhad (≈ 8 km podle trasy). Po výběhu karta svítí červeně: **„Kolik jsi dnes uběhla?“** – napíše skutečné km a uloží. Opravit jde 7 dní po výběhu.
+- Po 17:45 do půlnoci je místo „Jsem tady“ tlačítko **„Byl/a jsem tam – zapsat“** pro toho, kdo se na místě zapomněl zapsat. V Účastech má poznámku „Zapsáno dodatečně…“.
+
+### Pro admina (tabulka)
+
+| Co | Jak |
+|---|---|
+| Počet lidí na výběhu | Přepočet zapíše do Výběhů počet zápisů (celkem / běh / NW). Když je na fotce víc lidí, **přepiš Počet celkem vyšším číslem** – přepočet ho nikdy nesníží. Rozdíl ukazuje sloupec „Neidentifikovaných“. |
+| Jiná trasa (např. 11 km) | Změň u výběhu **Km běh** / **Km NW**. Přepočet upraví všechny účasti, které mají km jen odhadem. Skutečné km členů nemění. |
+| Někdo se nezapsal | Přidej řádek do **Účastí**: jen *Číslo výběhu* a *ID člena* (aktivita a km nepovinné). Přepočet doplní ID záznamu, zdroj „admin“, aktivitu podle člena a km. |
+| Špatný zápis | Smaž řádek v Účastech. (Počet ve Výběhech se sám nesníží – oprav ho ručně.) |
+
+Přepočet běží automaticky každý den kolem **21:00 a 2:00** (zapíná se jednou v menu), ručně přes **#BehyLudgery → Přepočítat účasti a počty**.
+
+### Nasazení
+
+1. **Rozšíření → Apps Script**: nahraď obsah souborů **Api** a **Setup** novými verzemi, přidej soubor **Kilometry** (+ → Skript) s obsahem [`apps-script/Kilometry.gs`](apps-script/Kilometry.gs). Uložit.
+2. **Nasadit → Spravovat nasazení → tužka → Verze: Nová verze → Nasadit.**
+3. V tabulce F5, pak **#BehyLudgery → Zapnout automatický přepočet (21:00 a 2:00)**. Google požádá o nové povolení (spouštění podle času) – povolit.
+4. Pak se nahraje nová stránka na web (sloučení do `main`).
+
+Zkouška bez zápisu: `…/behyludgery/zapis/?test=1&cas=2026-12-09T20:00` (večer – karta km), `cas=2026-12-09T19:00` (dodatečný zápis).
+
 ## Herní pravidla (gamifikace)
 
 Všechno je v tabulce, čísla jsou návrh k úpravě:
@@ -164,5 +194,5 @@ Všechno je v tabulce, čísla jsou návrh k úpravě:
 ## Pro vývoj
 
 - Struktura tabulky je jen v `apps-script/Schema.gs`. Backend bude zapisovat jen do datových sloupců, šedé vzorce jsou vždy na konci.
-- Testy bez Googlu (napodobí tabulku v paměti): `TZ=Europe/Prague node behyludgery/apps-script/test/setup.test.js` a `… /test/api.test.js`.
+- Testy bez Googlu (napodobí tabulku v paměti): `TZ=Europe/Prague node behyludgery/apps-script/test/setup.test.js`, `… /test/api.test.js` a `… /test/km.test.js`.
 - Složka `apps-script/` se na FTP nenahrává (viz `.github/workflows/nasazeni.yml`).
