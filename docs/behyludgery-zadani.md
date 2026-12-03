@@ -10,7 +10,7 @@ Webová aplikace na klubovém webu BK Ludgeřovice pro evidenci účasti na stř
 
 - Google Sheet jako databáze (členové, účasti, kilometry, odznaky, nastavení).
 - Google Apps Script jako backend (JSON API, validace, e-maily).
-- Frontend ve vizuálním stylu podle artefaktu „Generátor příspěvků BKL“, stejně jako u objednávkového formuláře klubového oblečení. *(Původně Astro – viz Rozhodnutí.)*
+- Frontend: čisté HTML/CSS/JS bez sestavování (jako `fotky.html`), ve vizuálním stylu podle artefaktu „Generátor příspěvků BKL“. *(Původně Astro – viz Rozhodnutí 11.)*
 - Mobile-first, plně responzivní, PWA s možností přidat ikonu na plochu telefonu.
 
 **Klubový design je podmínka:** dodržet klubové barvy, font a logo BK Ludgeřovice. Logo i v ikoně aplikace na ploše telefonu.
@@ -121,3 +121,5 @@ Aplikace bude nová karta #BehyLudgery na webu vysledky.bkludgerovice.cz (tento 
 8. **Ověření identity:** stačí důvěra + ruční opravy admina.
 9. **Gamifikace je důležitá:** body, úrovně, série, speciální odznaky, sezónní odměny vč. losování, klubová výzva. Pravidla a čísla jsou v listech Nastavení a Odznaky.
 10. **Sloučení hosta** přes sloupec „Sloučit do ID“.
+11. **Frontend je čisté HTML/CSS/JS bez build kroku** (stejně jako `fotky.html`), ne Astro – nasazení stávajícího webu zůstává beze změny.
+12. **Okno zápisu 16:45–17:45** pro obě aktivity (hodnoty v listu Nastavení).

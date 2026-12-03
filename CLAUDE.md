@@ -13,6 +13,7 @@ Repozitář je **veřejný**: žádné e-maily, hesla, FTP údaje ani osobní ú
 ## #BehyLudgery (rozpracováno)
 
 - Zadání: `docs/behyludgery-zadani.md` (rozhodnutí na jeho konci mají přednost).
+- Frontend je čisté HTML/CSS/JS bez build kroku (jako `fotky.html`), žádné Astro ani npm závislosti.
 - Vše nové patří do složky `behyludgery/` – vlastní stránky, styly a skripty. Klubový design (barvy, fonty Barlow / Barlow Condensed, logo) se přebírá, sdílené soubory se nepřepisují.
 - Backend: Google Apps Script v `behyludgery/apps-script/` (nenahrává se na FTP). Struktura tabulky je jen v `Schema.gs`.
 - Test zakládacího skriptu: `node behyludgery/apps-script/test/setup.test.js`.
