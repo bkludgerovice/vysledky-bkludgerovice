@@ -126,4 +126,4 @@ Aplikace bude nová karta #BehyLudgery na webu vysledky.bkludgerovice.cz (tento 
 13. **Historie:** ruční tabulka neexistuje, jen fotky očíslované podle výběhů. Výběhy se konají každou středu bez vynechání od **4. 1. 2023 (č. 1)**; č. 205 = 2. 12. 2026. Číslo výběhu = počet týdnů od 4. 1. 2023 + 1. Počty z fotek a odkazy doplní admin do listu Výběhy.
 14. **„Najdi se na fotce“:** jména k historickým výběhům doplní sami členové v aplikaci tlačítkem „Byl/a jsem tam“ (zdroj fotka, km jako odhad, ne víc lidí, než je na fotce; admin může opravit). Odznak Pamětník.
 
-15. **Nordic walking v historii se neeviduje** (chodil nepravidelně). NW se eviduje až od nových zápisů, od výběhu č. 206 (9. 12. 2026); v Nastavení `nw_od_cisla = 206`.
+15. **Nordic walking** chodí (nepravidelně) od **10. 4. 2024 = výběh č. 67**; v Nastavení `nw_od_cisla = 67`. Počty NW z historie nejsou známé – NW účasti do historie doplní sami členové přes „Najdi se na fotce“. Fotky výběhů jsou na Google Drive (200 z 205, chybí 53, 54, 58, 95, 102).
