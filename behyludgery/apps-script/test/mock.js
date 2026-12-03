@@ -16,7 +16,7 @@ function makeSheet(name){
       const each=f=>{for(let i=0;i<nr;i++)for(let j=0;j<nc;j++)f(cell(i,j),i,j)};
       const rg={
         getValues(){const o=[];for(let i=0;i<nr;i++){const row=[];for(let j=0;j<nc;j++)row.push(cell(i,j).v);o.push(row)}return o},
-        setValue(v){ each(x=>{x.v=v; delete x.f}); return rg},
+        getValue(){return cell(0,0).v}, setValue(v){ each(x=>{x.v=v; delete x.f}); return rg},
         setValues(v){ if(v.length!==nr||v[0].length!==nc) throw new Error(`setValues size ${v.length}x${v[0].length} vs ${nr}x${nc}`); each((x,i,j)=>{x.v=v[i][j]; delete x.f}); return rg},
         getFormula(){return cell(0,0).f||''}, setFormula(f){cell(0,0).f=f; return rg},
         getNote(){return cell(0,0).note||''}, setNote(n){cell(0,0).note=n; return rg},

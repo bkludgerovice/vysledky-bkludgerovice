@@ -93,3 +93,38 @@ assert(post({ akce: 'avatar', clen: 'M002', avatar: '' }).ok && g('Členové', 3
 const z = get({ akce: 'zebricek', cas: '2026-12-03T12:00' });
 assert(z.lide.find(l => l.id === 'M001').a === 'a03', 'avatar v žebříčku');
 assert(get({ akce: 'clenove' }).clenove.find(c => c.id === 'M001').avatar === 'a03', 'avatar v seznamu členů');
+
+/* ---------- režim trenéra ---------- */
+assert(get({ akce: 'trener', klic: 'x' }).ok === false, 'bez zapnutí žádný klíč neplatí');
+run('zapnoutRezimTrenera()');
+const klic = run('PropertiesService.getScriptProperties().getProperty("trener_klic")');
+assert(klic && klic.length === 32 && get({ akce: 'trener', klic }).ok && !get({ akce: 'trener', klic: 'spatny' }).ok, 'klíč z menu platí, špatný ne');
+assert(post({ akce: 'trenerPridat', klic: 'spatny', cislo: 150, clen: 'M004' }).kod === 'klic', 'bez klíče nic');
+r = post({ akce: 'trenerPridat', klic, cislo: 150, clen: 'M004' });
+assert(r.ok && r.clen.j === 'Dana Navíc' && g('Účasti', posl(), 7).v === 'admin', 'trenér připíše i nad počet z fotky, zdroj admin: ' + r.zprava);
+assert(post({ akce: 'trenerPridat', klic, cislo: 150, clen: 'M004' }).kod === 'uz_zapsan', 'podruhé ne');
+r = post({ akce: 'trenerPridat', klic, cislo: 150, clen: 'M002' });
+assert(r.kod === 'uz_zapsan', 'Petr už tam je');
+r = post({ akce: 'trenerPridat', klic, cislo: 60, clen: 'M002' });
+assert(r.ok && r.clen.akt === 'běh', 'NW člen před č. 67 → běh');
+r = post({ akce: 'trenerPridat', klic, cislo: 160, clen: 'M002' });
+assert(r.ok && r.clen.akt === 'NW', 'NW člen po č. 67 → NW podle výchozí aktivity');
+assert(post({ akce: 'trenerPridat', klic, cislo: 100, clen: 'M002' }).kod === 'zrusen', 'zrušený výběh ne');
+assert(post({ akce: 'trenerOdebrat', klic, cislo: 204, clen: 'M001' }).kod === 'jiny_zdroj', 'QR účast trenér na webu neodebere');
+let pocetPred = posl();
+assert(post({ akce: 'trenerOdebrat', klic, cislo: 150, clen: 'M002' }).ok && posl() === pocetPred - 1, 'trenér odebere doplnění z fotky');
+assert(post({ akce: 'trenerOdebrat', klic, cislo: 160, clen: 'M002' }).ok, 'i své vlastní');
+/* fotograf: není na fotce → počet lidí +1, odebrání zase −1 */
+const pocet170 = () => +g('Výběhy', 171, 6).v || 0;
+let p0 = pocet170();
+r = post({ akce: 'trenerPridat', klic, cislo: 170, clen: 'M003', fotograf: true });
+assert(r.ok && r.clen.f === 1 && pocet170() === p0 + 1 && /^Fotograf/.test(g('Účasti', posl(), 9).v), 'fotograf zvedne počet o 1: ' + r.zprava);
+assert(get({ akce: 'vybeh', cislo: 170 }).lide.find(x => x.id === 'M003').f === 1, 'v detailu je označen jako fotograf');
+r = post({ akce: 'trenerOdebrat', klic, cislo: 170, clen: 'M003' });
+assert(r.ok && r.fotograf && pocet170() === p0, 'odebrání fotografa počet zase sníží');
+r = post({ akce: 'trenerPridat', klic, cislo: 170, clen: 'M003' });
+assert(r.ok && pocet170() === p0 && r.clen.f === 0, 'běžné připsání počet nemění');
+post({ akce: 'trenerOdebrat', klic, cislo: 170, clen: 'M003' });
+assert(pocet170() === p0, 'a ani odebrání');
+run('vypnoutRezimTrenera()');
+assert(!get({ akce: 'trener', klic }).ok && post({ akce: 'trenerPridat', klic, cislo: 150, clen: 'M003' }).kod === 'klic', 'po vypnutí klíč neplatí');

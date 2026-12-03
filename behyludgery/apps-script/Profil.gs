@@ -8,6 +8,11 @@
  * POST {akce:'avatar', clen, avatar}             – klubový avatar (a01–a16) nebo '' = iniciály
  * POST {akce:'bylJsem', clen, cislo, aktivita}   – doplnění historické účasti podle fotky
  * POST {akce:'nebylJsem', clen, cislo}           – zrušení vlastního doplnění (jen zdroj „fotka“)
+ *
+ * Režim trenéra (klíč z menu, platí do zrušení):
+ * GET  ?akce=trener&klic=…                              – ověření klíče
+ * POST {akce:'trenerPridat', klic, cislo, clen, aktivita} – připíše kohokoli (zdroj „admin“, bez limitu fotky)
+ * POST {akce:'trenerOdebrat', klic, cislo, clen}          – odebere účast (ne QR)
  */
 
 var AVATAR_PLATNY = /^a(0[1-9]|1[0-6])$/;
@@ -104,7 +109,7 @@ function detailVybehu_(cislo, ted) {
   if (!v) return { ok: false, kod: 'neznamy_vybeh', zprava: 'Takový výběh nemáme.' };
   var lide = v.ucasti.filter(function (x) { return verejny_(d.clenove[x.clen]); }).map(function (x) {
     var c = d.clenove[x.clen];
-    return { id: c.id, j: c.jmeno, a: c.avatar || '', akt: x.aktivita, z: x.zdroj };
+    return { id: c.id, j: c.jmeno, a: c.avatar || '', akt: x.aktivita, z: x.zdroj, f: x.fotograf ? 1 : 0 };
   }).sort(function (a, b) { return a.j.localeCompare(b.j, 'cs'); });
   return { ok: true, cislo: cislo, datum: datumText_(v.datum), konalSe: v.konalSe, foto: v.foto,
     lidi: Math.max(v.pocet, v.ucasti.length), pojmenovano: v.ucasti.length, nw: jeNw_(cislo, d.nast), lide: lide };
@@ -205,5 +210,89 @@ function nebylJsem_(p, test) {
       return { ok: true, zprava: 'Výběh č. ' + cislo + ' už ti nepřipisujeme.' };
     }
     return { ok: false, kod: 'neni', zprava: 'U výběhu č. ' + cislo + ' zapsaný/á nejsi.' };
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- režim trenéra ---------- */
+
+function zapnoutRezimTrenera() {
+  var klic = Utilities.getUuid().replace(/-/g, '');
+  PropertiesService.getScriptProperties().setProperty('trener_klic', klic);
+  oznamit_('Klíč pro režim trenéra:\n\n' + klic + '\n\nNa stránce „Najdi se na fotce“ klepni dole na „Režim trenéra“ a vlož ho. ' +
+    'Zapamatuje se v tom prohlížeči. Klíč nikomu nedávej – kdo ho má, může připisovat a mazat účasti. ' +
+    'Nový klíč (menu znovu) nebo „Vypnout režim trenéra“ starý okamžitě zneplatní.');
+}
+
+function vypnoutRezimTrenera() {
+  PropertiesService.getScriptProperties().deleteProperty('trener_klic');
+  oznamit_('Režim trenéra je vypnutý, klíč už neplatí.');
+}
+
+function overitTrenera_(klic) {
+  var ok = PropertiesService.getScriptProperties().getProperty('trener_klic');
+  return !!ok && !!klic && String(klic) === ok;
+}
+
+function trenerOvereni_(p) {
+  return overitTrenera_(p.klic) ? { ok: true } : { ok: false, kod: 'klic', zprava: 'Neplatný klíč trenéra.' };
+}
+
+function trenerPridat_(p, test) {
+  if (!overitTrenera_(p.klic)) return { ok: false, kod: 'klic', zprava: 'Neplatný klíč trenéra.' };
+  var ted = test && p.cas ? casZParametru_(p) : ted_(), nast = nacistNastaveni();
+  var cislo = +p.cislo, clen = najitClena_(String(p.clen || '').trim());
+  if (!clen) return { ok: false, kod: 'neznamy_clen', zprava: 'Tohle jméno v seznamu není.' };
+  if (!(cislo > 0) || denniIndex_(datumVybehu(cislo, nast)) > denniIndex_(ted)) return { ok: false, kod: 'budouci', zprava: 'Budoucí výběh zapsat nejde.' };
+  var v = najitVybeh_(cislo);
+  if (!v) return { ok: false, kod: 'neznamy_vybeh', zprava: 'Takový výběh nemáme.' };
+  if (v.stav === 'zrušen') return { ok: false, kod: 'zrusen', zprava: 'Výběh č. ' + cislo + ' se nekonal.' };
+  var aktivita = normalizovatAktivitu_(p.aktivita) || (clen.aktivita === 'NW' && jeNw_(cislo, nast) ? 'NW' : 'běh');
+  if (aktivita === 'NW' && !jeNw_(cislo, nast)) aktivita = 'běh';
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var ids = idStejnehoClena_(clen), u = nacistUcasti_(), c = u.c;
+    if (u.data.some(function (r) { return +r[c.vybeh] === cislo && ids[String(r[c.clen])]; }))
+      return { ok: false, kod: 'uz_zapsan', zprava: clen.jmeno + ' už u výběhu č. ' + cislo + ' je.' };
+    var km = kmProVybeh_(cislo, aktivita);
+    var fotograf = p.fotograf === true || p.fotograf === 1 || p.fotograf === '1' || p.fotograf === 'true';
+    var o = { ok: true, test: test, cislo: cislo, clen: { id: clen.id, j: clen.jmeno, a: clen.avatar || '', akt: aktivita, z: 'admin', f: fotograf ? 1 : 0 },
+      zprava: (test ? 'ZKOUŠKA – ' : '') + clen.jmeno + ' připsán/a k výběhu č. ' + cislo + ' (' + popisAktivity_(aktivita) + ')' +
+        (fotograf ? ' jako fotograf – počet lidí +1.' : '.') };
+    if (test) return o;
+    if (fotograf) zmenitPocetVybehu_(v, 1);
+    zapsatUcast_(cislo, clen.id, aktivita, km, ted, fotograf ? POZNAMKA_FOTOGRAF : 'Doplnil trenér podle fotky', 'admin');
+    smazatMezipameti_();
+    return o;
+  } finally { lock.releaseLock(); }
+}
+
+/** Kdo fotil, na fotce není – jeho účast zvedne „Počet celkem“ o 1 (a odebrání ho zase sníží). */
+var POZNAMKA_FOTOGRAF = 'Fotograf – není na fotce (doplnil trenér)';
+function jeFotograf_(poznamka) { return String(poznamka || '').indexOf('Fotograf') === 0; }
+function zmenitPocetVybehu_(v, o) {
+  var list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SCHEMA.vybehy.nazev);
+  var c = sloupce_(SCHEMA.vybehy), bunka = list.getRange(v.radek, c.pocet + 1);
+  bunka.setValue(Math.max(0, (+bunka.getValue() || 0) + o));
+}
+
+function trenerOdebrat_(p, test) {
+  if (!overitTrenera_(p.klic)) return { ok: false, kod: 'klic', zprava: 'Neplatný klíč trenéra.' };
+  var cislo = +p.cislo, clen = najitClena_(String(p.clen || '').trim());
+  if (!clen) return { ok: false, kod: 'neznamy_clen', zprava: 'Tohle jméno v seznamu není.' };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var ids = idStejnehoClena_(clen), u = nacistUcasti_(), c = u.c;
+    for (var i = u.data.length - 1; i >= 0; i--) {
+      var r = u.data[i];
+      if (+r[c.vybeh] !== cislo || !ids[String(r[c.clen])]) continue;
+      if (r[c.zdroj] === 'QR') return { ok: false, kod: 'jiny_zdroj', zprava: clen.jmeno + ' se zapsal/a přes QR – takovou účast oprav v tabulce.' };
+      if (test) return { ok: true, test: true, zprava: 'ZKOUŠKA – nic se nesmazalo.' };
+      var fotograf = jeFotograf_(r[c.poznamka]);
+      u.list.deleteRow(i + 2);
+      if (fotograf) { var v = najitVybeh_(cislo); if (v) zmenitPocetVybehu_(v, -1); }
+      smazatMezipameti_();
+      return { ok: true, fotograf: fotograf, zprava: clen.jmeno + ' odebrán/a z výběhu č. ' + cislo + (fotograf ? ' (fotograf – počet lidí −1).' : '.') };
+    }
+    return { ok: false, kod: 'neni', zprava: clen.jmeno + ' u výběhu č. ' + cislo + ' není.' };
   } finally { lock.releaseLock(); }
 }

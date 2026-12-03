@@ -45,7 +45,7 @@ function nacistData_(ted) {
     videno[klic] = true;
     var km = cisloNeboPrazdne_(r[c.km]);
     v.ucasti.push({ clen: clen.id, aktivita: r[c.aktivita] === 'NW' ? 'NW' : 'běh', km: km === '' ? 0 : km,
-      odhad: r[c.km_odhad] === true || km === '', zdroj: String(r[c.zdroj] || '') });
+      odhad: r[c.km_odhad] === true || km === '', zdroj: String(r[c.zdroj] || ''), fotograf: jeFotograf_(r[c.poznamka]) });
   });
 
   var cisla = Object.keys(vybehy).map(Number).sort(function (a, b) { return a - b; });
