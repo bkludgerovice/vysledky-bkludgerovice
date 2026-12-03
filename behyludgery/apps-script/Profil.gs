@@ -104,22 +104,33 @@ function prehledVybehu_(ted) {
   return vysledek;
 }
 
-function detailVybehu_(cislo, ted) {
+function detailVybehu_(cislo, ted, p) {
   var d = nacistData_(ted), v = d.vybehy[cislo];
   if (!v) return { ok: false, kod: 'neznamy_vybeh', zprava: 'Takový výběh nemáme.' };
   var lide = v.ucasti.filter(function (x) { return verejny_(d.clenove[x.clen]); }).map(function (x) {
     var c = d.clenove[x.clen];
     return { id: c.id, j: c.jmeno, a: c.avatar || '', akt: x.aktivita, z: x.zdroj, f: x.fotograf ? 1 : 0 };
   }).sort(function (a, b) { return a.j.localeCompare(b.j, 'cs'); });
-  return { ok: true, cislo: cislo, datum: datumText_(v.datum), konalSe: v.konalSe, foto: v.foto,
+  var f = fotkyVybehu_(cislo, d, p);
+  return { ok: true, cislo: cislo, datum: datumText_(v.datum), konalSe: v.konalSe, foto: v.foto, fotky: f.fotky, cekaji: f.cekaji, mojeCekaji: f.mojeCekaji,
     lidi: Math.max(v.pocet, v.ucasti.length), pojmenovano: v.ucasti.length, nw: jeNw_(cislo, d.nast), lide: lide };
 }
 
 /** Zmenšená fotka výběhu jako base64 (veřejně, jen fotky výběhů z listu Výběhy). */
 function nahledFotky_(p) {
+  if (p.foto) return nahledFotkyClena_(p);
   var cislo = +p.cislo, v = cislo > 0 && najitVybeh_(cislo), id = v && idSouboruZOdkazu_(v.foto);
+  if (!id && cislo > 0) {   // klubová fotka chybí → první schválená fotka od členů
+    var f = nacistFotkyClenu_().filter(function (x) { return x.vybeh === cislo && x.stav === 'schváleno'; })[0];
+    id = f && idSouboruZOdkazu_(f.url);
+  }
   if (!id) return { ok: false, kod: 'bez_fotky', zprava: 'K tomuhle výběhu fotku nemáme.' };
   var sirka = Math.max(200, Math.min(+p.w || NAHLED_SIRKA, 1600));
+  return { ok: true, cislo: cislo, mime: 'image/jpeg', data: nahledZMezipameti_(id, sirka) };
+}
+
+/** Náhled souboru z Drivu v dané šířce, v mezipaměti po kouscích na 6 h. */
+function nahledZMezipameti_(id, sirka) {
   var cache = CacheService.getScriptCache(), klic = 'nahled-' + id + '-' + sirka, pocet = +cache.get(klic) || 0, data = '';
   for (var i = 0; i < pocet; i++) { var kus = cache.get(klic + '-' + i); if (kus === null) { data = ''; break; } data += kus; }
   if (!data) {
@@ -130,7 +141,7 @@ function nahledFotky_(p) {
       cache.put(klic, String(kusu), NAHLED_CACHE_S);
     } catch (e) { Logger.log('Náhled se nevešel do mezipaměti: ' + e.message); }
   }
-  return { ok: true, cislo: cislo, mime: 'image/jpeg', data: data };
+  return data;
 }
 
 /** Náhled z Drivu (thumbnailLink v požadované šířce); když nejde, celý soubor. */

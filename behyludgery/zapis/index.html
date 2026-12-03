@@ -205,7 +205,7 @@ footer a{color:inherit}
     <div class="souhrn" id="kmSouhrn"></div>
     <p class="muted" id="kmParta" style="font-size:15px;margin:10px 0 0"></p>
     <div class="hod" id="hod" hidden></div>
-    <p class="odkazy"><a href="../profil/" id="odkazProfil">Můj profil a odznaky →</a><a href="../fotky/">📷 Najdi se na fotce →</a><a href="../">Žebříček klubu →</a></p>
+    <p class="odkazy"><a href="../profil/" id="odkazProfil">Můj profil a odznaky →</a><a href="../fotky/" id="odkazFotky">📷 Najdi se na fotce →</a><a href="../">Žebříček klubu →</a></p>
   </section>
 
   <!-- 2) Výběr jména -->
@@ -456,6 +456,7 @@ footer a{color:inherit}
     $('btnZpetDomu').hidden = !ja || jinyClovek;
     if (o.novyHost) $('hotovoKm').textContent += (o.km ? ' ' : '') + 'Vítej poprvé! Trenér tvé jméno ještě potvrdí.';
     $('oslava').hidden = true; $('cestaOslava').hidden = true;
+    if (o.vybeh && !o.test) { var f = $('odkazFotky'); f.href = '../fotky/?cislo=' + o.vybeh; f.textContent = '📷 Přidej fotku z dnešního výběhu →'; }
     ukaz('vHotovo');
     if (!o.test && o.clen && o.clen.id) setTimeout(function () { nacistOslavu(o.clen.id); }, 1500);
     if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}

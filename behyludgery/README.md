@@ -20,7 +20,8 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 12 | Fotky z výběhů | ✅ náhledy u účastí a v galerii (nahrávání vlastních fotek členy zatím ne) |
 | 12a | „Najdi se na fotce“ – členové si doplní historické účasti | ✅ hotovo, čeká na nasazení |
 | 12b | Režim trenéra – admin připíše/odebere kohokoli u fotky, i fotografa (+1) | ✅ hotovo, čeká na nasazení |
-| 12c | Virtuální cesta klubu (mapa, zastávky, oslava) + graf km letos vs. minulé roky | ✅ hotovo, čeká na nasazení |
+| 12c | Virtuální cesta klubu (mapa, zastávky, oslava) + graf km letos vs. minulé roky | ✅ nasazeno |
+| 12d | Fotky od členů (nahrání, schválení trenérem, galerie) | ✅ hotovo, čeká na nasazení |
 | 13 | Sdílení obrázků | ✅ hotovo, čeká na nasazení |
 | 14 | PWA | ✅ hotovo, čeká na nasazení |
 | 15 | Strava | |
@@ -261,6 +262,19 @@ Admin může na stránce „Najdi se na fotce“ připsat k výběhu kohokoli (t
 - **Fotograf:** zaškrtni **📷 Fotil/a – na fotce není** a vyber jméno. Účast dostane poznámku „Fotograf – není na fotce…“ a **Počet celkem** u výběhu se zvýší o 1. Když fotografa odebereš, počet se zase o 1 sníží. V detailu je u jména „📷 fotil/a“.
 - **Bezpečnost:** kdo má klíč, může připisovat a mazat. Nový klíč z menu starý hned zneplatní, **Vypnout režim trenéra** zneplatní všechny.
 - Nasazení: Apps Script – nahraď **Api**, **Setup**, **Profil**, **Statistiky** → Nová verze.
+
+## Fáze 12d – fotky od členů
+
+- V detailu výběhu na „Najdi se na fotce“ je tlačítko **📷 Přidat fotku** (jen pro vybrané jméno, k dnešnímu a minulým výběhům). Fotka se zmenší už v telefonu (max. 1600 px, JPEG) a uloží do soukromé složky na Drivu **„#BehyLudgery – fotky od členů“** (založí se sama, ID ve vlastnosti skriptu `slozka_fotek`) a do listu **Fotky** se stavem `čeká`.
+- Adminovi přijde e-mail (vypneš v Nastavení `upozornit_na_fotky` = `ne`). **Schválení:** v režimu trenéra je v detailu výběhu „Fotky ke schválení“ → ✓ Schválit / Skrýt. Jde to i ručně v listu Fotky (Stav = `schváleno` / `skryto`).
+- Schválené fotky vidí všichni v galerii pod hlavní fotkou (se jménem autora); výběh bez klubové fotky dostane jako hlavní první schválenou. Drive zůstává soukromý, náhledy jdou přes API.
+- Limity: 3 fotky od jednoho člověka k výběhu, 40 fotek za den celkem, max. ~2 MB.
+- Po zápisu přes QR je na stránce zápisu odkaz **📷 Přidej fotku z dnešního výběhu**.
+
+### Nasazení
+1. Apps Script: nahraď **Api**, **Profil**, **Statistiky**, **Setup**, přidej nový soubor **FotkyClenu** → uložit → **Nová verze**.
+2. Nahraď i **Setup**. V tabulce F5 → **#BehyLudgery → Vyzkoušet fotky od členů**: založí složku na Drivu a ověří zápis. (Oprávnění k Drivu skript má už od fáze 11, takže se Google většinou nic neptá.)
+3. Nahrát web.
 
 ## Počty lidí z fotek (2024–2026)
 

@@ -54,6 +54,17 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
 .tpanel{border:2px dashed var(--line);border-radius:12px;padding:12px;margin-top:12px}
 .volbaFoto{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}
 .volbaFoto input{width:22px;height:22px;accent-color:var(--red)}
+.galerie{margin:12px 0 4px}
+.galerie p{margin:0 0 6px;font-size:15px}
+.galerie .rada,.cekaRadek{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.nahled{flex:0 0 auto;width:96px;border:0;padding:0;background:none;cursor:pointer;text-align:left;color:var(--muted);font:inherit}
+.nahled img{display:block;width:96px;height:72px;object-fit:cover;border-radius:8px;background:var(--line)}
+.nahled small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cekaRadek{align-items:center;margin:8px 0}
+.akceFoto{display:flex;gap:6px;margin-top:4px}
+.pridatFotku{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.pridatFotku p{font-size:14px;margin:6px 0 0}
+.bezFotky{padding:40px 20px;text-align:center;color:#fff;font-weight:600;margin:0}
 .tpanel h3{margin:0 0 8px;font-size:16px}
 .detail .jmena .ch{display:inline-flex;align-items:center;gap:2px}
 .detail .jmena .x{border:0;background:var(--soft);color:var(--red-deep);border-radius:50%;width:30px;height:30px;font-size:18px;line-height:1;cursor:pointer;margin-left:-4px}
@@ -105,6 +116,7 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
     <h2 id="dNadpis"></h2>
     <p class="muted" id="dPocet"></p>
     <div class="jmena" id="dJmena"></div>
+    <div class="galerie" id="dGalerie" hidden></div>
     <div id="dAkce"></div>
     <div class="hlaska" id="dHlaska" hidden></div>
   </div>
@@ -218,17 +230,89 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
     B.fotka(v[0], 1600).then(function (src) {
       if (otevreny !== v) return;
       foto.innerHTML = '';
-      if (src) { var i = new Image(); i.src = src; i.alt = 'Společná fotka z výběhu č. ' + v[0]; foto.appendChild(i); } else foto.textContent = 'Fotka se nenačetla.';
+      if (src) { var i = new Image(); i.src = src; i.alt = 'Společná fotka z výběhu č. ' + v[0]; foto.appendChild(i); } else foto.appendChild(el('p', 'bezFotky', 'Společnou fotku k tomuhle výběhu zatím nemáme. Máš nějakou? Přidej ji dole 📷'));
     });
-    B.get('vybeh', { cislo: v[0] }).then(function (o) {
+    $('dGalerie').hidden = true; $('dGalerie').innerHTML = '';
+    var q = { cislo: v[0] }; if (trener) q.klic = trener; if (ja) q.ja = ja.id;
+    B.get('vybeh', q).then(function (o) {
       if (otevreny !== v || !o || !o.ok) return;
-      detail = o; vykreslitJmena(v);
+      detail = o; vykreslitJmena(v); vykreslitGalerii(v, o);
       v[3] = o.pojmenovano; pocetText(v);
       vykreslitAkce(v, o);
     });
     vykreslitAkce(v, null);
+    if (d.open) return;
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   }
+  /* ---------- fotky od členů ---------- */
+  function ukazVelkou(src, alt) { var f = $('dFoto'); f.innerHTML = ''; var i = new Image(); i.src = src; i.alt = alt; f.appendChild(i); }
+  function vykreslitGalerii(v, o) {
+    var g = $('dGalerie'); g.innerHTML = '';
+    var fotky = o.fotky || [];
+    if (!fotky.length) { g.hidden = true; return; }
+    g.appendChild(el('p', 'muted', '📷 Fotky od členů (' + fotky.length + ')'));
+    var rada = el('div', 'rada');
+    if (v[4] || o.foto) {
+      var k = el('button', 'nahled'); k.type = 'button'; k.setAttribute('aria-label', 'Společná fotka');
+      B.fotka(v[0], 480).then(function (src) { if (src) { var i = new Image(); i.src = src; i.alt = ''; k.appendChild(i); } });
+      k.addEventListener('click', function () { B.fotka(v[0], 1600).then(function (src) { if (src && otevreny === v) ukazVelkou(src, 'Společná fotka z výběhu č. ' + v[0]); }); });
+      rada.appendChild(k);
+    }
+    fotky.forEach(function (f) {
+      var b = el('button', 'nahled'); b.type = 'button'; b.setAttribute('aria-label', 'Fotka' + (f.j ? ' od ' + f.j : ''));
+      B.fotkaClena(f.id, 480).then(function (src) { if (src) { var i = new Image(); i.src = src; i.alt = ''; b.insertBefore(i, b.firstChild); } });
+      if (f.j) b.appendChild(el('small', '', f.j));
+      b.addEventListener('click', function () { B.fotkaClena(f.id, 1600).then(function (src) { if (src && otevreny === v) ukazVelkou(src, 'Fotka z výběhu č. ' + v[0] + (f.j ? ' od ' + f.j : '')); }); });
+      rada.appendChild(b);
+    });
+    g.appendChild(rada); g.hidden = false;
+  }
+  function pridatFotkuTlacitko(v, box, o) {
+    var w = el('div', 'pridatFotku');
+    if (o && o.mojeCekaji) w.appendChild(el('p', 'muted', '⏳ ' + (o.mojeCekaji === 1 ? 'Tvoje fotka čeká' : 'Tvoje fotky (' + o.mojeCekaji + ') čekají') + ' na schválení trenérem.'));
+    var inp = el('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.hidden = true;
+    var b = el('button', 'tl', '📷 Přidat svou fotku'); b.type = 'button';
+    b.addEventListener('click', function () { inp.click(); });
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      var h = $('dHlaska'); h.hidden = false; h.className = 'hlaska'; h.textContent = 'Zmenšuju a nahrávám fotku…'; b.disabled = true;
+      B.zmensitFotku(f, 1600).then(function (data) { return B.post({ akce: 'nahratFotku', clen: ja.id, cislo: v[0], data: data }); })
+        .then(function (r) { b.disabled = false; inp.value = ''; h.className = 'hlaska' + (r.ok ? '' : ' chyba'); h.textContent = r.zprava || '';
+          if (r.ok && !r.test && detail) { detail.mojeCekaji = (detail.mojeCekaji || 0) + 1; vykreslitAkce(v, detail); } })
+        .catch(function () { b.disabled = false; h.className = 'hlaska chyba'; h.textContent = 'Fotku se nepodařilo nahrát. Zkus to znovu.'; });
+    });
+    w.appendChild(b); w.appendChild(inp);
+    w.appendChild(el('p', 'muted', 'Fotka se zmenší přímo v telefonu. Na webu se ukáže po schválení trenérem. Fotí se jen lidé, kteří s tím souhlasí.'));
+    box.appendChild(w);
+  }
+  function vykreslitCekajici(v, box) {
+    if (!detail || !detail.cekaji || !detail.cekaji.length) return;
+    var p = el('div', 'tpanel');
+    p.appendChild(el('h3', '', 'Fotky ke schválení (' + detail.cekaji.length + ')'));
+    detail.cekaji.forEach(function (f) {
+      var r = el('div', 'cekaRadek'), n = el('button', 'nahled'); n.type = 'button';
+      B.fotkaClena(f.id, 480, trener).then(function (src) { if (src) { var i = new Image(); i.src = src; i.alt = 'Fotka od ' + f.j; n.appendChild(i);
+        n.addEventListener('click', function () { B.fotkaClena(f.id, 1600, trener).then(function (s2) { if (s2) ukazVelkou(s2, 'Fotka od ' + f.j); }); }); } });
+      r.appendChild(n);
+      var t = el('div'); t.appendChild(el('b', '', f.j || 'host')); var akce = el('div', 'akceFoto');
+      [['schváleno', '✓ Schválit'], ['skryto', 'Skrýt']].forEach(function (x) {
+        var b = el('button', 'tl', x[1]); b.type = 'button';
+        b.addEventListener('click', function () {
+          B.post({ akce: 'trenerFotka', klic: trener, foto: f.id, stav: x[0] }).then(function (o) {
+            var h = $('dHlaska'); h.hidden = false; h.className = 'hlaska' + (o.ok ? '' : ' chyba'); h.textContent = o.zprava || '';
+            if (!o.ok) return;
+            detail.cekaji = detail.cekaji.filter(function (y) { return y.id !== f.id; });
+            if (x[0] === 'schváleno') { detail.fotky = (detail.fotky || []).concat([f]); vykreslitGalerii(v, detail); if (!v[4]) { v[4] = 1; zmeneno = true; } }
+            vykreslitAkce(v, detail);
+          });
+        });
+        akce.appendChild(b);
+      });
+      t.appendChild(akce); r.appendChild(t); p.appendChild(r);
+    });
+    box.appendChild(p);
+  }
+
   function vykreslitJmena(v) {
     var j = $('dJmena'); j.innerHTML = '';
     detail.lide.forEach(function (x) {
@@ -246,8 +330,12 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
   function pocetText(v) { $('dPocet').textContent = 'Na výběhu: ' + v[2] + ' ' + B.slovo(v[2], 'člověk', 'lidé', 'lidí') + ', se jménem ' + v[3] + '.'; }
   function vykreslitAkce(v, o) {
     var box = $('dAkce'); box.innerHTML = '';
-    if (trener) { vykreslitTrenera(v, box); return; }
+    if (trener) { vykreslitCekajici(v, box); vykreslitTrenera(v, box); return; }
     if (!ja) { box.appendChild(el('p', 'muted', 'Nahoře na stránce si vyber své jméno a pak se sem vrať.')); return; }
+    vykreslitUcast(v, o, box);
+    if (o) pridatFotkuTlacitko(v, box, o);
+  }
+  function vykreslitUcast(v, o, box) {
     if (moje[v[0]]) {
       box.appendChild(el('p', '', moje[v[0]] === 'fotka' ? '✓ Tenhle výběh máš doplněný z fotky.' : '✓ Tenhle výběh máš zapsaný.'));
       if (moje[v[0]] === 'fotka') {
@@ -330,6 +418,7 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
   function zapnoutTrenera(klic) {
     trener = klic; try { localStorage.setItem('behy-trener', klic); } catch (e) {}
     $('trenerBox').hidden = false; $('btnTrener').hidden = true;
+    if (otevreny) otevrit(otevreny);
     clenove = null; B.get('clenove').then(function (o) { clenove = (o && o.clenove) || []; });
   }
   function ukoncitTrenera() {

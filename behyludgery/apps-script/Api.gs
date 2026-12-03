@@ -34,7 +34,7 @@ function doGet(e) {
     if (p.akce === 'cesta') return json_(cesta_(p.cas ? casZParametru_(p) : null));
     if (p.akce === 'profil') return json_(profil_(p.clen, casZParametru_(p)));
     if (p.akce === 'vybehy') return json_(prehledVybehu_(p.cas ? casZParametru_(p) : null));
-    if (p.akce === 'vybeh') return json_(detailVybehu_(+p.cislo, casZParametru_(p)));
+    if (p.akce === 'vybeh') return json_(detailVybehu_(+p.cislo, casZParametru_(p), p));
     if (p.akce === 'nahled') return json_(nahledFotky_(p));
     if (p.akce === 'trener') return json_(trenerOvereni_(p));
     if (p.akce === 'foto') return json_(fotkaVybehu_(p));        // jen s dočasným klíčem (FotkyPocet.gs)
@@ -59,6 +59,8 @@ function doPost(e) {
     if (data.akce === 'bylJsem') return json_(bylJsem_(data, test));
     if (data.akce === 'nebylJsem') return json_(nebylJsem_(data, test));
     if (data.akce === 'trenerPridat') return json_(trenerPridat_(data, test));
+    if (data.akce === 'nahratFotku') return json_(nahratFotku_(data, test));
+    if (data.akce === 'trenerFotka') return json_(trenerFotka_(data, test));
     if (data.akce === 'trenerOdebrat') return json_(trenerOdebrat_(data, test));
     return json_(zpracovat_(data, test));
   } catch (err) {

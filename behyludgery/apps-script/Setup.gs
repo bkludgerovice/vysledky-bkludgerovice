@@ -24,6 +24,7 @@ function onOpen() {
     .addItem('Povolit Claudovi stáhnout fotky (3 hodiny)', 'povolitStazeniFotek')
     .addItem('Zrušit klíč pro fotky', 'zrusitKlicFotek')
     .addItem('Vyzkoušet fotky na webu', 'vyzkousetNahledFotky')
+    .addItem('Vyzkoušet fotky od členů', 'vyzkousetFotkyClenu')
     .addSeparator()
     .addItem('Schválit čekající hosty', 'schvalitHosty')
     .addItem('Zapnout režim trenéra (nový klíč)', 'zapnoutRezimTrenera')
