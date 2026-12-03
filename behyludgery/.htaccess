@@ -1,0 +1,6 @@
+# Platí jen pro složku behyludgery/ a její podsložky, zbytku webu se netýká.
+# /behyludgery/zapis/ (adresa z QR kódu) otevře zapis/index.html
+DirectoryIndex index.html
+# české znaky v .js a .html
+AddDefaultCharset UTF-8
+AddCharset UTF-8 .js .css .html .json
