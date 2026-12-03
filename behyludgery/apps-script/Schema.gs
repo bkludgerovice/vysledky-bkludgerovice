@@ -1,0 +1,140 @@
+/**
+ * #BehyLudgery – popis struktury Google Sheetu.
+ *
+ * Jediné místo, kde jsou definované listy a sloupce. Používá ho zakládací
+ * skript (Setup.gs) a později i backend (API), aby se názvy nikde neopisovaly.
+ *
+ * Pravidlo pro sloupce typu „vzorec“: jsou vždy až za datovými sloupci.
+ * Skript i admin zapisují jen do datových sloupců, vzorce se dopočítají samy.
+ */
+
+var AKTIVITY = ['běh', 'NW'];
+
+var SCHEMA = {
+  clenove: {
+    nazev: 'Členové',
+    barva: '#c71720',
+    sloupce: [
+      { klic: 'id',               nazev: 'ID',                 sirka: 70,  popis: 'M001… pro členy, H001… pro hosty. Doplní menu „Doplnit ID členům“.' },
+      { klic: 'jmeno',            nazev: 'Celé jméno',         sirka: 190, popis: 'Jméno a příjmení. Tohle se zobrazuje všude.' },
+      { klic: 'prezdivka',        nazev: 'Přezdívka (interní)', sirka: 120, popis: 'Jen pomůcka pro přiřazení jmen z fotek. Nikde se nezobrazuje.' },
+      { klic: 'aktivita',         nazev: 'Výchozí aktivita',   sirka: 110, volby: AKTIVITY, popis: 'Předvybere se při odpípnutí.' },
+      { klic: 'stav',             nazev: 'Stav',               sirka: 120, volby: ['člen', 'host_čeká', 'host_schválen', 'sloučen'] },
+      { klic: 'slouceno_do',      nazev: 'Sloučit do ID',      sirka: 100, popis: 'U duplicitního hosta ID člena, kterému patří. Účasti se přepíšou na něj.' },
+      { klic: 'aktivni',          nazev: 'Aktivní',            sirka: 70,  zaskrtavatko: true, popis: 'Neaktivní se nenabízí v seznamu při odpípnutí, ale zůstává v historii.' },
+      { klic: 'email',            nazev: 'E-mail',             sirka: 200, popis: 'Neveřejné. Jen pro připomínky kilometrů. Může doplnit admin nebo člen sám.' },
+      { klic: 'avatar',           nazev: 'Avatar',             sirka: 90,  popis: 'Kód avatara z nabídky (např. avatar-03). Prázdné = iniciály.' },
+      { klic: 'fotka',            nazev: 'Profilová fotka',    sirka: 160, popis: 'Odkaz na nahranou fotku (Google Drive).' },
+      { klic: 'fotka_skryta',     nazev: 'Fotka skrytá',       sirka: 90,  zaskrtavatko: true, popis: 'Admin skryje nevhodnou fotku.' },
+      { klic: 'pozval',           nazev: 'Pozval (ID)',        sirka: 90,  popis: 'Kdo nového člověka přivedl. Pro odznak „Přiveď parťáka“.' },
+      { klic: 'pridano',          nazev: 'Přidáno',            sirka: 130, format: 'd.m.yyyy H:mm' },
+      { klic: 'poznamka',         nazev: 'Poznámka',           sirka: 200 }
+    ],
+    ukazka: [
+      ['M001', 'Jan Ukázka', 'Honza', 'běh', 'člen', '', true, '', '', '', false, '', '', 'UKÁZKOVÝ ŘÁDEK – smaž'],
+      ['M002', 'Eva Příkladová', '', 'NW', 'člen', '', true, '', '', '', false, 'M001', '', 'UKÁZKOVÝ ŘÁDEK – smaž']
+    ]
+  },
+
+  vybehy: {
+    nazev: 'Výběhy',
+    barva: '#1f6f43',
+    sloupce: [
+      { klic: 'cislo',        nazev: 'Číslo výběhu',     sirka: 80,  format: '0' },
+      { klic: 'datum',        nazev: 'Datum',            sirka: 95,  format: 'd.m.yyyy' },
+      { klic: 'stav',         nazev: 'Stav',             sirka: 90,  volby: ['konal se', 'zrušen'] },
+      { klic: 'okno_od',      nazev: 'Zápis od',         sirka: 75,  format: '@', popis: 'Výjimka pro tuto středu (HH:MM). Prázdné = podle Nastavení.' },
+      { klic: 'okno_do',      nazev: 'Zápis do',         sirka: 75,  format: '@', popis: 'Výjimka pro tuto středu (HH:MM). Prázdné = podle Nastavení.' },
+      { klic: 'pocet',        nazev: 'Počet celkem',     sirka: 85,  format: '0', popis: 'Z fotky. Hlavní číslo pro klubové statistiky. U nových výběhů prázdné = spočítá se z Účastí.' },
+      { klic: 'pocet_beh',    nazev: 'Počet běh',        sirka: 75,  format: '0' },
+      { klic: 'pocet_nw',     nazev: 'Počet NW',         sirka: 75,  format: '0' },
+      { klic: 'km_beh',       nazev: 'Km běh',           sirka: 70,  format: '0.0', popis: 'Typická trasa běhu. Předvyplní se do Účastí.' },
+      { klic: 'km_nw',        nazev: 'Km NW',            sirka: 70,  format: '0.0', popis: 'Typická trasa NW. Předvyplní se do Účastí.' },
+      { klic: 'km_odhad',     nazev: 'Km je odhad',      sirka: 80,  zaskrtavatko: true },
+      { klic: 'foto',         nazev: 'Odkaz na fotku',   sirka: 200 },
+      { klic: 'poznamka',     nazev: 'Poznámka',         sirka: 200 }
+    ],
+    vzorce: [
+      { nazev: 'Pojmenovaných', sirka: 100, popis: 'Počet řádků v Účastech pro tento výběh.',
+        vzorec: '=ARRAYFORMULA(IF(A2:A="",,COUNTIF(\'Účasti\'!B2:B,A2:A)))' },
+      { nazev: 'Neidentifikovaných', sirka: 120, popis: 'Počet z fotky minus pojmenovaní.',
+        vzorec: '=ARRAYFORMULA(IF((A2:A="")+(F2:F=""),,IF(F2:F<COUNTIF(\'Účasti\'!B2:B,A2:A),0,F2:F-COUNTIF(\'Účasti\'!B2:B,A2:A))))' }
+    ],
+    ukazka: [
+      [1, '2022-12-07', 'konal se', '', '', 12, 9, 3, 7, 5, true, '', 'UKÁZKOVÝ ŘÁDEK – smaž']
+    ]
+  },
+
+  ucasti: {
+    nazev: 'Účasti',
+    barva: '#1d4f91',
+    sloupce: [
+      { klic: 'id',        nazev: 'ID záznamu',     sirka: 90 },
+      { klic: 'vybeh',     nazev: 'Číslo výběhu',   sirka: 80, format: '0' },
+      { klic: 'clen',      nazev: 'ID člena',       sirka: 75 },
+      { klic: 'aktivita',  nazev: 'Aktivita',       sirka: 75, volby: AKTIVITY },
+      { klic: 'km',        nazev: 'Km',             sirka: 60, format: '0.0' },
+      { klic: 'km_odhad',  nazev: 'Km je odhad',    sirka: 80, zaskrtavatko: true },
+      { klic: 'zdroj',     nazev: 'Zdroj',          sirka: 70, volby: ['fotka', 'QR', 'admin'] },
+      { klic: 'cas',       nazev: 'Čas zápisu',     sirka: 130, format: 'd.m.yyyy H:mm' },
+      { klic: 'poznamka',  nazev: 'Poznámka',       sirka: 180 }
+    ],
+    vzorce: [
+      { nazev: 'Jméno (dopočet)', sirka: 170, popis: 'Jen pro čitelnost, nepřepisovat.',
+        vzorec: '=ARRAYFORMULA(IF(C2:C="",,IFERROR(VLOOKUP(C2:C,\'Členové\'!A2:B,2,FALSE),"? neznámé ID")))' },
+      { nazev: 'Datum (dopočet)', sirka: 100, format: 'd.m.yyyy', popis: 'Jen pro čitelnost, nepřepisovat.',
+        vzorec: '=ARRAYFORMULA(IF(B2:B="",,IFERROR(VLOOKUP(B2:B,\'Výběhy\'!A2:B,2,FALSE),"? neznámý výběh")))' }
+    ],
+    ukazka: [
+      ['U00001', 1, 'M001', 'běh', 7, true, 'fotka', '', 'UKÁZKOVÝ ŘÁDEK – smaž'],
+      ['U00002', 1, 'M002', 'NW', 5, true, 'fotka', '', 'UKÁZKOVÝ ŘÁDEK – smaž']
+    ]
+  },
+
+  odznaky: {
+    nazev: 'Odznaky',
+    barva: '#b8860b',
+    sloupce: [
+      { klic: 'kod',      nazev: 'Kód',         sirka: 120 },
+      { klic: 'nazev',    nazev: 'Název',       sirka: 180 },
+      { klic: 'typ',      nazev: 'Typ',         sirka: 90, volby: ['účasti', 'km', 'série', 'speciální'] },
+      { klic: 'aktivita', nazev: 'Aktivita',    sirka: 80, volby: ['běh', 'NW', 'celkem'] },
+      { klic: 'hodnota',  nazev: 'Hodnota',     sirka: 70, popis: 'Kolik účastí / km / středí v řadě. U speciálních parametr pravidla.' },
+      { klic: 'body',     nazev: 'Bonus bodů',  sirka: 80, format: '0' },
+      { klic: 'ikona',    nazev: 'Ikona',       sirka: 60 },
+      { klic: 'popis',    nazev: 'Popis pro členy', sirka: 300 },
+      { klic: 'aktivni',  nazev: 'Aktivní',     sirka: 70, zaskrtavatko: true }
+    ],
+    ukazka: [] // výchozí sada se doplní v Setup.gs (vychoziOdznaky)
+  },
+
+  nastaveni: {
+    nazev: 'Nastavení',
+    barva: '#555555',
+    sloupce: [
+      { klic: 'sekce',   nazev: 'Sekce',    sirka: 110 },
+      { klic: 'klic',    nazev: 'Klíč',     sirka: 190 },
+      { klic: 'hodnota', nazev: 'Hodnota',  sirka: 160, format: '@' },
+      { klic: 'popis',   nazev: 'Popis',    sirka: 420 }
+    ],
+    ukazka: [] // výchozí hodnoty v Setup.gs (vychoziNastaveni)
+  },
+
+  fotky: {
+    nazev: 'Fotky',
+    barva: '#7a3e9d',
+    sloupce: [
+      { klic: 'id',      nazev: 'ID',            sirka: 80 },
+      { klic: 'vybeh',   nazev: 'Číslo výběhu',  sirka: 80, format: '0' },
+      { klic: 'autor',   nazev: 'Autor (ID)',    sirka: 80 },
+      { klic: 'url',     nazev: 'Odkaz',         sirka: 240 },
+      { klic: 'stav',    nazev: 'Stav',          sirka: 90, volby: ['čeká', 'schváleno', 'skryto'] },
+      { klic: 'nahrano', nazev: 'Nahráno',       sirka: 130, format: 'd.m.yyyy H:mm' },
+      { klic: 'poznamka', nazev: 'Poznámka',     sirka: 180 }
+    ],
+    ukazka: []
+  }
+};
+
+/** Pořadí listů v sešitu. */
+var PORADI_LISTU = ['clenove', 'vybehy', 'ucasti', 'odznaky', 'nastaveni', 'fotky'];

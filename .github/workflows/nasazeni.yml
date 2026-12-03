@@ -26,3 +26,7 @@ jobs:
             **/.git*/**
             .github/**
             README.md
+            CLAUDE.md
+            docs/**
+            behyludgery/apps-script/**
+            behyludgery/README.md

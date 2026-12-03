@@ -1,0 +1,19 @@
+# Pokyny pro Claude Code
+
+Komunikuj česky. Když si nejsi jistý, zeptej se, nic si nedomýšlej.
+
+## Repozitář
+
+Statický web vysledky.bkludgerovice.cz (viz README.md). Žádný build krok: `index.html`, `fotky.html` a data ve složce `data/`. Každý push do `main` se automaticky nahraje přes FTP na WEDOS (`.github/workflows/nasazeni.yml`), takže **do `main` nic necommituj bez souhlasu** – pracuj ve větvi.
+
+Stávající funkce se nesmí rozbít: výsledky závodů (`index.html`), „Najdi své fotky“ a e-diplomy (`fotky.html`, `fotky-odkazy.js`). Neměň je, pokud to úkol výslovně nechce.
+
+Repozitář je **veřejný**: žádné e-maily, hesla, FTP údaje ani osobní údaje členů do něj nepatří.
+
+## #BehyLudgery (rozpracováno)
+
+- Zadání: `docs/behyludgery-zadani.md` (rozhodnutí na jeho konci mají přednost).
+- Vše nové patří do složky `behyludgery/` – vlastní stránky, styly a skripty. Klubový design (barvy, fonty Barlow / Barlow Condensed, logo) se přebírá, sdílené soubory se nepřepisují.
+- Backend: Google Apps Script v `behyludgery/apps-script/` (nenahrává se na FTP). Struktura tabulky je jen v `Schema.gs`.
+- Test zakládacího skriptu: `node behyludgery/apps-script/test/setup.test.js`.
+- Postup po fázích je v `behyludgery/README.md`.

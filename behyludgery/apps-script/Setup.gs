@@ -1,0 +1,369 @@
+/**
+ * #BehyLudgery – založení a údržba Google Sheetu (Fáze 1).
+ *
+ * Použití: v prázdném Google Sheetu Rozšíření → Apps Script, vložit soubory
+ * Schema.gs a Setup.gs, uložit, obnovit tabulku. V tabulce se objeví menu
+ * „#BehyLudgery“. Funkce jsou opakovatelné: nic nesmažou, jen doplní, co chybí.
+ */
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('#BehyLudgery')
+    .addItem('Založit / opravit strukturu', 'zalozitStrukturu')
+    .addSeparator()
+    .addItem('Doplnit ID a výchozí hodnoty členům', 'doplnitIdClenum')
+    .addItem('Zkontrolovat seznam členů', 'zkontrolovatClenyMenu')
+    .addToUi();
+}
+
+/** Založí chybějící listy, hlavičky, formáty a výchozí data. Nic nemaže. */
+function zalozitStrukturu() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  ss.setSpreadsheetTimeZone('Europe/Prague');
+  var zprava = [];
+
+  PORADI_LISTU.forEach(function (klic, i) {
+    var def = SCHEMA[klic];
+    var list = ss.getSheetByName(def.nazev);
+    if (!list) {
+      list = ss.insertSheet(def.nazev, i);
+      zprava.push('Založen list ' + def.nazev + '.');
+    }
+    var hlavicka = zalozitHlavicku_(list, def);
+    if (hlavicka) zprava.push(hlavicka);
+    nastavitFormaty_(list, def);
+    list.setTabColor(def.barva);
+  });
+
+  // Výchozí obsah jen do prázdných listů (případně doplnit chybějící klíče Nastavení).
+  doplnitUkazky_(ss);
+  var noveKlice = doplnitNastaveni_(ss.getSheetByName(SCHEMA.nastaveni.nazev));
+  if (noveKlice) zprava.push('Do Nastavení doplněno klíčů: ' + noveKlice + '.');
+  var noveOdznaky = doplnitOdznaky_(ss.getSheetByName(SCHEMA.odznaky.nazev));
+  if (noveOdznaky) zprava.push('Do Odznaků doplněno: ' + noveOdznaky + '.');
+
+  // Výchozí prázdný „List 1“ odstranit, pokud je opravdu prázdný.
+  ['List 1', 'Sheet1', 'List1'].forEach(function (n) {
+    var l = ss.getSheetByName(n);
+    if (l && l.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(l);
+  });
+
+  var text = zprava.length ? zprava.join('\n') : 'Struktura je v pořádku, nic nebylo potřeba měnit.';
+  oznamit_(text);
+  return text;
+}
+
+/** Zapíše hlavičku, pokud je list prázdný. Existující odlišnou hlavičku nepřepisuje. */
+function zalozitHlavicku_(list, def) {
+  var nazvy = def.sloupce.map(function (s) { return s.nazev; });
+  var vzorce = def.vzorce || [];
+  var sirkaCelkem = nazvy.length + vzorce.length;
+
+  if (list.getMaxColumns() < sirkaCelkem) {
+    list.insertColumnsAfter(list.getMaxColumns(), sirkaCelkem - list.getMaxColumns());
+  }
+
+  var stavajici = list.getRange(1, 1, 1, nazvy.length).getValues()[0];
+  var prazdna = stavajici.every(function (v) { return v === ''; });
+  var shodna = stavajici.every(function (v, i) { return v === nazvy[i]; });
+  var hlaseni = '';
+
+  if (prazdna) {
+    list.getRange(1, 1, 1, nazvy.length).setValues([nazvy]);
+  } else if (!shodna) {
+    return 'POZOR: list ' + def.nazev + ' má jinou hlavičku, než skript čeká. Nic jsem neměnil, zkontroluj ji ručně.\n' +
+      '  Čekám: ' + nazvy.join(' | ');
+  }
+
+  // Dopočítávané sloupce: vzorec v buňce hlavičky, aby nezmizel smazáním řádků.
+  vzorce.forEach(function (v, j) {
+    var bunka = list.getRange(1, nazvy.length + 1 + j);
+    var vzorec = '={"' + v.nazev + '";' + v.vzorec.substring(1) + '}';
+    if (bunka.getFormula() !== vzorec) {
+      bunka.setFormula(vzorec);
+      hlaseni = 'Na listu ' + def.nazev + ' nastaveny dopočítávané sloupce.';
+    }
+  });
+
+  var hlavicka = list.getRange(1, 1, 1, sirkaCelkem);
+  hlavicka.setFontWeight('bold').setBackground(def.barva).setFontColor('#ffffff').setWrap(true)
+    .setVerticalAlignment('middle');
+  if (vzorce.length) {
+    list.getRange(1, nazvy.length + 1, 1, vzorce.length).setBackground('#9e9e9e');
+  }
+  list.setFrozenRows(1);
+  list.setFrozenColumns(def === SCHEMA.nastaveni ? 0 : 2);
+  return hlaseni;
+}
+
+/** Šířky sloupců, formáty čísel, rozbalovací volby, zaškrtávátka a poznámky v hlavičce. */
+function nastavitFormaty_(list, def) {
+  var radku = Math.max(list.getMaxRows() - 1, 1);
+  def.sloupce.forEach(function (s, i) {
+    var sloupec = i + 1;
+    list.setColumnWidth(sloupec, s.sirka || 100);
+    var rozsah = list.getRange(2, sloupec, radku, 1);
+    if (s.format) rozsah.setNumberFormat(s.format);
+    if (s.volby) {
+      rozsah.setDataValidation(SpreadsheetApp.newDataValidation()
+        .requireValueInList(s.volby, true).setAllowInvalid(false).build());
+    }
+    if (s.zaskrtavatko) {
+      rozsah.setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build());
+    }
+    var hlav = list.getRange(1, sloupec);
+    if (s.popis && hlav.getNote() !== s.popis) hlav.setNote(s.popis);
+  });
+  (def.vzorce || []).forEach(function (v, j) {
+    var sloupec = def.sloupce.length + 1 + j;
+    list.setColumnWidth(sloupec, v.sirka || 100);
+    if (v.format) list.getRange(2, sloupec, radku, 1).setNumberFormat(v.format);
+    if (v.popis) list.getRange(1, sloupec).setNote(v.popis);
+  });
+}
+
+/** Ukázkové řádky jen do listů, které ještě nemají žádná data. */
+function doplnitUkazky_(ss) {
+  PORADI_LISTU.forEach(function (klic) {
+    var def = SCHEMA[klic];
+    if (!def.ukazka || !def.ukazka.length) return;
+    var list = ss.getSheetByName(def.nazev);
+    if (maData_(list, def)) return;
+    var radky = def.ukazka.map(function (r) { return r.map(prevestDatum_); });
+    list.getRange(2, 1, radky.length, def.sloupce.length).setValues(radky);
+  });
+}
+
+function maData_(list, def) {
+  var posledni = posledniRadek_(list);
+  if (posledni < 2) return false;
+  var hodnoty = list.getRange(2, 1, posledni - 1, def.sloupce.length).getValues();
+  return hodnoty.some(function (r) { return r.some(function (v) { return v !== '' && v !== false; }); });
+}
+
+function prevestDatum_(v) {
+  var m = typeof v === 'string' && v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : v;
+}
+
+/* ------------------------------------------------------------------ */
+/* Nastavení a herní pravidla                                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Výchozí nastavení. Čísla označená „PŘÍKLAD“ jsou návrh k úpravě.
+ * Doplňují se jen chybějící klíče, tvoje úpravy se nikdy nepřepíšou.
+ */
+function vychoziNastaveni() {
+  return [
+    // sekce, klíč, hodnota, popis
+    ['Zápis', 'den_v_tydnu', '3', 'Den výběhů: 1 = pondělí … 3 = středa.'],
+    ['Zápis', 'start_nw', '17:00', 'Start Nordic walking.'],
+    ['Zápis', 'start_beh', '17:30', 'Start běhu.'],
+    ['Zápis', 'zapis_od', '16:45', 'Od kdy jde odpípnout (HH:MM). Platí pro obě aktivity. Výjimku pro jednu středu zadej v listu Výběhy.'],
+    ['Zápis', 'zapis_do', '17:45', 'Do kdy jde odpípnout (HH:MM).'],
+    ['Zápis', 'casove_pasmo', 'Europe/Prague', 'Neměnit.'],
+
+    ['Kilometry', 'km_beh_vychozi', '', 'Typická délka běhu v km. Předvyplní se, když u výběhu není zadáno jinak.'],
+    ['Kilometry', 'km_nw_vychozi', '', 'Typická délka NW v km.'],
+    ['Kilometry', 'km_max', '30', 'Horní hranice pro ruční zadání (ochrana proti překlepu 70 místo 7).'],
+    ['Kilometry', 'pripominka_cas', '20:00', 'Kdy ve středu večer odejde připomínka kilometrů.'],
+    ['Kilometry', 'pripominka_zapnuta', 'ano', 'ano / ne'],
+
+    ['Správa', 'admin_email', '', 'Kam chodí upozornění na nové hosty. Vyplň.'],
+    ['Správa', 'upozornit_na_hosta', 'ano', 'ano / ne'],
+
+    ['Sezóna', 'sezona', 'kalendářní rok', 'Sezóna = 1. 1. – 31. 12.'],
+
+    ['Body', 'body_ucast', '10', 'Body za každou účast.'],
+    ['Body', 'body_km', '1', 'Body za každý zadaný kilometr (odhadnuté km z historie se počítají také).'],
+    ['Body', 'body_serie_od', '4', 'Od kolikáté středy v řadě se přidává bonus za sérii.'],
+    ['Body', 'body_serie_bonus', '5', 'Bonus za každou další středu v sérii.'],
+    ['Body', 'body_parta', '20', 'Bonus za přivedeného parťáka, jakmile má 3 účasti.'],
+
+    ['Úrovně', 'Nováček', '0', 'Úroveň podle celkových bodů (za celou historii). Název = klíč, hodnota = potřebné body.'],
+    ['Úrovně', 'Středeční pravidelník', '150', 'PŘÍKLAD – uprav podle chuti.'],
+    ['Úrovně', 'Ludgeřovická stálice', '400', 'PŘÍKLAD'],
+    ['Úrovně', 'Vytrvalec', '800', 'PŘÍKLAD'],
+    ['Úrovně', 'Železná středa', '1500', 'PŘÍKLAD'],
+    ['Úrovně', 'Legenda #BehyLudgery', '2500', 'PŘÍKLAD'],
+
+    ['Odměny', 'kral_ucasti', 'startovné zdarma', 'Nejvíc účastí v sezóně – zvlášť běh a NW. PŘÍKLAD odměny.'],
+    ['Odměny', 'kral_km', 'startovné zdarma', 'Nejvíc km v sezóně – zvlášť běh a NW.'],
+    ['Odměny', 'nejdelsi_serie', 'klubové triko', 'Nejdelší série v sezóně. PŘÍKLAD.'],
+    ['Odměny', 'objev_sezony', 'klubová čelenka', 'Nejvíc účastí z těch, kdo v sezóně přišli poprvé. PŘÍKLAD.'],
+    ['Odměny', 'losovani_min_ucasti', '20', 'Losování o startovné mezi všemi s aspoň tolika účastmi v sezóně – šanci má každý, ne jen nejrychlejší.'],
+    ['Odměny', 'losovani_cena', 'startovné zdarma', 'PŘÍKLAD.'],
+    ['Odměny', 'klubova_vyzva_km', '5000', 'Společný cíl klubu na sezónu v km (ukazatel na webu). PŘÍKLAD.'],
+    ['Odměny', 'klubova_vyzva_nazev', 'Společně kolem republiky', 'Název klubové výzvy. PŘÍKLAD.']
+  ];
+}
+
+function doplnitNastaveni_(list) {
+  var posledni = posledniRadek_(list);
+  var existujici = {};
+  if (posledni > 1) {
+    list.getRange(2, 1, posledni - 1, 2).getValues().forEach(function (r) {
+      existujici[r[0] + '|' + r[1]] = true;
+    });
+  }
+  var chybi = vychoziNastaveni().filter(function (r) { return !existujici[r[0] + '|' + r[1]]; });
+  if (chybi.length) {
+    list.getRange(posledni + 1, 1, chybi.length, 4).setNumberFormat('@').setValues(chybi);
+  }
+  return chybi.length;
+}
+
+/** Výchozí sada odznaků. Speciální odznaky vyhodnotí backend podle kódu. */
+function vychoziOdznaky() {
+  var o = [];
+  // kód, název, typ, aktivita, hodnota, bonus bodů, ikona, popis
+  [1, 10, 25, 50, 100, 150, 200, 300].forEach(function (n) {
+    ['běh', 'NW'].forEach(function (a) {
+      o.push(['ucast-' + (a === 'běh' ? 'beh' : 'nw') + '-' + n,
+        n === 1 ? 'První středa' : n + '. účast',
+        'účasti', a, n, n >= 50 ? 50 : 10, n === 1 ? '👟' : '🏅',
+        n === 1 ? 'Přišel jsi poprvé. Vítej!' : n + ' účastí na #BehyLudgery (' + a + ').']);
+    });
+  });
+  [50, 100, 250, 500, 1000, 2000].forEach(function (n) {
+    ['běh', 'NW'].forEach(function (a) {
+      o.push(['km-' + (a === 'běh' ? 'beh' : 'nw') + '-' + n, n + ' km', 'km', a, n,
+        n >= 500 ? 50 : 20, '🛣️', 'Celkem ' + n + ' km na středečních výbězích (' + a + ').']);
+    });
+  });
+  [4, 8, 12, 26].forEach(function (n) {
+    o.push(['serie-' + n, n + ' středy v řadě', 'série', 'celkem', n, n * 5, '🔥',
+      n + ' konaných výběhů v řadě bez vynechání. Zrušená středa sérii nepřeruší.']);
+  });
+  o.push(['zimni', 'Zimní drsňák', 'speciální', 'celkem', 8, 30, '❄️', 'Aspoň 8 účastí v jedné zimě (prosinec–únor).']);
+  o.push(['cely-mesic', 'Celý měsíc', 'speciální', 'celkem', '', 15, '📅', 'Všechny konané středy v jednom kalendářním měsíci.']);
+  o.push(['jubilejni', 'Jubilejní výběh', 'speciální', 'celkem', 50, 10, '🎉', 'Účast na jubilejním výběhu (každý 50. – 250., 300. …).']);
+  o.push(['partak', 'Parťák', 'speciální', 'celkem', 25, 20, '🤝', 'Běžel/a jsi aspoň s 25 různými lidmi.']);
+  o.push(['privedl', 'Přiveď parťáka', 'speciální', 'celkem', 1, 0, '📣', 'Přivedl/a jsi nového člověka a ten má aspoň 3 účasti.']);
+  o.push(['obojzivelnik', 'Obojživelník', 'speciální', 'celkem', 5, 20, '🔁', 'Aspoň 5× běh a 5× Nordic walking.']);
+  o.push(['fotograf', 'Fotograf', 'speciální', 'celkem', 1, 10, '📸', 'Admin schválil tvou fotku z výběhu.']);
+  o.push(['navrat', 'Návrat', 'speciální', 'celkem', 8, 10, '↩️', 'Vrátil/a ses po pauze delší než 8 týdnů.']);
+  return o.map(function (r) { return r.concat([true]); });
+}
+
+function doplnitOdznaky_(list) {
+  var posledni = posledniRadek_(list);
+  var kody = {};
+  if (posledni > 1) {
+    list.getRange(2, 1, posledni - 1, 1).getValues().forEach(function (r) { kody[r[0]] = true; });
+  }
+  var chybi = vychoziOdznaky().filter(function (r) { return !kody[r[0]]; });
+  if (chybi.length) list.getRange(posledni + 1, 1, chybi.length, chybi[0].length).setValues(chybi);
+  return chybi.length;
+}
+
+/* ------------------------------------------------------------------ */
+/* Seznam členů                                                        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * U řádků se jménem a bez ID doplní ID (M001…), stav „člen“, Aktivní a datum.
+ * Ořízne mezery kolem jmen. Výchozí aktivitu nedoplňuje – tu musí určit admin.
+ * Bývalé členy, kteří už nechodí, stačí po doplnění ID odškrtnout v „Aktivní“.
+ */
+function doplnitIdClenum() {
+  var list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SCHEMA.clenove.nazev);
+  var n = posledniRadek_(list) - 1;
+  if (n < 1) return oznamit_('List Členové je prázdný.');
+  var sirka = SCHEMA.clenove.sloupce.length;
+  var data = list.getRange(2, 1, n, sirka).getValues();
+  var c = sloupce_(SCHEMA.clenove);
+
+  var maxM = 0, maxH = 0;
+  data.forEach(function (r) {
+    var m = String(r[c.id]).match(/^([MH])(\d+)$/);
+    if (m && m[1] === 'M') maxM = Math.max(maxM, +m[2]);
+    if (m && m[1] === 'H') maxH = Math.max(maxH, +m[2]);
+  });
+
+  var doplneno = 0, ted = new Date();
+  data.forEach(function (r) {
+    if (typeof r[c.jmeno] === 'string') r[c.jmeno] = r[c.jmeno].replace(/\s+/g, ' ').trim();
+    if (!r[c.jmeno] || r[c.id]) return;
+    var host = String(r[c.stav]).indexOf('host') === 0;
+    r[c.id] = host ? 'H' + pad_(++maxH, 3) : 'M' + pad_(++maxM, 3);
+    if (!r[c.stav]) r[c.stav] = 'člen';
+    // Prázdné zaškrtávátko vrací FALSE, takže nový člen se vždy nastaví jako aktivní.
+    r[c.aktivni] = true;
+    if (!r[c.pridano]) r[c.pridano] = ted;
+    doplneno++;
+  });
+  list.getRange(2, 1, n, sirka).setValues(data);
+  var text = 'Doplněno ID: ' + doplneno + '.\n\n' + zkontrolovatCleny();
+  oznamit_(text);
+  return text;
+}
+
+function zkontrolovatClenyMenu() { oznamit_(zkontrolovatCleny()); }
+
+/** Vrátí textový přehled problémů v seznamu členů. */
+function zkontrolovatCleny() {
+  var list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SCHEMA.clenove.nazev);
+  var n = posledniRadek_(list) - 1;
+  if (n < 1) return 'List Členové je prázdný.';
+  var c = sloupce_(SCHEMA.clenove);
+  var data = list.getRange(2, 1, n, SCHEMA.clenove.sloupce.length).getValues();
+  var problemy = [], jmena = {}, idcka = {};
+
+  data.forEach(function (r, i) {
+    var radek = i + 2, jmeno = r[c.jmeno];
+    if (!jmeno && !r[c.id]) return;
+    if (!jmeno) problemy.push('Řádek ' + radek + ': chybí jméno.');
+    else if (String(jmeno).trim().split(/\s+/).length < 2) problemy.push('Řádek ' + radek + ': „' + jmeno + '“ není celé jméno.');
+    if (!r[c.id]) problemy.push('Řádek ' + radek + ': chybí ID (použij „Doplnit ID“).');
+    if (r[c.id] && idcka[r[c.id]]) problemy.push('Řádek ' + radek + ': ID ' + r[c.id] + ' už je na řádku ' + idcka[r[c.id]] + '.');
+    if (r[c.id]) idcka[r[c.id]] = radek;
+    if (AKTIVITY.indexOf(r[c.aktivita]) < 0 && r[c.stav] !== 'sloučen') problemy.push('Řádek ' + radek + ' (' + jmeno + '): chybí výchozí aktivita.');
+    if (r[c.email] && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r[c.email])) problemy.push('Řádek ' + radek + ': podezřelý e-mail.');
+    if (jmeno) {
+      var k = normalizovatJmeno(jmeno);
+      if (jmena[k]) problemy.push('Řádek ' + radek + ': „' + jmeno + '“ je možná duplicita řádku ' + jmena[k] + '.');
+      else jmena[k] = radek;
+    }
+  });
+  var pocet = Object.keys(idcka).length;
+  return 'Členů s ID: ' + pocet + '.\n' + (problemy.length
+    ? 'Nalezeno ' + problemy.length + ' problémů:\n' + problemy.slice(0, 40).join('\n') + (problemy.length > 40 ? '\n…' : '')
+    : 'Žádné problémy.');
+}
+
+/** Klíč pro porovnání jmen: bez diakritiky, malými písmeny, slova seřazená. */
+function normalizovatJmeno(jmeno) {
+  return String(jmeno).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .split(/\s+/).filter(String).sort().join(' ');
+}
+
+/* ------------------------------------------------------------------ */
+
+/**
+ * Poslední řádek, kde je něco v prvních dvou sloupcích. getLastRow() nestačí:
+ * zaškrtávátka (FALSE) a vzorce by ho posunuly až na konec listu.
+ */
+function posledniRadek_(list) {
+  var max = list.getLastRow();
+  if (max < 1) return 0;
+  var hodnoty = list.getRange(1, 1, max, 2).getValues();
+  for (var i = hodnoty.length - 1; i >= 0; i--) {
+    if (hodnoty[i][0] !== '' || hodnoty[i][1] !== '') return i + 1;
+  }
+  return 0;
+}
+
+function sloupce_(def) {
+  var c = {};
+  def.sloupce.forEach(function (s, i) { c[s.klic] = i; });
+  return c;
+}
+
+function pad_(n, d) { var s = String(n); while (s.length < d) s = '0' + s; return s; }
+
+function oznamit_(text) {
+  try { SpreadsheetApp.getUi().alert(text); } catch (e) { Logger.log(text); }
+  return text;
+}
