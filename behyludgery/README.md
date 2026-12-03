@@ -26,7 +26,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 
 ## Fáze 1 – založení Google Sheetu
 
-1. Na klubovém Google účtu vytvoř nový prázdný Google Sheet, pojmenuj ho **#BehyLudgery – data**.
+1. Pod účtem správce na doméně bkludgerovice.cz (ten vlastní i složku s fotkami) vytvoř nový prázdný Google Sheet, pojmenuj ho **#BehyLudgery – data**.
 2. V tabulce **Rozšíření → Apps Script**. Projekt pojmenuj **#BehyLudgery**.
 3. Vlevo je soubor `Kód.gs` – přejmenuj ho na `Schema` a celý jeho obsah nahraď obsahem souboru [`apps-script/Schema.gs`](apps-script/Schema.gs).
 4. Přidej soubor (**+ → Skript**) `Setup` a vlož do něj [`apps-script/Setup.gs`](apps-script/Setup.gs).
@@ -78,7 +78,7 @@ Soubory `Import2023.gs` a `FotkyDrive.gs` přidej do Apps Scriptu stejně jako `
 2. **Nahrát data za rok 2023** – výběhy 1–52: počet lidí (vše běh, NW se v roce 2023 nechodil), průměrné km na osobu podle tras A/B jako odhad, v poznámce trasy a počet dětí. Už vyplněný jiný počet nepřepíše.
 3. **Doplnit odkazy na fotky z Google Drive** – fotka `57.jpg` se zapíše k výběhu 57. Další fotky téhož výběhu (`96a.jpg`, `96b.jpg`) jdou do listu Fotky. Soubory bez čísla v názvu (`IMG_1234.jpg`) jen vypíše – přejmenuj je na číslo výběhu a spusť znovu.
 
-Skript běží pod účtem, který vlastní tabulku. Pokud složku s fotkami vlastní jiný účet, musí ji tomuto účtu **nasdílet (Čtenář)**, jinak skript ohlásí, že k ní nemá přístup.
+Skript běží pod účtem, který vlastní tabulku. Tabulka i složka s fotkami mají patřit stejnému účtu (správce na doméně bkludgerovice.cz). Pokud by složku vlastnil jiný účet, musí ji účtu tabulky **nasdílet (Čtenář)**, jinak skript ohlásí, že k ní nemá přístup.
 
 ## Herní pravidla (gamifikace)
 
