@@ -272,8 +272,8 @@ Admin může na stránce „Najdi se na fotce“ připsat k výběhu kohokoli (t
 - Po zápisu přes QR je na stránce zápisu odkaz **📷 Přidej fotku z dnešního výběhu**.
 
 ### Nasazení
-1. Apps Script: nahraď **Api**, **Profil**, **Statistiky**, přidej nový soubor **FotkyClenu** → uložit → **Nová verze**.
-2. Google se při první fotce (nebo když v editoru spustíš `slozkaFotek_`) zeptá na oprávnění **vytvářet soubory na Drivu** → Povolit.
+1. Apps Script: nahraď **Api**, **Profil**, **Statistiky**, **Setup**, přidej nový soubor **FotkyClenu** → uložit → **Nová verze**.
+2. Nahraď i **Setup**. V tabulce F5 → **#BehyLudgery → Vyzkoušet fotky od členů**: založí složku na Drivu a ověří zápis. (Oprávnění k Drivu skript má už od fáze 11, takže se Google většinou nic neptá.)
 3. Nahrát web.
 
 ## Počty lidí z fotek (2024–2026)

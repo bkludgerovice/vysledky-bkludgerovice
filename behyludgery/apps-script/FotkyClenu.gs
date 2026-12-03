@@ -119,3 +119,18 @@ function trenerFotka_(p, test) {
   smazatMezipameti_();
   return { ok: true, foto: f.id, stav: stav, zprava: stav === 'schváleno' ? 'Fotka schválena – teď ji vidí všichni.' : 'Fotka skryta.' };
 }
+
+/** Menu: ověří, že skript smí zakládat soubory na Drivu (složka fotek + zkušební soubor, hned smazaný) a že je list Fotky. */
+function vyzkousetFotkyClenu() {
+  var list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SCHEMA.fotky.nazev);
+  if (!list) return oznamit_('Chybí list Fotky – spusť #BehyLudgery → Založit / opravit strukturu.');
+  try {
+    var slozka = slozkaFotek_();
+    var f = slozka.createFile(Utilities.newBlob('zkouška', 'text/plain', 'zkouska-behyludgery.txt'));
+    f.setTrashed(true);
+    oznamit_('Fotky od členů jsou připravené ✓\n\nSložka na Drivu: „' + slozka.getName() + '“ (soukromá)\n' + slozka.getUrl() +
+      '\n\nZkušební soubor se uložil a zase smazal. Čekajících fotek: ' + nacistFotkyClenu_().filter(function (x) { return x.stav === 'čeká'; }).length + '.');
+  } catch (e) {
+    oznamit_('Na Drive se zapsat nepodařilo: ' + e.message);
+  }
+}
