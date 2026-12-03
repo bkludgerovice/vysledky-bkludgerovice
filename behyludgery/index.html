@@ -58,6 +58,30 @@ p{margin:0 0 10px}
 .pruh{height:14px;border-radius:999px;background:var(--grid);overflow:hidden}
 .pruh span{display:block;height:100%;background:var(--red);border-radius:999px;min-width:14px;transition:width .8s ease}
 
+/* virtuální cesta */
+.cesta .stavCesty{font-size:17px;font-weight:600;margin:0 0 12px}
+.cesta .stavCesty b{color:var(--red)}
+.cesta .mapa{margin:0 -4px 12px}
+.etapy{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.cesta .zajimavost{font-size:15px;color:var(--muted);margin:-6px 0 12px}
+.cesta .zajimavost b{color:var(--ink)}
+.etapy small.popis{flex-basis:100%;font-size:13px;color:var(--muted);font-weight:400}
+.etapy li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:8px 10px;border-radius:10px;background:var(--page);font-size:15px}
+.etapy li.ok{background:var(--soft);font-weight:700}
+.etapy li.dalsi{outline:2px solid var(--red)}
+.etapy .num{color:var(--muted);font-weight:400}
+details.etapyBox summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+/* graf km letos vs. dřív */
+.tempo .velke{font-family:var(--display);font-weight:800;font-size:34px;line-height:1.05;margin:0 0 6px}
+.tempo .velke.plus{color:var(--red)}
+.graf .rok-cara{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.graf .rok-cara.letos{stroke:var(--red);stroke-width:3.5}
+.graf .rok-popis{font-family:var(--display);font-weight:700;font-size:14px}
+.graf .kriz{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted);margin:8px 0 0}
+.legenda span{display:inline-flex;align-items:center;gap:6px}
+.legenda i{display:inline-block;width:18px;height:3px;border-radius:2px}
+
 /* dlaždice */
 .dlazdice{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
 @media (max-width:560px){.dlazdice{grid-template-columns:repeat(2,1fr)}}
@@ -136,6 +160,8 @@ footer a{color:inherit}
 </style>
 <script src="config.js"></script>
 <script src="spolecne.js"></script>
+<script src="cesta.js"></script>
+<link rel="stylesheet" href="cesta.css">
 </head>
 <body>
 <header class="shield">
@@ -152,6 +178,27 @@ footer a{color:inherit}
 <main id="obsah">
   <p class="nacitani" id="nacitani">Načítám žebříček…</p>
   <div id="data" hidden>
+
+    <section class="card cesta vyzva" id="cesta" hidden>
+      <p class="kicker">Virtuální cesta klubu <span id="cestaRok"></span></p>
+      <h2 id="cestaNazev"></h2>
+      <div class="cisla"><span class="velke num" id="cestaKm"></span><span class="muted num" id="cestaCil"></span></div>
+      <p class="stavCesty" id="cestaStav"></p>
+      <div class="mapa" id="cestaMapa"></div>
+      <div class="pruh" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="cestaPruh"><span></span></div>
+      <p class="muted" style="margin:8px 0 0;font-size:14px">Každý kilometr ze středečních výběhů posune klub po mapě dál – počítají se km všech, i těch, kdo se nezapsali (podle počtu lidí na fotce). Vzdálenosti mezi zastávkami jsou vzdušnou čarou.</p>
+      <details class="etapyBox"><summary>Zastávky na cestě</summary><ol class="etapy" id="cestaEtapy"></ol></details>
+    </section>
+
+    <section class="card tempo" id="tempo" hidden>
+      <p class="kicker">Společné kilometry</p>
+      <h2 id="tempoNadpis">Letos vs. minulé roky</h2>
+      <p class="velke" id="tempoSrovnani"></p>
+      <p class="muted" id="tempoPopis" style="font-size:15px"></p>
+      <div class="graf" id="grafKm"></div>
+      <div class="legenda" id="grafKmLegenda"></div>
+      <p class="muted" style="margin:8px 0 0;font-size:13px">Km klubu za sezónu narůstají každou středou. Do roku 2026 jde o odhad podle počtu lidí na fotce.</p>
+    </section>
 
     <section class="card vyzva" id="vyzva" hidden>
       <p class="kicker">Klubová výzva <span id="vyzvaRok"></span></p>
@@ -321,7 +368,8 @@ footer a{color:inherit}
   /* ---------- klub ---------- */
   function vykreslitKlub() {
     var rok = D.rok, r = D.klub.roky[rok] || { vybehu: 0, ucasti: 0, km: 0, lidi: 0 };
-    if (D.vyzva && D.vyzva.km) {
+    if (D.cesta) vykreslitCestu();
+    else if (D.vyzva && D.vyzva.km) {
       $('vyzva').hidden = false;
       $('vyzvaRok').textContent = rok;
       $('vyzvaNazev').textContent = D.vyzva.nazev;
@@ -386,6 +434,114 @@ footer a{color:inherit}
       });
       $('sekceUrovne').hidden = false;
     }
+  }
+
+  /* ---------- virtuální cesta ---------- */
+  var cestaData = null;
+  function vykreslitCestu() {
+    var c = D.cesta, pred = D.rok < c.od, km = pred ? 0 : ((D.klub.roky[D.rok] || {}).km || 0);
+    var hotovo = function (data) {
+      cestaData = data;
+      $('cesta').hidden = false;
+      $('cestaRok').textContent = pred ? c.od : D.rok;
+      $('cestaNazev').textContent = data.nazev;
+      var s = BEHY.cesta($('cestaMapa'), data, km);
+      $('cestaKm').textContent = fmt(Math.round(s.km), 0) + ' km';
+      $('cestaCil').textContent = Math.floor(s.procent) + ' % z ' + fmt(data.delka, 0) + ' km';
+      var st = $('cestaStav'); st.innerHTML = '';
+      if (pred) st.appendChild(document.createTextNode('Vyrážíme první středu sezóny ' + c.od + ' z Ludgeřovic. Kolik zastávek spolu stihneme?'));
+      else if (s.hotovo) st.appendChild(el('b', '', '🏁 Cíl! Klub ušel celou cestu – ' + fmt(data.delka, 0) + ' km.'));
+      else {
+        if (s.index > 0) { st.appendChild(el('b', '', '✓ ' + s.posledni[0])); st.appendChild(document.createTextNode(' · ')); }
+        st.appendChild(document.createTextNode('další zastávka ' + s.dalsi[0] + ' za ')); st.appendChild(el('b', 'num', fmt(s.doDalsi, 0) + ' km'));
+      }
+      var stara = document.querySelector('#cesta .zajimavost'); if (stara) stara.remove();
+      var zaj = pred || s.index === 0 ? data.zastavky[0] : s.posledni;
+      if (zaj[4]) { var pz = el('p', 'zajimavost'); pz.appendChild(el('b', '', (pred || s.index === 0 ? '🏁 ' : '📍 ') + zaj[0] + ': ')); pz.appendChild(document.createTextNode(zaj[4])); st.parentNode.insertBefore(pz, st.nextSibling); }
+      var pct = Math.floor(s.procent);
+      $('cestaPruh').setAttribute('aria-valuenow', pct);
+      requestAnimationFrame(function () { $('cestaPruh').firstChild.style.width = pct + '%'; });
+      var ol = $('cestaEtapy'); ol.innerHTML = '';
+      data.zastavky.forEach(function (z, i) {
+        if (!i) return;
+        var li = el('li', z[1] <= s.km ? 'ok' : i === s.index + 1 ? 'dalsi' : '');
+        li.appendChild(el('span', '', (z[1] <= s.km ? '✓ ' : '') + z[0])); li.appendChild(el('span', 'num', fmt(z[1], 0) + ' km'));
+        if (z[4]) { li.title = z[4]; li.appendChild(el('small', 'popis', z[4])); }
+        ol.appendChild(li);
+      });
+    };
+    if (cestaData && cestaData.id === c.id) return hotovo(cestaData);
+    fetch('cesta-' + c.id + '.json').then(function (r) { return r.json(); }).then(hotovo).catch(function () {});
+  }
+
+  /* ---------- graf: km klubu letos vs. minulé roky (průběžný součet po středách) ---------- */
+  function vykreslitTempo() {
+    var roky = {}, letos = D.rok;
+    D.prubeh.forEach(function (p) {
+      var r = +p[1].slice(0, 4), d = new Date(p[1] + 'T12:00:00'), zac = new Date(r + '-01-01T12:00:00');
+      var den = Math.round((d - zac) / 864e5);           // den v roce 0–365
+      (roky[r] = roky[r] || []).push([den, p[3]]);
+    });
+    var seznam = Object.keys(roky).map(Number).sort();
+    if (!seznam.length) return;
+    seznam.forEach(function (r) { var s = 0; roky[r] = [[0, 0]].concat(roky[r].map(function (x) { s += x[1]; return [x[0], s]; })); });
+    var predtim = seznam.filter(function (r) { return r < letos; }), loni = letos - 1;
+    var dnes = Math.round((new Date() - new Date(letos + '-01-01T12:00:00')) / 864e5);
+    if (CAS) dnes = Math.round((new Date(CAS) - new Date(letos + '-01-01T12:00:00')) / 864e5);
+    var naDen = function (r, den) { var v = 0; (roky[r] || []).forEach(function (x) { if (x[0] <= den) v = x[1]; }); return v; };
+    $('tempo').hidden = false;
+    var ted = naDen(letos, dnes), lonskych = naDen(loni, dnes), rozdil = Math.round(ted - lonskych), vt = $('tempoSrovnani');
+    vt.className = 'velke num' + (rozdil > 0 ? ' plus' : '');
+    if (!roky[letos] || roky[letos].length < 2) { vt.textContent = 'Sezóna ' + letos + ' začíná – loni jsme naběhali ' + fmt(naDen(loni, 400), 0) + ' km.'; $('tempoPopis').textContent = 'Červená čára poroste každou středou. Překonáme loňsko?'; }
+    else if (roky[loni]) {
+      vt.textContent = (rozdil >= 0 ? 'O ' + fmt(rozdil, 0) + ' km víc než loni ✅' : 'Na loňsko ztrácíme ' + fmt(-rozdil, 0) + ' km 💪');
+      $('tempoPopis').textContent = 'Letos zatím ' + fmt(ted, 0) + ' km, loni ke stejnému dni ' + fmt(lonskych, 0) + ' km.';
+    } else { vt.textContent = fmt(ted, 0) + ' km letos'; $('tempoPopis').textContent = ''; }
+
+    var box = $('grafKm'); box.innerHTML = '';
+    var W = Math.max(320, box.clientWidth || 600), H = 240, L = 46, R = 50, T = 12, B = 24;
+    var max = 0; seznam.forEach(function (r) { max = Math.max(max, roky[r][roky[r].length - 1][1]); });
+    var krok = max > 12000 ? 4000 : max > 6000 ? 2000 : max > 3000 ? 1000 : 500, strop = Math.ceil(max / krok) * krok || krok;
+    var x = function (den) { return L + (W - L - R) * den / 365; }, y = function (v) { return T + (H - T - B) * (1 - v / strop); };
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Spojnicový graf: průběžný součet km klubu během roku pro sezóny ' + seznam.join(', ') + '.');
+    var add = function (tag, at, text, rod) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; (rod || svg).appendChild(e); return e; };
+    for (var v = 0; v <= strop; v += krok) {
+      add('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), 'class': 'mrizka' });
+      add('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'class': 'osa' }, v >= 1000 ? fmt(v / 1000, 0) + ' tis.' : v);
+    }
+    ['led', 'dub', 'čvc', 'říj'].forEach(function (m, i) { add('text', { x: x([0, 90, 181, 273][i]), y: H - 6, 'class': 'osa' }, m); });
+    var pruhl = function (r) { var i = predtim.length - 1 - predtim.indexOf(r); return Math.max(0.3, 0.9 - i * 0.2); };   // starší roky průhlednější
+    var barva = function (r) { return r === letos ? 'var(--red)' : 'var(--muted)'; };
+    var popisky = [];
+    seznam.forEach(function (r) {
+      var b = roky[r], d = b.map(function (p, i) { return (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1); }).join('');
+      var cara = add('path', { d: d, 'class': 'rok-cara' + (r === letos ? ' letos' : '') }); if (r !== letos) { cara.style.stroke = barva(r); cara.style.opacity = pruhl(r); }
+      var k = b[b.length - 1]; popisky.push({ r: r, x: x(k[0]) + 5, y: y(k[1]) + 4 });
+    });
+    popisky.sort(function (a, b) { return a.y - b.y; }).forEach(function (p, i, a) { if (i && p.y - a[i - 1].y < 15) p.y = a[i - 1].y + 15; add('text', { x: p.x, y: p.y, 'class': 'rok-popis', fill: p.r === letos ? 'var(--ink)' : 'var(--muted)' }, String(p.r)); });
+    // křížový ukazatel
+    var kriz = add('line', { y1: T, y2: H - B, 'class': 'kriz', visibility: 'hidden' });
+    var bub = el('div', 'bublina'); bub.hidden = true;
+    var zasah = add('rect', { x: L, y: T, width: W - L - R, height: H - T - B, fill: 'transparent', tabindex: '0', 'aria-label': 'Projít graf po dnech' });
+    var ukaz = function (den) {
+      den = Math.max(0, Math.min(365, Math.round(den)));
+      kriz.setAttribute('x1', x(den)); kriz.setAttribute('x2', x(den)); kriz.setAttribute('visibility', 'visible');
+      var dt = new Date(2001, 0, 1 + den);
+      bub.innerHTML = ''; bub.appendChild(el('b', '', dt.getDate() + '. ' + (dt.getMonth() + 1) + '.')); 
+      seznam.slice().reverse().forEach(function (r) { if (r === letos && den > dnes) return; bub.appendChild(document.createElement('br')); bub.appendChild(document.createTextNode(r + ': ' + fmt(naDen(r, den), 0) + ' km')); });
+      var sx = x(den) / W * box.clientWidth; bub.style.left = Math.min(Math.max(sx, 70), box.clientWidth - 70) + 'px'; bub.style.top = '30px'; bub.hidden = false;
+    };
+    var schovat = function () { bub.hidden = true; kriz.setAttribute('visibility', 'hidden'); };
+    zasah.addEventListener('pointermove', function (e) { var r = svg.getBoundingClientRect(); ukaz(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * 365); });
+    zasah.addEventListener('pointerleave', schovat); zasah.addEventListener('blur', schovat);
+    var kb = Math.min(dnes, 365); zasah.addEventListener('focus', function () { ukaz(kb); });
+    zasah.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { kb = Math.max(0, Math.min(365, kb + (e.key === 'ArrowRight' ? 7 : -7))); ukaz(kb); e.preventDefault(); } });
+    add('line', { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: 'var(--muted)', 'stroke-width': 1 });
+    box.appendChild(svg); box.appendChild(bub);
+    var lg = $('grafKmLegenda'); lg.innerHTML = '';
+    seznam.slice().reverse().forEach(function (r) { var s = el('span'), i = el('i'); i.style.background = barva(r); if (r !== letos) i.style.opacity = pruhl(r); s.appendChild(i); s.appendChild(document.createTextNode(r + ' · ' + fmt(naDen(r, 400), 0) + ' km')); lg.appendChild(s); });
   }
 
   /* ---------- graf: součet lidí za měsíc ---------- */
@@ -466,9 +622,9 @@ footer a{color:inherit}
     prepinac('fAktivita', 'akt'); prepinac('fPodle', 'podle');
     $('btnVice').addEventListener('click', function () { vse = true; vykreslitZebricek(); });
     $('nacitani').hidden = true; $('data').hidden = false;
-    vykreslitKlub(); vykreslitZebricek(); vykreslitOdznaky(); vykreslitGraf();
+    vykreslitKlub(); vykreslitZebricek(); vykreslitOdznaky(); vykreslitGraf(); vykreslitTempo();
     $('aktualizovano').textContent = 'Aktualizováno ' + D.aktualizovano + ' (obnovuje se každých 10 minut).';
-    var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(vykreslitGraf, 150); });
+    var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { vykreslitGraf(); vykreslitTempo(); }, 150); });
   }
 
   if (!API) { $('nacitani').textContent = 'Chybí adresa API v behyludgery/config.js.'; return; }

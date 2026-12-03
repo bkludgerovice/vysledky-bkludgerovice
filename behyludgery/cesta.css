@@ -1,0 +1,20 @@
+/* #BehyLudgery – virtuální cesta (cesta.js). Barvy z tokenů stránky (--paper, --ink, --red, --muted). */
+.cesta-mapa{display:block;width:100%;height:auto;border-radius:12px;--more:#dfe9ef;--souse:#fbfaf9;--hranice:#c9c0bd;--cz:#f6d9db}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cesta-mapa{--more:#142028;--souse:#2a2726;--hranice:#4a4442;--cz:#4a2226}}
+:root[data-theme="dark"] .cesta-mapa{--more:#142028;--souse:#2a2726;--hranice:#4a4442;--cz:#4a2226}
+.cesta-mapa .more{fill:var(--more)}
+.cesta-mapa .mrizka{fill:none;stroke:var(--hranice);stroke-width:.6;opacity:.5}
+.cesta-mapa .zeme{fill:var(--souse);stroke:var(--hranice);stroke-width:.8;stroke-linejoin:round}
+.cesta-mapa .zeme.cz{fill:var(--cz)}
+.cesta-mapa .trasa-zbyva{fill:none;stroke:var(--muted);stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round;opacity:.8}
+.cesta-mapa .trasa-hotovo{fill:none;stroke:var(--red);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.cesta-mapa .zastavka circle{fill:var(--paper);stroke:var(--muted);stroke-width:3}
+.cesta-mapa .zastavka.ok circle{fill:var(--red);stroke:var(--paper);stroke-width:4}
+.cesta-mapa .zastavka.dalsi circle{fill:var(--paper);stroke:var(--red);stroke-width:5}
+.cesta-mapa .zastavka .pulz{fill:none;stroke:var(--red);stroke-width:3;opacity:0;animation:pulz 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulz{0%{opacity:.8;transform:scale(.5)}100%{opacity:0;transform:scale(1.6)}}
+.cesta-mapa .zastavka text{font-family:var(--display);font-weight:800;font-size:30px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:7px;stroke-linejoin:round}
+.cesta-mapa .zastavka:not(.ok):not(.dalsi) text{fill:var(--muted);font-weight:700}
+.cesta-mapa .bezec circle{fill:var(--paper);stroke:var(--red);stroke-width:4}
+.cesta-mapa .bezec .stin{fill:#000;stroke:none;opacity:.18;transform:translate(2px,3px)}
+@media (prefers-reduced-motion: reduce){.cesta-mapa .zastavka .pulz{animation:none}}

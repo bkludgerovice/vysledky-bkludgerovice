@@ -44,3 +44,11 @@ assert(z.klub.celkem.rekord.cislo === 205 && z.vyzva && z.vyzva.km === 5000 && z
 
 let m = get({ akce: 'moje', clen: 'M001', cas: '2026-12-10T09:00' });
 assert(m.souhrn.serie === jana.s && m.parta.length === 1 && m.parta[0].jmeno === 'Petr Pokusný' && m.parta[0].spolu === 1, 'moje: série a parta (bez neschváleného hosta)');
+
+/* virtuální cesta */
+assert(z.cesta && z.cesta.id === 'maratony' && z.cesta.od === 2027, 'cesta: výchozí okruh Evropou od 2027 – ' + JSON.stringify(z.cesta));
+let c = get({ akce: 'cesta', cas: '2026-12-10T09:00' });
+assert(c.ok && c.km === 0 && c.rok === 2026 && !JSON.stringify(c).includes('lide'), 'cesta 2026: před startem 0 km, bez seznamu lidí');
+run('nacistNastaveni = (function (f) { return function () { var o = f(); o.klubova_cesta_od = "2026"; return o; }; })(nacistNastaveni)');
+c = get({ akce: 'cesta', cas: '2026-12-10T09:00' });
+assert(c.km === z.klub.roky[2026].km && c.km > 0, 'cesta od 2026: km klubu v sezóně = ' + c.km);

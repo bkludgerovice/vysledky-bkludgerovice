@@ -14,6 +14,7 @@
  *      + "dodatecne":true – zapomenutý zápis po skončení okna (týž den do půlnoci)
  * GET  ?akce=moje&clen=M001              – moje poslední účasti a km (Kilometry.gs)
  * GET  ?akce=zebricek                    – žebříčky a klubové statistiky (Statistiky.gs)
+ * GET  ?akce=cesta                       – km klubu v sezóně pro virtuální cestu
  * POST {"akce":"km","clen":"M001","ucast":"U00012","km":9.4} – skutečné km (do 7 dní)
  *
  * Skutečný zápis jde jen přes POST a jen v časovém okně. Server kontroluje vše
@@ -30,6 +31,7 @@ function doGet(e) {
     if (p.akce === 'clenove') return json_({ ok: true, clenove: seznamClenu_() });
     if (p.akce === 'moje') return json_(mojeUcasti_(p.clen, casZParametru_(p)));
     if (p.akce === 'zebricek') return json_(zebricek_(p.cas ? casZParametru_(p) : null));
+    if (p.akce === 'cesta') return json_(cesta_(p.cas ? casZParametru_(p) : null));
     if (p.akce === 'profil') return json_(profil_(p.clen, casZParametru_(p)));
     if (p.akce === 'vybehy') return json_(prehledVybehu_(p.cas ? casZParametru_(p) : null));
     if (p.akce === 'vybeh') return json_(detailVybehu_(+p.cislo, casZParametru_(p)));

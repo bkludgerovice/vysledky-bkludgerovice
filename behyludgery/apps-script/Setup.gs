@@ -214,7 +214,9 @@ function vychoziNastaveni() {
     ['Odměny', 'losovani_min_ucasti', '20', 'Losování o startovné mezi všemi s aspoň tolika účastmi v sezóně – šanci má každý, ne jen nejrychlejší.'],
     ['Odměny', 'losovani_cena', 'startovné zdarma', 'PŘÍKLAD.'],
     ['Odměny', 'klubova_vyzva_km', '5000', 'Společný cíl klubu na sezónu v km (ukazatel na webu). PŘÍKLAD.'],
-    ['Odměny', 'klubova_vyzva_nazev', 'Společně kolem republiky', 'Název klubové výzvy. PŘÍKLAD.']
+    ['Odměny', 'klubova_vyzva_nazev', 'Společně kolem republiky', 'Název klubové výzvy. PŘÍKLAD.'],
+    ['Odměny', 'klubova_cesta', 'maratony', 'Virtuální cesta klubu po mapě: maratony = po maratonských městech až do Athén (7 126 km), evropa = okruh Evropou (7 053 km), afrika = na Kilimandžáro (8 053 km). Prázdné = jen ukazatel podle klubova_vyzva_km.'],
+    ['Odměny', 'klubova_cesta_od', '2027', 'Od které sezóny se cesta počítá. Dřív web ukáže jen mapu se startem.']
   ];
 }
 

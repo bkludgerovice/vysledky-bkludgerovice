@@ -8,7 +8,7 @@
  * sloučená ID se započítají cílovému člověku. Nikdy žádné e-maily.
  */
 
-var CACHE_ZEBRICEK = 'zebricek-v1';
+var CACHE_ZEBRICEK = 'zebricek-v2';
 var CACHE_ZEBRICEK_S = 600;
 
 /** Načte vše potřebné jednou: výběhy, členy (se sloučením) a účasti. */
@@ -156,6 +156,7 @@ function spocitatZebricek_(ted) {
     klub: klub,
     prubeh: prubeh,   // [číslo, datum, lidí, km klubu, pojmenovaných]
     vyzva: nast.klubova_vyzva_km ? { nazev: nast.klubova_vyzva_nazev || 'Klubová výzva', km: +String(nast.klubova_vyzva_km).replace(/\s/g, '') || 0 } : null,
+    cesta: nastaveniCesty_(nast),
     losovaniMin: +nast.losovani_min_ucasti || 0,
     odznaky: katalogOdznaku_(hod.odznaky),
     urovne: hod.urovne,
@@ -175,4 +176,19 @@ function osobniStatistika_(clenId, ted, d) {
   var parta = Object.keys(s).sort(function (a, b) { return s[b] - s[a] || d.clenove[a].jmeno.localeCompare(d.clenove[b].jmeno, 'cs'); })
     .slice(0, 3).map(function (id) { return { id: id, jmeno: d.clenove[id].jmeno, avatar: d.clenove[id].avatar || '', spolu: s[id] }; });
   return { serie: serie.ted, nejdelsi: serie.max, parta: parta };
+}
+
+/** Virtuální cesta: která trasa (soubor cesta-<id>.json na webu) a od které sezóny. */
+function nastaveniCesty_(nast) {
+  var id = nast.klubova_cesta === undefined ? 'maratony' : String(nast.klubova_cesta).trim().toLowerCase();
+  if (!/^[a-z0-9-]{1,30}$/.test(id)) return null;
+  return { id: id, od: +nast.klubova_cesta_od || 2027 };
+}
+
+/** GET ?akce=cesta – jen km klubu v sezóně pro mapu na stránce zápisu (z mezipaměti žebříčku). */
+function cesta_(ted) {
+  var z = zebricek_(ted), c = z.cesta;
+  if (!c) return { ok: true, cesta: null };
+  var r = z.klub.roky[z.rok] || { km: 0, vybehu: 0 };
+  return { ok: true, cesta: c, rok: z.rok, km: z.rok >= c.od ? r.km : 0, vybehu: z.rok >= c.od ? r.vybehu : 0 };
 }

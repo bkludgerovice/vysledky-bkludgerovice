@@ -129,6 +129,13 @@ label.popis{display:block;font-weight:600;margin-bottom:6px}
 .oslava button{margin-left:auto;border:0;background:var(--red);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;font:inherit;font-weight:700;font-size:14px}
 .souhrn{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .souhrn span{background:var(--soft);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px}
+.cestaKarta .stav{font-weight:600;margin:0 0 10px}
+.cestaKarta .stav b{color:var(--red)}
+.cestaKarta .mapa{margin:0 -4px 8px}
+.cestaKarta .etapa{margin:0 0 12px;padding:12px;border-radius:14px;background:var(--soft)}
+.cestaKarta .etapa p{margin:0 0 6px}
+.cestaKarta .etapa .velka{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;line-height:1.1}
+.cestaKarta .etapa button{border:0;background:var(--red);color:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;min-height:40px}
 .hod{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .hod .lvl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700}
 .hod .lvl b{font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--red-deep);text-transform:uppercase;letter-spacing:.02em}
@@ -156,6 +163,8 @@ footer a{color:inherit}
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <script src="../config.js"></script>
 <script src="../spolecne.js"></script>
+<script src="../cesta.js"></script>
+<link rel="stylesheet" href="../cesta.css">
 </head>
 <body>
 <header class="shield">
@@ -235,6 +244,15 @@ footer a{color:inherit}
     <div class="oslava" id="oslava" hidden aria-live="polite"></div>
     <button class="vedlejsi" id="btnZpetDomu" type="button" hidden>Hotovo – moje kilometry</button>
     <button class="vedlejsi" id="btnDalsi" type="button">Zapsat někoho dalšího</button>
+  </section>
+  <!-- Virtuální cesta klubu -->
+  <section id="vCesta" class="card cestaKarta" hidden aria-live="polite">
+    <p class="vybeh">Klub na cestě <span id="cRok"></span></p>
+    <h2 id="cNazev"></h2>
+    <div class="etapa" id="cEtapa" hidden></div>
+    <p class="stav" id="cStav"></p>
+    <div class="mapa" id="cMapa"></div>
+    <p class="odkazy"><a href="../#cesta">Celá cesta a zastávky →</a></p>
   </section>
 </main>
 
@@ -600,6 +618,43 @@ footer a{color:inherit}
     }).catch(function () { btn.disabled = false; btn.textContent = 'Uložit'; zprava('kmchyba', 'Nepodařilo se spojit se serverem. Zkus to znovu.'); });
   }
 
+  /* ---------- virtuální cesta klubu ---------- */
+  var KLIC_CESTA = 'behy-cesta';
+  function nacistCestu() {
+    apiGet('cesta').then(function (o) {
+      if (!o || !o.ok || !o.cesta) return;
+      return fetch('../cesta-' + o.cesta.id + '.json').then(function (r) { return r.json(); }).then(function (data) {
+        var pred = o.rok < o.cesta.od, s = BEHY.cesta($('cMapa'), data, o.km || 0);
+        $('vCesta').hidden = false;
+        $('cRok').textContent = pred ? o.cesta.od : o.rok;
+        $('cNazev').textContent = data.nazev;
+        var st = $('cStav'); st.innerHTML = '';
+        var fk = function (x) { return Math.round(x).toLocaleString('cs-CZ'); };
+        if (pred) st.textContent = 'Vyrážíme první středu sezóny ' + o.cesta.od + '. Každý tvůj kilometr posune klub po mapě.';
+        else if (s.hotovo) st.innerHTML = '<b>🏁 Cíl! Klub ušel celou cestu.</b>';
+        else {
+          st.appendChild(document.createTextNode('Společně ' + fk(s.km) + ' km · do zastávky ' + s.dalsi[0] + ' zbývá '));
+          var b = document.createElement('b'); b.textContent = fk(s.doDalsi) + ' km'; st.appendChild(b);
+        }
+        // oslava nové zastávky – jednou na telefonu
+        var minule = nacist(KLIC_CESTA), klic = data.id + '-' + o.rok;
+        if (!pred && s.index > 0 && minule && minule.k === klic && s.index > minule.i) ukazatEtapu(data, s, fk);
+        if (!pred) ulozit(KLIC_CESTA, { k: klic, i: s.index });
+      });
+    }).catch(function () {});
+  }
+  function ukazatEtapu(data, s, fk) {
+    var z = s.posledni, box = $('cEtapa'); box.innerHTML = '';
+    var p = document.createElement('p'); p.className = 'velka'; p.textContent = (s.hotovo ? '🏁 Cíl: ' : '🎉 Klub doběhl do zastávky ') + z[0] + '!'; box.appendChild(p);
+    if (z[4]) { var q = document.createElement('p'); q.textContent = z[4]; box.appendChild(q); }
+    if (window.BEHY && BEHY.sdilet) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Sdílet';
+      b.addEventListener('click', function () { BEHY.sdilet({ ikona: s.hotovo ? '🏁' : '📍', velke: z[0], nadpis: data.nazev, radky: [z[4] || '', 'Společně už ' + fk(z[1]) + ' km'], soubor: 'cesta-' + z[0], text: 'Klub doběhl do zastávky ' + z[0] + ' – ' + data.nazev + ' #BehyLudgery' }); });
+      box.appendChild(b);
+    }
+    box.hidden = false;
+  }
+
   /* ---------- načtení ---------- */
   function nacistStav() {
     return apiGet('stav').then(function (o) { stav = o; zobrazStav(); zobrazKm(); if (!$('vZnamy').hidden && kdo) { var el = $('znamyAktivita'); vykreslitAktivitu(el, 'aktZnamy', el.querySelectorAll('input').length > 1 ? vybranaAktivita(el) : (kdo.posledni || kdo.aktivita), stav.nw); }
@@ -625,6 +680,7 @@ footer a{color:inherit}
   nastavTlacitka();
   nacistStav();
   nacistClenyZnovu();
+  nacistCestu();
   // zavřené okno se samo otevře – stav se obnovuje každou minutu a při návratu do aplikace
   setInterval(function () { if (!document.hidden && !odesilam) nacistStav(); }, 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) nacistStav(); });
