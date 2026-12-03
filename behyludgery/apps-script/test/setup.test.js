@@ -30,15 +30,22 @@ const sheets=[makeSheet('List 1')];
 const ss={ setSpreadsheetTimeZone(){}, getSheetByName:n=>sheets.find(s=>s.name===n)||null,
   insertSheet(n,i){const s=makeSheet(n); sheets.splice(Math.min(i,sheets.length),0,s); return s},
   getSheets:()=>sheets, deleteSheet(s){sheets.splice(sheets.indexOf(s),1)} };
+const soubor=(id,name)=>({getId:()=>id,getName:()=>name});
+const iter=a=>{let i=0;return{hasNext:()=>i<a.length,next:()=>a[i++]}};
+const slozka=(files,folders=[])=>({getFiles:()=>iter(files),getFolders:()=>iter(folders)});
+const mockSlozka=slozka([soubor('a1','1.JPG'),soubor('x','PF2025 BKL.png')],
+  [slozka([soubor('a2','2.jpg'),soubor('a96a','96a.jpg'),soubor('a96b','96b.jpg'),soubor('i','IMG_1.jpg')]),
+   slozka([soubor('a200','200.JPG')]), slozka([soubor('a200b','200.JPG')])]);
 function builder(){const b={checkbox:false, requireValueInList(){return b}, setAllowInvalid(){return b}, requireCheckbox(){b.checkbox=true;return b}, build(){return b}}; return b}
 const ctx={ SpreadsheetApp:{ getActiveSpreadsheet:()=>ss, getUi(){throw new Error('no ui')}, newDataValidation:builder },
   Logger:{log:t=>console.log('[log]',t)}, console,
+  DriveApp:{ getFolderById(id){ if(id!=='SLOZKA') throw new Error('nenalezeno'); return mockSlozka; } },
   Utilities:{ formatDate(d,tz,f){ const p=n=>String(n).padStart(2,'0');
     if(f==='yyyy-MM-dd') return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
     if(f==='d. M. yyyy') return d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear();
     throw new Error('format '+f); } } };
 vm.createContext(ctx);
-for(const f of ['Schema.gs','Setup.gs','Historie.gs']) vm.runInContext(fs.readFileSync(path.join(dir,f),'utf8'),ctx,{filename:f});
+for(const f of ['Schema.gs','Setup.gs','Historie.gs','Import2023.gs','FotkyDrive.gs']) vm.runInContext(fs.readFileSync(path.join(dir,f),'utf8'),ctx,{filename:f});
 const run=c=>vm.runInContext(c,ctx);
 const assert=(c,m)=>{ if(!c){console.error('FAIL',m);process.exitCode=1} else console.log('ok  ',m) };
 
@@ -95,3 +102,26 @@ g('Výběhy',10,2).v=new Date(2023,2,9);
 t2=run('vygenerovatVybehy("2026-12-09")');
 assert(/POZOR: řádek 10 – výběh č. 9 má datum 9. 3. 2023, čekal bych 1. 3. 2023/.test(t2),'ohlásí špatné datum: '+t2.split('\n')[0]);
 assert(run('vychoziOdznaky().some(function(o){return o[0]==="pametnik"})'),'odznak Pamětník');
+
+// ---- Rok 2023, NW a fotky z Drive ----
+const nastRadek=k=>{for(let r=2;r<=run('posledniRadek_(SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Nastavení"))');r++) if(g('Nastavení',r,2).v===k) return r;};
+assert(nastRadek('nw_od_cisla') && nastRadek('fotky_slozka_id'),'nové klíče v Nastavení');
+g('Nastavení',nastRadek('nw_od_cisla'),3).v='110';
+g('Výběhy',20,8).v=4; // výběh 19 má ručně zadané NW
+t2=run('vygenerovatVybehy("2026-12-09")');
+assert(/Smazány km NW u 108 výběhů/.test(t2),'km NW smazány před č. 110 kromě ručně zadaného: '+t2.split('\n').find(l=>/NW/.test(l)));
+assert(g('Výběhy',110,10).v==='' && g('Výběhy',111,10).v===5 && g('Výběhy',20,10).v===5,'hranice NW sedí');
+g('Výběhy',3,6).v=99;
+t2=run('nahratRok2023()'); console.log(t2);
+assert(/zpracováno výběhů 52 z 52/.test(t2) && /2 \(v tabulce 99, v datech 2023 10\)/.test(t2),'2023 nahráno, ruční počet nepřepsán');
+assert(g('Výběhy',2,6).v===4 && g('Výběhy',2,7).v===4 && g('Výběhy',2,8).v===0 && g('Výběhy',53,9).v===7.2,'počty a km 2023');
+assert(g('Výběhy',20,10).v==='' ,'v roce 2023 žádné km NW');
+run('nahratRok2023()'); assert(g('Výběhy',2,13).v==='Trasa A 10 km: 4, trasa B 5 km: 0','poznámka se nezdvojí');
+g('Nastavení',nastRadek('fotky_slozka_id'),3).v='SPATNE';
+assert(/nemám přístup/.test(run('doplnitFotkyZDrive()')),'srozumitelná chyba bez přístupu');
+g('Nastavení',nastRadek('fotky_slozka_id'),3).v='SLOZKA';
+t2=run('doplnitFotkyZDrive()'); console.log(t2);
+assert(g('Výběhy',2,12).v.includes('/d/a1/') && g('Výběhy',97,12).v.includes('/d/a96a/') && g('Výběhy',201,12).v.includes('/d/a200'),'hlavní fotky (1, 96a, 200)');
+assert(/Dalších fotek do listu Fotky: 2/.test(t2) && /IMG_1.jpg/.test(t2),'96b a druhá 200 do Fotek, IMG vypsán');
+const t3=run('doplnitFotkyZDrive()');
+assert(/hlavních fotek do listu Výběhy: 0/.test(t3) && /Fotky: 0/.test(t3),'opakované spuštění nic nezdvojí');

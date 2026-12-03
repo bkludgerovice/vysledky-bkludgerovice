@@ -94,9 +94,21 @@ function vygenerovatVybehy(dnes) {
     r[c.datum] = datumVybehu(cislo, nast);
     r[c.stav] = 'konal se';
     r[c.km_beh] = km(nast.km_beh_vychozi);
-    r[c.km_nw] = km(nast.km_nw_vychozi);
+    r[c.km_nw] = jeNw_(cislo, nast) ? km(nast.km_nw_vychozi) : '';
     r[c.km_odhad] = true;
     noveRadky.push(r);
+  }
+
+  // Výběhy před zavedením NW: smazat předvyplněné km NW (jen tam, kde není počet NW).
+  var vycisteno = 0;
+  data.forEach(function (r) {
+    if (r[c.cislo] !== '' && !jeNw_(+r[c.cislo], nast) && r[c.km_nw] !== '' && !(+r[c.pocet_nw] > 0)) {
+      r[c.km_nw] = ''; vycisteno++;
+    }
+  });
+  if (vycisteno) {
+    list.getRange(2, c.km_nw + 1, data.length, 1).setValues(data.map(function (r) { return [r[c.km_nw]]; }));
+    zprava.push('Smazány km NW u ' + vycisteno + ' výběhů před zavedením Nordic walkingu.');
   }
 
   if (noveRadky.length) {
@@ -111,6 +123,11 @@ function vygenerovatVybehy(dnes) {
     zprava.push('Tip: v Nastavení nejsou vyplněné km_beh_vychozi / km_nw_vychozi, sloupce km zůstaly prázdné.');
   }
   return oznamit_(zprava.join('\n'));
+}
+
+/** Chodil se u tohoto výběhu už Nordic walking? (prázdné nw_od_cisla = vždy) */
+function jeNw_(cislo, nast) {
+  return !nast.nw_od_cisla || cislo >= +nast.nw_od_cisla;
 }
 
 /** Smaže řádky s poznámkou ukázkového řádku. Vrací počet smazaných. */

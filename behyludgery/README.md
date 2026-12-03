@@ -68,7 +68,17 @@ Ruční tabulka historie neexistuje, jsou jen fotky očíslované podle výběh�
 3. **#BehyLudgery → Vygenerovat výběhy do dneška.** V listu Výběhy vznikne řádek pro každou středu od č. 1 do poslední středy. Ukázkové řádky z Fáze 1 se smažou.
 4. Postupně doplňuj **Počet celkem** (spočítaný z fotky), případně počet běh / NW a **Odkaz na fotku**.
 
-Generátor jde spouštět kdykoli znovu: doplní jen chybějící středy, tvoje vyplněné hodnoty nemění a upozorní, kdyby u některého čísla nesedělo datum.
+Generátor jde spouštět kdykoli znovu: doplní jen chybějící středy, tvoje vyplněné hodnoty nemění a upozorní, kdyby u některého čísla nesedělo datum. Když je v Nastavení vyplněné `nw_od_cisla`, smaže předvyplněné km NW u výběhů před zavedením Nordic walkingu.
+
+### Rok 2023 a fotky z Google Drive
+
+Soubory `Import2023.gs` a `FotkyDrive.gs` přidej do Apps Scriptu stejně jako `Historie` (+ → Skript, vložit, uložit) a obnov `Setup` (Soubor.gs) novou verzí.
+
+1. **Založit / opravit strukturu** – do Nastavení přibudou `nw_od_cisla` (vyplň číslo výběhu, od kterého se chodí NW) a `fotky_slozka_id` (složka *fotky* na Drivu).
+2. **Nahrát data za rok 2023** – výběhy 1–52: počet lidí (vše běh, NW se v roce 2023 nechodil), průměrné km na osobu podle tras A/B jako odhad, v poznámce trasy a počet dětí. Už vyplněný jiný počet nepřepíše.
+3. **Doplnit odkazy na fotky z Google Drive** – fotka `57.jpg` se zapíše k výběhu 57. Další fotky téhož výběhu (`96a.jpg`, `96b.jpg`) jdou do listu Fotky. Soubory bez čísla v názvu (`IMG_1234.jpg`) jen vypíše – přejmenuj je na číslo výběhu a spusť znovu.
+
+Skript běží pod účtem, který vlastní tabulku. Pokud složku s fotkami vlastní jiný účet, musí ji tomuto účtu **nasdílet (Čtenář)**, jinak skript ohlásí, že k ní nemá přístup.
 
 ## Herní pravidla (gamifikace)
 

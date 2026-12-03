@@ -15,6 +15,8 @@ function onOpen() {
     .addItem('Zkontrolovat seznam členů', 'zkontrolovatClenyMenu')
     .addSeparator()
     .addItem('Vygenerovat výběhy do dneška', 'vygenerovatVybehy')
+    .addItem('Doplnit odkazy na fotky z Google Drive', 'doplnitFotkyZDrive')
+    .addItem('Nahrát data za rok 2023', 'nahratRok2023')
     .addToUi();
 }
 
@@ -179,6 +181,8 @@ function vychoziNastaveni() {
 
     ['Historie', 'prvni_vybeh_datum', '2023-01-04', 'Datum výběhu č. 1 (RRRR-MM-DD). Od té doby se konal každou středu, číslo se z data dopočítá.'],
     ['Historie', 'prvni_vybeh_cislo', '1', 'Číslo prvního výběhu.'],
+    ['Historie', 'nw_od_cisla', '', 'Číslo výběhu, od kterého se chodí Nordic walking. Před ním se km NW nevyplňují.'],
+    ['Historie', 'fotky_slozka_id', '1IqYMPySgvTaSXQWBVJpuw27bNjLewzc-', 'ID složky s fotkami na Google Drive (z odkazu …/folders/ID). Fotky pojmenované číslem výběhu: 57.jpg, 96a.jpg…'],
 
     ['Body', 'body_ucast', '10', 'Body za každou účast.'],
     ['Body', 'body_km', '1', 'Body za každý zadaný kilometr (odhadnuté km z historie se počítají také).'],
