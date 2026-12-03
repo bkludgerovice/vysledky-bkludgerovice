@@ -19,6 +19,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 11 | Profil a avatar | ✅ hotovo, čeká na nasazení |
 | 12 | Fotky z výběhů | ✅ náhledy u účastí a v galerii (nahrávání vlastních fotek členy zatím ne) |
 | 12a | „Najdi se na fotce“ – členové si doplní historické účasti | ✅ hotovo, čeká na nasazení |
+| 12b | Režim trenéra – admin připíše/odebere kohokoli u fotky, i fotografa (+1) | ✅ hotovo, čeká na nasazení |
 | 13 | Sdílení obrázků | ✅ hotovo, čeká na nasazení |
 | 14 | PWA | ✅ hotovo, čeká na nasazení |
 | 15 | Strava | |
@@ -229,6 +230,16 @@ Počítá se vše z existujících účastí (i zpětně za 2023–2026), nic se
 2. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
 3. V tabulce F5 → menu **#BehyLudgery → Vyzkoušet fotky na webu**. Poprvé se Google zeptá na nové oprávnění (*připojení k externí službě* – náhledy fotek z Drivu) → Povolit. Má se ukázat „Náhled fotky výběhu č. … funguje“.
 4. Pak se nahrají stránky na web (sloučení do `main`).
+
+## Fáze 12b – režim trenéra
+
+Admin může na stránce „Najdi se na fotce“ připsat k výběhu kohokoli (třeba podle fotky lidi, kteří se sami nedoplní) a odebrat jakoukoli účast kromě zápisů přes QR.
+
+- **Zapnutí:** v tabulce menu **#BehyLudgery → Zapnout režim trenéra (nový klíč)** → zkopíruj klíč. Na `/behyludgery/fotky/` dole klepni na **Režim trenéra** a klíč vlož. Prohlížeč si ho pamatuje, nahoře svítí černý pruh „Režim trenéra“ (tlačítko Ukončit).
+- **V detailu fotky:** hledací pole na jméno → klepnutím připíšeš (aktivita podle člena, NW až od `nw_od_cisla`, zdroj *admin*, poznámka „Doplnil trenér podle fotky“). Limit počtu lidí z fotky pro trenéra neplatí. × u jména účast odebere.
+- **Fotograf:** zaškrtni **📷 Fotil/a – na fotce není** a vyber jméno. Účast dostane poznámku „Fotograf – není na fotce…“ a **Počet celkem** u výběhu se zvýší o 1. Když fotografa odebereš, počet se zase o 1 sníží. V detailu je u jména „📷 fotil/a“.
+- **Bezpečnost:** kdo má klíč, může připisovat a mazat. Nový klíč z menu starý hned zneplatní, **Vypnout režim trenéra** zneplatní všechny.
+- Nasazení: Apps Script – nahraď **Api**, **Setup**, **Profil**, **Statistiky** → Nová verze.
 
 ## Počty lidí z fotek (2024–2026)
 

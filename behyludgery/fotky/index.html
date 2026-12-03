@@ -49,6 +49,15 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
 .detail .akt label:has(input:checked){border-color:var(--red);color:var(--red-deep)}
 .detail .tlacitka{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .detail .tlacitka .tl{flex:1}
+.trener{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#1b1918;color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:600}
+.trener button{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit;font-weight:700}
+.tpanel{border:2px dashed var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.volbaFoto{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}
+.volbaFoto input{width:22px;height:22px;accent-color:var(--red)}
+.tpanel h3{margin:0 0 8px;font-size:16px}
+.detail .jmena .ch{display:inline-flex;align-items:center;gap:2px}
+.detail .jmena .x{border:0;background:var(--soft);color:var(--red-deep);border-radius:50%;width:30px;height:30px;font-size:18px;line-height:1;cursor:pointer;margin-left:-4px}
+.odkazTrener{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
 .zavrit{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:24px;cursor:pointer}
 </style>
 <script src="../config.js"></script>
@@ -80,6 +89,7 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
     </div>
   </section>
 
+  <div class="trener" id="trenerBox" hidden>🛠 Režim trenéra – u každé fotky můžeš připsat i odebrat kohokoli.<button type="button" id="btnTrenerKonec">Ukončit</button></div>
   <div class="filtry">
     <select id="rok" aria-label="Rok"></select>
     <label><input type="checkbox" id="chybi" checked> Jen kde ještě chybí jména</label>
@@ -102,7 +112,7 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
 
 <footer>
   Fotky jsou zmenšené náhledy z klubového alba. Kdo na fotce být nechce, napíše trenérovi a fotku skryjeme.<br>
-  <a href="../">Žebříček #BehyLudgery</a> · <a href="../profil/">Můj profil</a> · <a href="../../">Výsledky závodů BK Ludgeřovice</a>
+  <a href="../">Žebříček #BehyLudgery</a> · <a href="../profil/">Můj profil</a> · <a href="../../">Výsledky závodů BK Ludgeřovice</a> · <button type="button" class="odkazTrener" id="btnTrener">Režim trenéra</button>
 </footer>
 
 <script>
@@ -110,6 +120,7 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
   'use strict';
   var B = window.BEHY, $ = function (id) { return document.getElementById(id); };
   var NA_STRANKU = 24;
+  var trener = null, detail = null, zmeneno = false;
   var V = [], nwOd = 0, ja = B.ja(), moje = {}, clenove = null, zobrazeno = NA_STRANKU, otevreny = null;
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function datum(iso) { var p = iso.split('-'); return +p[2] + '. ' + +p[1] + '. ' + p[0]; }
@@ -211,21 +222,31 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
     });
     B.get('vybeh', { cislo: v[0] }).then(function (o) {
       if (otevreny !== v || !o || !o.ok) return;
-      var j = $('dJmena'); j.innerHTML = '';
-      o.lide.forEach(function (x) {
-        var a = el('a'); a.href = '../profil/?id=' + encodeURIComponent(x.id);
-        a.appendChild(B.avatar(x.j, x.a, 26)); a.appendChild(document.createTextNode(x.j + (x.akt === 'NW' ? ' · NW' : '')));
-        j.appendChild(a);
-      });
+      detail = o; vykreslitJmena(v);
       v[3] = o.pojmenovano; pocetText(v);
       vykreslitAkce(v, o);
     });
     vykreslitAkce(v, null);
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   }
-  function pocetText(v) { $('dPocet').textContent = 'Na fotce: ' + v[2] + ' ' + B.slovo(v[2], 'člověk', 'lidé', 'lidí') + ', se jménem ' + v[3] + '.'; }
+  function vykreslitJmena(v) {
+    var j = $('dJmena'); j.innerHTML = '';
+    detail.lide.forEach(function (x) {
+      var ch = el('span', 'ch'), a = el('a'); a.href = '../profil/?id=' + encodeURIComponent(x.id);
+      a.appendChild(B.avatar(x.j, x.a, 26)); a.appendChild(document.createTextNode(x.j + (x.akt === 'NW' ? ' · NW' : '') + (x.f ? ' · 📷 fotil/a' : '')));
+      ch.appendChild(a);
+      if (trener && x.z !== 'QR') {
+        var b = el('button', 'x', '×'); b.type = 'button'; b.setAttribute('aria-label', 'Odebrat ' + x.j);
+        b.addEventListener('click', function () { trenerAkce('trenerOdebrat', v, x); });
+        ch.appendChild(b);
+      }
+      j.appendChild(ch);
+    });
+  }
+  function pocetText(v) { $('dPocet').textContent = 'Na výběhu: ' + v[2] + ' ' + B.slovo(v[2], 'člověk', 'lidé', 'lidí') + ', se jménem ' + v[3] + '.'; }
   function vykreslitAkce(v, o) {
     var box = $('dAkce'); box.innerHTML = '';
+    if (trener) { vykreslitTrenera(v, box); return; }
     if (!ja) { box.appendChild(el('p', 'muted', 'Nahoře na stránce si vyber své jméno a pak se sem vrať.')); return; }
     if (moje[v[0]]) {
       box.appendChild(el('p', '', moje[v[0]] === 'fotka' ? '✓ Tenhle výběh máš doplněný z fotky.' : '✓ Tenhle výběh máš zapsaný.'));
@@ -268,12 +289,72 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
       vykreslitAkce(v, { lidi: v[2], pojmenovano: v[3], nw: !!akt });
     }).catch(function () { h.className = 'hlaska chyba'; h.textContent = 'Nepodařilo se spojit se serverem. Zkus to znovu.'; vykreslitAkce(v, { lidi: v[2], pojmenovano: v[3], nw: !!akt }); });
   }
+  /* ---------- režim trenéra ---------- */
+  function vykreslitTrenera(v, box) {
+    var p = el('div', 'tpanel');
+    p.appendChild(el('h3', '', 'Připsat k výběhu č. ' + v[0]));
+    var inp = el('input', 'pole'); inp.type = 'search'; inp.placeholder = 'Jméno nebo příjmení…'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Hledat člena');
+    var ul = el('ul', 'vysledky');
+    var lb = el('label', 'volbaFoto'), cb = el('input'); cb.type = 'checkbox'; cb.id = 'tFotograf';
+    lb.appendChild(cb); lb.appendChild(document.createTextNode(' 📷 Fotil/a – na fotce není (počet lidí +1)'));
+    p.appendChild(lb); p.appendChild(inp); p.appendChild(ul);
+    p.appendChild(el('p', 'muted', 'Aktivita se vezme podle člena (NW až od výběhu, kdy se NW eviduje). Klepnutím na × u jména účast odebereš (zápisy přes QR ne). Kdo fotil, zaškrtni „Fotil/a“ – přičte se k počtu lidí z fotky.')).style.cssText = 'font-size:14px;margin:8px 0 0';
+    inp.addEventListener('input', function () {
+      var q = B.bezDiakritiky(inp.value); ul.innerHTML = '';
+      if (!clenove || q.length < 2) return;
+      var uz = {}; (detail ? detail.lide : []).forEach(function (x) { uz[x.id] = 1; });
+      clenove.filter(function (c) { var n = B.bezDiakritiky(c.jmeno); return !uz[c.id] && (n.indexOf(q) === 0 || n.split(' ').some(function (s) { return s.indexOf(q) === 0; })); })
+        .slice(0, 6).forEach(function (c) {
+          var li = el('li'), b = el('button'); b.type = 'button';
+          b.appendChild(B.avatar(c.jmeno, c.avatar, 32)); b.appendChild(document.createTextNode(c.jmeno));
+          b.addEventListener('click', function () { inp.value = ''; ul.innerHTML = ''; trenerAkce('trenerPridat', v, { id: c.id, j: c.jmeno }, cb.checked); cb.checked = false; inp.focus(); });
+          li.appendChild(b); ul.appendChild(li);
+        });
+    });
+    box.appendChild(p);
+    setTimeout(function () { if (window.matchMedia('(pointer:fine)').matches) inp.focus(); }, 50);
+  }
+  function trenerAkce(akce, v, x, fotograf) {
+    var h = $('dHlaska'); h.hidden = false; h.className = 'hlaska'; h.textContent = (akce === 'trenerPridat' ? 'Připisuju ' : 'Odebírám ') + x.j + '…';
+    B.post({ akce: akce, klic: trener, cislo: v[0], clen: x.id, fotograf: !!fotograf }).then(function (o) {
+      h.className = 'hlaska' + (o.ok ? '' : ' chyba'); h.textContent = o.zprava || '';
+      if (o.kod === 'klic') { ukoncitTrenera(); return; }
+      if (!o.ok || o.test || !detail || otevreny !== v) return;
+      if (akce === 'trenerPridat') { detail.lide.push(o.clen); detail.lide.sort(function (a, b) { return a.j.localeCompare(b.j, 'cs'); }); v[3]++; if (o.clen.f) v[2]++; }
+      else { detail.lide = detail.lide.filter(function (y) { return y.id !== x.id; }); v[3]--; if (o.fotograf) v[2]--; }
+      v[2] = Math.max(v[2], v[3]);
+      if (ja && x.id === ja.id) { if (akce === 'trenerPridat') moje[v[0]] = 'admin'; else delete moje[v[0]]; }
+      vykreslitJmena(v); pocetText(v); zmeneno = true;
+    }).catch(function () { h.className = 'hlaska chyba'; h.textContent = 'Nepodařilo se spojit se serverem. Zkus to znovu.'; });
+  }
+  function zapnoutTrenera(klic) {
+    trener = klic; try { localStorage.setItem('behy-trener', klic); } catch (e) {}
+    $('trenerBox').hidden = false; $('btnTrener').hidden = true;
+    clenove = null; B.get('clenove').then(function (o) { clenove = (o && o.clenove) || []; });
+  }
+  function ukoncitTrenera() {
+    trener = null; try { localStorage.removeItem('behy-trener'); } catch (e) {}
+    $('trenerBox').hidden = true; $('btnTrener').hidden = false;
+    if (otevreny) vykreslitAkce(otevreny, detail);
+  }
+  $('btnTrener').addEventListener('click', function () {
+    var k = (prompt('Vlož klíč trenéra (z tabulky: menu #BehyLudgery → Zapnout režim trenéra):') || '').trim();
+    if (!k) return;
+    B.get('trener', { klic: k }).then(function (o) { if (o && o.ok) zapnoutTrenera(k); else alert('Tenhle klíč neplatí.'); })
+      .catch(function () { alert('Nepodařilo se spojit se serverem.'); });
+  });
+  $('btnTrenerKonec').addEventListener('click', function () { if (confirm('Ukončit režim trenéra v tomhle prohlížeči?')) ukoncitTrenera(); });
+
   $('dZavrit').addEventListener('click', function () { $('detail').close(); });
-  $('detail').addEventListener('close', function () { otevreny = null; });
+  $('detail').addEventListener('close', function () { otevreny = null; detail = null; if (zmeneno) { zmeneno = false; vykreslit(); } });
   $('detail').addEventListener('click', function (e) { if (e.target === $('detail')) $('detail').close(); });
 
   /* ---------- start ---------- */
   zobrazKdo();
+  (function () {
+    var k = null; try { k = localStorage.getItem('behy-trener'); } catch (e) {}
+    if (k) B.get('trener', { klic: k }).then(function (o) { if (o && o.ok) zapnoutTrenera(k); else ukoncitTrenera(); }).catch(function () {});
+  })();
   if (!ja) nacistCleny();
   Promise.all([B.get('vybehy'), nacistMoje()]).then(function (x) {
     var o = x[0];
