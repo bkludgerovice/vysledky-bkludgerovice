@@ -9,8 +9,8 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 1 | Google Sheet – struktura a zakládací skript | ✅ hotovo a vyzkoušeno |
 | 2 | Historie – kostra výběhů (č. 1 = 4. 1. 2023), počty a fotky | ✅ kostra 205 výběhů vygenerována; počty a fotky doplňuje admin |
 | 3 | Apps Script API – odpípnutí | ✅ nasazeno a vyzkoušeno |
-| 4 | Stránka zápisu (zatím jen ve větvi) | 🔧 hotovo, vyzkoušeno v zkušebním režimu |
-| 5 | Testovací nasazení, kontrola stávajícího webu, QR kód | |
+| 4 | Stránka zápisu | ✅ hotovo, vyzkoušeno ve zkušebním režimu |
+| 5 | Testovací nasazení, kontrola stávajícího webu, QR kód | 🔧 QR a plakát hotové, čeká na sloučení do `main` |
 | 6 | Pilot 1–2 středy | |
 | 7 | Hosté – upozornění, schválení, sloučení | |
 | 8 | Kilometry – připomínka a formulář | |
@@ -124,6 +124,30 @@ Stránka [`zapis/index.html`](zapis/index.html) je cíl QR kódu: `https://vysle
 ### Vyzkoušení
 
 Dokud není nasazeno na web, jde stránku otevřít z větve lokálně (`python3 -m http.server` v kořeni repozitáře → `http://localhost:8000/behyludgery/zapis/`). Zkušební režim: připiš `?test=1&cas=2026-12-09T17:10` – zobrazí se žlutý pruh „ZKUŠEBNÍ REŽIM“ a nic se nezapíše.
+
+## Fáze 5 – nasazení na web a QR kód
+
+### Co se nahraje
+
+Sloučením větve `behyludgery` do `main` se na FTP nahrají **jen dva nové soubory**: `behyludgery/config.js` a `behyludgery/zapis/index.html`. Stávající soubory webu se nemění. Apps Script, dokumentace a plakát se nenahrávají (viz `exclude` v `.github/workflows/nasazeni.yml`). Stránka zatím není nikde na webu odkázaná a vyhledávače ji neindexují (`noindex`), takže o ní ví jen ten, kdo má QR kód.
+
+### Kontrola po nasazení (5 minut)
+
+1. V GitHubu **Actions → Nahrát web na WEDOS** – poslední běh musí být zelený.
+2. https://vysledky.bkludgerovice.cz/ – výsledky se načtou, funguje vyhledávání.
+3. https://vysledky.bkludgerovice.cz/fotky.html – „Najdi své fotky“ najde fotky, e-diplom jde stáhnout.
+4. https://vysledky.bkludgerovice.cz/behyludgery/zapis/?test=1&cas=2026-12-09T17:10 – žlutý pruh ZKUŠEBNÍ REŽIM, vyber jméno, „Jsem tady“ → „Zkouška prošla“.
+5. Naskenuj QR kód z plakátu telefonem – otevře se stránka zápisu (bez zkušebního režimu, mimo středu je tlačítko šedé).
+
+### QR kód a plakát
+
+Ve složce [`docs/behyludgery-qr/`](../docs/behyludgery-qr/):
+
+- `plakat-zapis.pdf` – A4 na kontejner (logo, QR, tři kroky, časy). Venku ideálně zalaminovat nebo dát do obalu.
+- `qr-zapis.png` / `qr-zapis.svg` – samotný QR kód (web, Facebook, další tiskoviny).
+- `plakat.py` – generátor, kdyby se měnily časy nebo text (`python3 docs/behyludgery-qr/plakat.py <složka s fonty Barlow>`).
+
+QR vede na `https://vysledky.bkludgerovice.cz/behyludgery/zapis/` a má nejvyšší opravu chyb (H), takže snese i poškrábání. Adresa se nikdy nemění – změny se dělají jen na stránce a v tabulce, plakát zůstává.
 
 ## Herní pravidla (gamifikace)
 
