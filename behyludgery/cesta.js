@@ -3,7 +3,7 @@
    Vrací { stav } s aktuální a další zastávkou. Bez knihoven, jen SVG. */
 (function () {
   var B = window.BEHY = window.BEHY || {};
-  var NS = 'http://www.w3.org/2000/svg';
+  var NS = 'http://www.w3.org/2000/svg', pocitadlo = 0;
 
   function uzel(rodic, tag, at, text) {
     var e = document.createElementNS(NS, tag);
@@ -34,7 +34,8 @@
     var svg = uzel(null, 'svg', { viewBox: '0 0 ' + data.w + ' ' + data.h, class: 'cesta-mapa', role: 'img',
       'aria-label': 'Mapa virtuální cesty „' + data.nazev + '“: uběhnuto ' + Math.round(s.km) + ' z ' + data.delka + ' km, poslední zastávka ' + s.posledni[0] + (s.dalsi ? ', další ' + s.dalsi[0] : '') + '.' });
     var defs = uzel(svg, 'defs', {});
-    var clip = uzel(defs, 'clipPath', { id: 'cestaLogo' }); uzel(clip, 'circle', { cx: 0, cy: 0, r: 22 });
+    var idClip = 'cestaLogo' + (++pocitadlo);
+    var clip = uzel(defs, 'clipPath', { id: idClip }); uzel(clip, 'circle', { cx: 0, cy: 0, r: 22 });
 
     uzel(svg, 'rect', { x: 0, y: 0, width: data.w, height: data.h, class: 'more', fill: '#dfe9ef' });
     uzel(svg, 'path', { d: data.mrizka, class: 'mrizka', fill: 'none' });
@@ -68,9 +69,16 @@
     // běžec s klubovým logem
     var bezec = uzel(svg, 'g', { class: 'bezec', transform: 'translate(' + s.x.toFixed(1) + ' ' + s.y.toFixed(1) + ')' });
     uzel(bezec, 'circle', { r: 27, class: 'stin' });
-    uzel(bezec, 'circle', { r: 25 });
-    var img = uzel(bezec, 'image', { x: -22, y: -22, width: 44, height: 44, 'clip-path': 'url(#cestaLogo)', preserveAspectRatio: 'xMidYMid slice' });
-    img.setAttributeNS('http://www.w3.org/1999/xlink', 'href', o.logo || '/logo.png'); img.setAttribute('href', o.logo || '/logo.png');
+    if (o.avatar) {   // osobní cesta: běží člověk – klubový avatar, nebo iniciály
+      var av = B.AVATARY && B.AVATARY[o.avatar.kod];
+      uzel(bezec, 'circle', { r: 25, fill: av ? av[1] : (B.barvaJmena ? B.barvaJmena(o.avatar.jmeno) : '#c71720'), class: 'avatar' });
+      if (av) uzel(bezec, 'text', { 'text-anchor': 'middle', y: 10, 'font-size': 28 }, av[0]);
+      else uzel(bezec, 'text', { 'text-anchor': 'middle', y: 8, 'font-size': 22, 'font-weight': 800, fill: '#fff', 'font-family': 'Barlow Condensed, Arial Narrow, sans-serif' }, B.inicialy ? B.inicialy(o.avatar.jmeno) : '');
+    } else {
+      uzel(bezec, 'circle', { r: 25 });
+      var img = uzel(bezec, 'image', { x: -22, y: -22, width: 44, height: 44, 'clip-path': 'url(#' + idClip + ')', preserveAspectRatio: 'xMidYMid slice' });
+      img.setAttributeNS('http://www.w3.org/1999/xlink', 'href', o.logo || '/logo.png'); img.setAttribute('href', o.logo || '/logo.png');
+    }
 
     prvek.appendChild(svg);
 

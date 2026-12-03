@@ -15,6 +15,7 @@
 @keyframes pulz{0%{opacity:.8;transform:scale(.5)}100%{opacity:0;transform:scale(1.6)}}
 .cesta-mapa .zastavka text{font-family:var(--display);font-weight:800;font-size:30px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:7px;stroke-linejoin:round}
 .cesta-mapa .zastavka:not(.ok):not(.dalsi) text{fill:var(--muted);font-weight:700}
-.cesta-mapa .bezec circle{fill:var(--paper);stroke:var(--red);stroke-width:4}
+.cesta-mapa .bezec circle.avatar{stroke:#fff;stroke-width:4}
+.cesta-mapa .bezec circle:not(.avatar){fill:var(--paper);stroke:var(--red);stroke-width:4}
 .cesta-mapa .bezec .stin{fill:#000;stroke:none;opacity:.18;transform:translate(2px,3px)}
 @media (prefers-reduced-motion: reduce){.cesta-mapa .zastavka .pulz{animation:none}}

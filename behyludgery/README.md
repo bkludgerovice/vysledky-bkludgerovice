@@ -244,6 +244,7 @@ Počítá se vše z existujících účastí (i zpětně za 2023–2026), nic se
 - Klubové km sezóny posouvají běžce po mapě. Trasa podle Nastavení `klubova_cesta`: **maratony** (výchozí – Košice, Vídeň, Praha, Berlín … Řím, Marathón → Athény, 7 126 km), `evropa` (okruh Evropou, 7 053 km), `afrika` (na Kilimandžáro, 8 053 km). `klubova_cesta_od` = od které sezóny se počítá (2027); do té doby web ukazuje start.
 - Žebříček: karta s mapou, zajímavostí o poslední zastávce a seznamem zastávek. Stránka zápisu: malá mapa a při dosažení nové zastávky oslava se sdílením (jednou na telefonu).
 - Mapy jsou předpočítané soubory `cesta-<id>.json` (obrysy zemí Natural Earth, public domain). Novou trasu přidá Claude skriptem – stačí říct města.
+- **Osobní cesta „Republikou z Ludgeřovic“** (1 163 km – všechna krajská města, Lysá hora, Sněžka, Praděd): v profilu mapa s avatarem člověka, počítají se jeho km za celou dobu, po objetí republiky jede další kolo. Na stránce zápisu po středě oslava „📍 Tvoje cesta republikou: …“, když dorazí do další zastávky. Sdílený obrázek z profilu.
 - Graf **Společné kilometry**: průběžný součet km klubu po středách, letos červeně, minulé roky šedě, nahoře „o kolik jsme před/za loňskem“.
 
 ### Nasazení fází 7 a 12c

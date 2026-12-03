@@ -150,6 +150,8 @@ label.popis{display:block;font-weight:600;margin-bottom:6px}
 .blizko .bar{margin:0;height:6px}
 .oslava{margin:14px 0 4px;padding:12px;border-radius:14px;background:var(--soft);text-align:left}
 .oslava p{margin:0 0 6px;font-weight:700}
+.cestaOslava div{display:block;font-size:15px;margin:0 0 8px}
+.cestaOslava a{font-weight:700;color:var(--red-deep)}
 .oslava div{display:flex;gap:10px;align-items:center;margin-top:6px;font-size:15px}
 .oslava div span{font-size:28px;line-height:1}
 @media (prefers-reduced-motion:no-preference){.oslava{animation:pop .5s ease-out}@keyframes pop{0%{transform:scale(.9);opacity:0}70%{transform:scale(1.03)}to{transform:none;opacity:1}}}
@@ -245,6 +247,7 @@ footer a{color:inherit}
     <p class="cislo" id="hotovoCislo"></p>
     <p class="muted" id="hotovoKm"></p>
     <div class="oslava" id="oslava" hidden aria-live="polite"></div>
+    <div class="oslava cestaOslava" id="cestaOslava" hidden aria-live="polite"></div>
     <button class="vedlejsi" id="btnZpetDomu" type="button" hidden>Hotovo – moje kilometry</button>
     <button class="vedlejsi" id="btnDalsi" type="button">Zapsat někoho dalšího</button>
   </section>
@@ -452,7 +455,7 @@ footer a{color:inherit}
     $('hotovoKm').textContent = !uz && o.km ? 'Kilometry zatím odhadem ≈ ' + String(o.km).replace('.', ',') + ' km. Po doběhu sem znovu zajdi (nebo naskenuj QR) a doplň skutečné.' : '';
     $('btnZpetDomu').hidden = !ja || jinyClovek;
     if (o.novyHost) $('hotovoKm').textContent += (o.km ? ' ' : '') + 'Vítej poprvé! Trenér tvé jméno ještě potvrdí.';
-    $('oslava').hidden = true;
+    $('oslava').hidden = true; $('cestaOslava').hidden = true;
     ukaz('vHotovo');
     if (!o.test && o.clen && o.clen.id) setTimeout(function () { nacistOslavu(o.clen.id); }, 1500);
     if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
@@ -496,7 +499,7 @@ footer a{color:inherit}
     if (!id || jinyClovek) return;
     apiGet('moje', '&clen=' + encodeURIComponent(id)).then(function (o) {
       if (!o || !o.ok || !kdo || kdo.id !== id) return;
-      moje = o; zobrazKm(); nastavTlacitka();
+      moje = o; zobrazKm(); nastavTlacitka(); osobniCesta(o, false);
     }).catch(function () {});
   }
   function zobrazKm() {
@@ -583,6 +586,7 @@ footer a{color:inherit}
       if (!o || !o.ok || !o.hodnoceni || $('vHotovo').hidden) return;
       if (ja && ja.id === id) moje = o;
       var nove = o.hodnoceni.dnes || [], box = $('oslava');
+      osobniCesta(o, true);
       if (!nove.length) return;
       box.innerHTML = '';
       var p = document.createElement('p');
@@ -601,6 +605,26 @@ footer a{color:inherit}
         }
         box.appendChild(d);
       });
+      box.hidden = false;
+    }).catch(function () {});
+  }
+  /* osobní cesta republikou: po zápisu oslava, když člověk dorazil do další zastávky */
+  var republika = null;
+  function osobniCesta(o, ukazat) {
+    if (!o || !o.souhrn || !o.clen || !window.BEHY || !BEHY.stavCesty) return;
+    (republika ? Promise.resolve(republika) : fetch('../cesta-republika.json').then(function (r) { return r.json(); })).then(function (d) {
+      republika = d;
+      var km = +o.souhrn.km || 0, kolo = Math.floor(km / d.delka) + 1, s = BEHY.stavCesty(d, km - (kolo - 1) * d.delka);
+      var klic = 'behy-moje-cesta-' + o.clen.id, ted = (kolo - 1) * 100 + s.index, minule = nacist(klic);
+      if (!ukazat) { if (minule === null) ulozit(klic, ted); return; }   // tiché načtení si jen poprvé uloží výchozí stav
+      if (minule === null || ted <= minule || $('vHotovo').hidden) { ulozit(klic, ted); return; }
+      ulozit(klic, ted);
+      var box = $('cestaOslava'); box.innerHTML = '';
+      var p = document.createElement('p'), z = s.posledni;
+      p.textContent = s.index === 0 ? '🏅 Objel/a jsi celou republiku! Začíná ' + kolo + '. kolo.' : '📍 Tvoje cesta republikou: ' + z[0] + '!';
+      box.appendChild(p);
+      if (s.index > 0 && z[4]) { var q = document.createElement('div'); q.textContent = z[4] + (s.dalsi ? ' Další zastávka ' + s.dalsi[0] + ' za ' + s.doDalsi + ' km.' : ''); box.appendChild(q); }
+      var a = document.createElement('a'); a.href = '../profil/?id=' + encodeURIComponent(o.clen.id); a.textContent = 'Moje mapa →'; box.appendChild(a);
       box.hidden = false;
     }).catch(function () {});
   }
