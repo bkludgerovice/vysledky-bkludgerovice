@@ -7,7 +7,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | Fáze | Co | Stav |
 |---|---|---|
 | 1 | Google Sheet – struktura a zakládací skript | ✅ hotovo a vyzkoušeno |
-| 2 | Historie – kostra výběhů (č. 1 = 4. 1. 2023), počty a fotky | 🔧 generátor hotový, čeká na vyzkoušení |
+| 2 | Historie – kostra výběhů (č. 1 = 4. 1. 2023), počty a fotky | ✅ kostra 205 výběhů vygenerována; počty a fotky doplňuje admin |
 | 3 | Apps Script API – odpípnutí | |
 | 4 | Stránka zápisu (zatím lokálně) | |
 | 5 | Testovací nasazení, kontrola stávajícího webu, QR kód | |
