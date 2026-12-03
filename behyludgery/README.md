@@ -8,8 +8,8 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 |---|---|---|
 | 1 | Google Sheet – struktura a zakládací skript | ✅ hotovo a vyzkoušeno |
 | 2 | Historie – kostra výběhů (č. 1 = 4. 1. 2023), počty a fotky | ✅ kostra 205 výběhů vygenerována; počty a fotky doplňuje admin |
-| 3 | Apps Script API – odpípnutí | 🔧 hotovo, čeká na nasazení a vyzkoušení |
-| 4 | Stránka zápisu (zatím lokálně) | |
+| 3 | Apps Script API – odpípnutí | ✅ nasazeno a vyzkoušeno |
+| 4 | Stránka zápisu (zatím jen ve větvi) | 🔧 hotovo, vyzkoušeno v zkušebním režimu |
 | 5 | Testovací nasazení, kontrola stávajícího webu, QR kód | |
 | 6 | Pilot 1–2 středy | |
 | 7 | Hosté – upozornění, schválení, sloučení | |
@@ -108,6 +108,22 @@ Za adresu `…/exec` připiš:
 | Mimo okno | `?akce=zapis&clen=M001&aktivita=běh&test=1&cas=2026-12-09T18:10` | „Zápis na dnešní výběh skončil v 17:45.“ |
 
 Přes adresu v prohlížeči jde **jen zkouška** – skutečný zápis umí jen stránka (POST) a jen ve středu v okně.
+
+## Fáze 4 – stránka zápisu
+
+Stránka [`zapis/index.html`](zapis/index.html) je cíl QR kódu: `https://vysledky.bkludgerovice.cz/behyludgery/zapis/`. Adresa API je ve sdíleném [`config.js`](config.js) (není tajná, je to veřejná adresa webové aplikace).
+
+- **Poprvé**: člověk začne psát jméno (hledá se bez diakritiky, podle začátku jména i příjmení), klepne na sebe a telefon si ho zapamatuje.
+- **Příště**: „Ahoj, Zuzana!“, předvybraná aktivita (výchozí z tabulky, pak naposledy použitá) a velké tlačítko **Jsem tady**. „Nejsem to já“ jméno zapomene.
+- **Nejsem v seznamu**: celé jméno + aktivita → zapíše se jako host (admin dostane e-mail).
+- **Zapsat někoho dalšího**: po zápisu jde z jednoho telefonu zapsat i někoho bez telefonu – toho si telefon nepamatuje.
+- Mimo okno je tlačítko zašedlé a stránka ukáže, kdy je další výběh. Stav se sám obnovuje každou minutu, takže v 16:45 se tlačítko odemkne samo.
+- Volba Nordic walking se ukáže jen u výběhů od `nw_od_cisla`.
+- Telefon si pamatuje jen jméno a ID (localStorage), nic dalšího.
+
+### Vyzkoušení
+
+Dokud není nasazeno na web, jde stránku otevřít z větve lokálně (`python3 -m http.server` v kořeni repozitáře → `http://localhost:8000/behyludgery/zapis/`). Zkušební režim: připiš `?test=1&cas=2026-12-09T17:10` – zobrazí se žlutý pruh „ZKUŠEBNÍ REŽIM“ a nic se nezapíše.
 
 ## Herní pravidla (gamifikace)
 
