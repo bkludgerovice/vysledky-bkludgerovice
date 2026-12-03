@@ -13,6 +13,7 @@
  * POST {"akce":"host","jmeno":"Jana Nová","aktivita":"NW"} – nový host + zápis
  *      + "dodatecne":true – zapomenutý zápis po skončení okna (týž den do půlnoci)
  * GET  ?akce=moje&clen=M001              – moje poslední účasti a km (Kilometry.gs)
+ * GET  ?akce=zebricek                    – žebříčky a klubové statistiky (Statistiky.gs)
  * POST {"akce":"km","clen":"M001","ucast":"U00012","km":9.4} – skutečné km (do 7 dní)
  *
  * Skutečný zápis jde jen přes POST a jen v časovém okně. Server kontroluje vše
@@ -28,12 +29,13 @@ function doGet(e) {
     if (p.akce === 'stav') return json_(stavZapisu_(casZParametru_(p)));
     if (p.akce === 'clenove') return json_({ ok: true, clenove: seznamClenu_() });
     if (p.akce === 'moje') return json_(mojeUcasti_(p.clen, casZParametru_(p)));
+    if (p.akce === 'zebricek') return json_(zebricek_(p.cas ? casZParametru_(p) : null));
     if (p.akce === 'km') return json_(ulozitKm_(p, true));   // přes GET jen zkouška
     if (p.akce === 'zapis' || p.akce === 'host') {
       // Přes GET jen zkouška – skutečný zápis musí přijít POSTem.
       return json_(zpracovat_(p, true));
     }
-    return json_({ ok: false, kod: 'neznama_akce', zprava: 'Neznámá akce. Použij akce=stav, clenove, moje, zapis, host nebo km.' });
+    return json_({ ok: false, kod: 'neznama_akce', zprava: 'Neznámá akce. Použij akce=stav, clenove, moje, zebricek, zapis, host nebo km.' });
   } catch (err) {
     return json_(chyba_(err));
   }

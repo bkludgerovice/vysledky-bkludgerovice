@@ -56,7 +56,9 @@ function mojeUcasti_(clenId, ted) {
   moje.sort(function (a, b) { return b.vybeh - a.vybeh; });
   souhrn.km = Math.round(souhrn.km * 10) / 10; souhrn.letosKm = Math.round(souhrn.letosKm * 10) / 10;
   var v = verejnyClen_(clen); v.rod = rod_(clen.jmeno);
-  return { ok: true, clen: v, ucasti: moje.slice(0, MOJE_POSLEDNICH), souhrn: souhrn, rok: +rok };
+  var o = osobniStatistika_(clen.id, ted);
+  souhrn.serie = o.serie; souhrn.nejdelsi = o.nejdelsi;
+  return { ok: true, clen: v, ucasti: moje.slice(0, MOJE_POSLEDNICH), souhrn: souhrn, parta: o.parta, rok: +rok };
 }
 
 /** POST {akce:'km', clen, ucast, km} – zapíše skutečné km (na důvěru). */
@@ -157,6 +159,7 @@ function prepocitatUcasti_() {
     if (zmena) { lv.getRange(v.i + 2, 1, 1, SCHEMA.vybehy.sloupce.length).setValues([r]); zmenVybehu++; }
   });
 
+  CacheService.getScriptCache().remove(CACHE_ZEBRICEK);   // žebříček hned s novými čísly
   var zprava = 'Přepočet hotový. Účastí upraveno: ' + zmenUcasti + (novych ? ' (nová ID: ' + novych + ')' : '') +
     ', výběhů s novým počtem lidí: ' + zmenVybehu + '.';
   Logger.log(zprava);

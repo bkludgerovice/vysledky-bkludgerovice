@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Žebříček #BehyLudgery – BK Ludgeřovice</title>
+<meta name="description" content="Žebříček a statistiky středečních výběhů #BehyLudgery BK Ludgeřovice.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c71720">
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#c71720; --red-deep:#9e0f1c; --on-red:#ffffff;
+  --paper:#ffffff; --page:#f3f1f0; --ink:#1b1918; --muted:#655d5b; --line:#ddd6d4; --grid:#ebe6e4;
+  --soft:#faf3f2; --gold:#b8901a; --silver:#8a9096; --bronze:#a5652f;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --red:#e0293a; --red-deep:#ff6b78; --paper:#1d1b1b; --page:#141313; --ink:#f2efee; --muted:#b0a7a5; --line:#363231; --grid:#2a2726;
+  --soft:#2a1e1f; --gold:#d9b23f; --silver:#aab0b6; --bronze:#c98a52; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --red:#e0293a; --red-deep:#ff6b78; --paper:#1d1b1b; --page:#141313; --ink:#f2efee; --muted:#b0a7a5; --line:#363231; --grid:#2a2726;
+  --soft:#2a1e1f; --gold:#d9b23f; --silver:#aab0b6; --bronze:#c98a52; color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+
+.shield{background:var(--paper);border-bottom:6px solid var(--red);padding-top:env(safe-area-inset-top,0px)}
+.shield .in{max-width:760px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:14px}
+.shield img{width:58px;height:auto;flex:none}
+.shield .club{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.02em;color:var(--red);margin:0;line-height:1}
+.shield .club a{color:inherit;text-decoration:none}
+.shield h1{font-family:var(--display);font-weight:800;font-size:36px;line-height:.95;margin:2px 0 0}
+.shield .zapis{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--red);color:#fff;
+  font-family:var(--display);font-weight:800;font-size:19px;text-decoration:none;white-space:nowrap}
+@media (max-width:420px){.shield .zapis{padding:0 12px;font-size:17px}.shield h1{font-size:30px}.shield img{width:48px}}
+
+main{max-width:760px;margin:0 auto;padding:16px 16px 32px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+h2{font-family:var(--display);font-weight:800;font-size:28px;line-height:1;margin:0 0 12px}
+.kicker{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin:0 0 2px}
+.muted{color:var(--muted)}
+p{margin:0 0 10px}
+
+/* výzva */
+.vyzva .cisla{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.vyzva .velke{font-family:var(--display);font-weight:800;font-size:40px;line-height:1}
+.pruh{height:14px;border-radius:999px;background:var(--grid);overflow:hidden}
+.pruh span{display:block;height:100%;background:var(--red);border-radius:999px;min-width:14px;transition:width .8s ease}
+
+/* dlaždice */
+.dlazdice{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+@media (max-width:560px){.dlazdice{grid-template-columns:repeat(2,1fr)}}
+.dlazdice div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.dlazdice b{display:block;font-family:var(--display);font-weight:800;font-size:32px;line-height:1.05}
+.dlazdice span{font-size:14px;color:var(--muted);font-weight:600}
+
+/* filtry */
+.filtry{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.filtry select{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:0 10px;background:var(--paper);font-weight:600}
+.prepinac{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.prepinac button{border:0;background:var(--paper);min-height:40px;padding:0 12px;font-weight:700;cursor:pointer}
+.prepinac button+button{border-left:2px solid var(--line)}
+.prepinac button[aria-pressed="true"]{background:var(--red);color:#fff}
+.filtry button:focus-visible,.filtry select:focus-visible,.shield .zapis:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* žebříček */
+.odmena{font-size:15px;background:var(--soft);border-radius:10px;padding:8px 12px;margin-bottom:10px}
+ol.zeb{list-style:none;margin:0;padding:0}
+ol.zeb li{display:grid;grid-template-columns:40px 1fr auto;gap:4px 10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+ol.zeb li:first-child{border-top:0}
+ol.zeb li.ja{background:var(--soft);border-radius:10px;border-top-color:transparent}
+ol.zeb li.ja+li{border-top-color:transparent}
+.misto{font-family:var(--display);font-weight:800;font-size:22px;text-align:center;color:var(--muted)}
+.misto.m1,.misto.m2,.misto.m3{color:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;margin:0 auto;font-size:19px}
+.misto.m1{background:var(--gold)}.misto.m2{background:var(--silver)}.misto.m3{background:var(--bronze)}
+.jm{font-weight:700;line-height:1.2}
+.jm small{display:block;font-weight:500;color:var(--muted);font-size:14px}
+.stitek{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px;background:var(--soft);color:var(--red-deep);border:1px solid var(--line)}
+.hodn{text-align:right;font-family:var(--display);font-weight:800;font-size:24px;line-height:1;white-space:nowrap}
+.hodn small{display:block;font-family:var(--body);font-weight:500;font-size:13px;color:var(--muted)}
+.vice{margin-top:8px}
+.vice button{width:100%;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--paper);font-weight:700;cursor:pointer}
+.prazdno{padding:12px 0;color:var(--muted)}
+
+/* graf */
+.graf{position:relative}
+.graf svg{display:block;width:100%;height:auto;overflow:visible}
+.graf .osa{font-size:12px;fill:var(--muted);font-family:var(--body)}
+.graf .mrizka{stroke:var(--grid);stroke-width:1}
+.graf .sloupec{fill:var(--red)}
+.graf .zasah{fill:transparent;cursor:pointer}
+.graf .zasah:hover+.sloupec,.graf .zasah:focus+.sloupec{fill:var(--red-deep)}
+.bublina{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.3;
+  transform:translate(-50%,-100%);margin-top:-8px;white-space:nowrap;z-index:2}
+.bublina b{font-size:17px}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:700;color:var(--muted);font-size:13px}
+
+.nacitani{padding:40px 0;text-align:center;color:var(--muted)}
+footer{max-width:760px;margin:0 auto;padding:0 16px 28px;font-size:14px;color:var(--muted)}
+footer a{color:inherit}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<header class="shield">
+  <div class="in">
+    <a href="../" aria-label="Výsledky BK Ludgeřovice"><img src="../logo.png" alt="BK Ludgeřovice" width="58" height="58"></a>
+    <div>
+      <p class="club"><a href="../">BK Ludgeřovice</a></p>
+      <h1>#BehyLudgery</h1>
+    </div>
+    <a class="zapis" href="zapis/">Zapsat se</a>
+  </div>
+</header>
+
+<main id="obsah">
+  <p class="nacitani" id="nacitani">Načítám žebříček…</p>
+  <div id="data" hidden>
+
+    <section class="card vyzva" id="vyzva" hidden>
+      <p class="kicker">Klubová výzva <span id="vyzvaRok"></span></p>
+      <h2 id="vyzvaNazev"></h2>
+      <div class="cisla"><span class="velke num" id="vyzvaKm"></span><span class="muted num" id="vyzvaCil"></span></div>
+      <div class="pruh" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="vyzvaPruh"><span></span></div>
+      <p class="muted" style="margin:8px 0 0;font-size:14px">Počítají se km všech na středečních výbězích – i těch, kdo se nezapsali (podle počtu na fotce).</p>
+    </section>
+
+    <div class="dlazdice" id="dlazdice"></div>
+
+    <section class="card">
+      <p class="kicker">Žebříček</p>
+      <h2 id="zebNadpis">Sezóna</h2>
+      <div class="filtry" role="group" aria-label="Filtry žebříčku">
+        <select id="fSezona" aria-label="Sezóna"></select>
+        <span class="prepinac" id="fAktivita" role="group" aria-label="Aktivita">
+          <button type="button" data-v="vse" aria-pressed="true">Vše</button><button type="button" data-v="b" aria-pressed="false">Běh</button><button type="button" data-v="w" aria-pressed="false">NW</button>
+        </span>
+        <span class="prepinac" id="fPodle" role="group" aria-label="Řadit podle">
+          <button type="button" data-v="n" aria-pressed="true">Účasti</button><button type="button" data-v="km" aria-pressed="false">Km</button><button type="button" data-v="s" aria-pressed="false">Série</button>
+        </span>
+      </div>
+      <p class="odmena" id="odmena" hidden></p>
+      <ol class="zeb" id="zebricek"></ol>
+      <div class="vice" id="vice" hidden><button type="button" id="btnVice">Zobrazit všechny</button></div>
+      <p class="muted" id="pozn" style="font-size:14px;margin:12px 0 0"></p>
+    </section>
+
+    <section class="card">
+      <p class="kicker">Vývoj</p>
+      <h2>Kolik nás chodí</h2>
+      <p class="muted" style="font-size:15px">Průměrný počet lidí na jednom výběhu v daném měsíci (podle počtu na fotce nebo zápisů).</p>
+      <div class="graf" id="graf"></div>
+      <details>
+        <summary>Zobrazit jako tabulku</summary>
+        <table id="tabulka"><thead><tr><th>Rok</th><th>Výběhů</th><th>Účastí</th><th>Ø na výběh</th><th>Km klubu</th><th>Rekord</th></tr></thead><tbody></tbody></table>
+      </details>
+    </section>
+
+    <p class="muted" id="aktualizovano" style="font-size:13px"></p>
+  </div>
+</main>
+
+<footer>
+  <p>Veřejně ukazujeme jen jméno, počet účastí, kilometry a sérii. Šedé ≈ jsou km odhadnuté podle trasy. Kdo se v žebříčku nechce objevit, řekne trenérovi.</p>
+  <p><a href="zapis/">Zapsat se na výběh</a> · <a href="../">Výsledky závodů BK Ludgeřovice</a></p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var API = (window.BEHY && window.BEHY.api) || '';
+  var url = new URLSearchParams(location.search);
+  var CAS = url.get('test') === '1' ? (url.get('cas') || '') : '';
+  var $ = function (id) { return document.getElementById(id); };
+  var ja = null;
+  try { ja = JSON.parse(localStorage.getItem('behy-ja') || 'null'); } catch (e) {}
+  var D = null, filtr = { sezona: null, akt: 'vse', podle: 'n' }, vse = false, TOP = 15;
+
+  var fmt = function (x, des) { return Number(x || 0).toLocaleString('cs-CZ', { maximumFractionDigits: des == null ? 1 : des }); };
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  var ucastiSlovo = function (n) { return n === 1 ? 'účast' : n >= 2 && n <= 4 ? 'účasti' : 'účastí'; };
+  var stredSlovo = function (n) { return n === 1 ? 'středa' : n >= 2 && n <= 4 ? 'středy' : 'střed'; };
+
+  /* ---------- souhrn za vybranou sezónu a aktivitu ---------- */
+  function hodnoty(l) {
+    var roky = filtr.sezona === 'vse' ? Object.keys(l.r) : [String(filtr.sezona)];
+    var o = { n: 0, km: 0, odhad: 0, s: 0 };
+    roky.forEach(function (rok) {
+      var r = l.r[rok]; if (!r) return;
+      (filtr.akt === 'vse' ? ['b', 'w'] : [filtr.akt]).forEach(function (k) { o.n += r[k][0]; o.km += r[k][1]; o.odhad += r[k][2]; });
+      if (filtr.sezona !== 'vse') o.s = r.s || 0;
+    });
+    if (filtr.sezona === 'vse') o.s = l.sMax;
+    o.prvni = Math.min.apply(null, Object.keys(l.r).map(Number));
+    return o;
+  }
+
+  function vykreslitZebricek() {
+    var rok = filtr.sezona, ol = $('zebricek');
+    $('zebNadpis').textContent = rok === 'vse' ? 'Celkem od roku 2023' : 'Sezóna ' + rok;
+    var radky = D.lide.map(function (l) { return { l: l, h: hodnoty(l) }; }).filter(function (x) { return x.h.n > 0; });
+    var klic = filtr.podle;
+    radky.sort(function (a, b) { return (b.h[klic] - a.h[klic]) || (b.h.n - a.h.n) || (b.h.km - a.h.km) || a.l.j.localeCompare(b.l.j, 'cs'); });
+    ol.innerHTML = '';
+    if (!radky.length) { ol.appendChild(el('li', 'prazdno', 'V tomhle výběru zatím nikdo není.')); }
+    var misto = 0, posledni = null, mojePoradi = -1;
+    radky.forEach(function (x, i) {
+      if (posledni === null || x.h[klic] !== posledni) misto = i + 1;
+      posledni = x.h[klic];
+      if (ja && x.l.id === ja.id) mojePoradi = i;
+      x.misto = misto;
+    });
+    radky.forEach(function (x, i) {
+      var jeJa = ja && x.l.id === ja.id;
+      if (!vse && i >= TOP && !jeJa) return;
+      var li = el('li', jeJa ? 'ja' : '');
+      li.appendChild(el('span', 'misto num' + (x.misto <= 3 && x.h[klic] > 0 ? ' m' + x.misto : ''), x.misto + '.'));
+      var jm = el('span', 'jm', x.l.j);
+      if (jeJa) jm.appendChild(el('span', 'stitek', 'ty'));
+      if (rok !== 'vse' && x.h.prvni === +rok) jm.appendChild(el('span', 'stitek', 'nově'));
+      if (rok !== 'vse' && D.losovaniMin && x.h.n >= D.losovaniMin) jm.appendChild(el('span', 'stitek', '🎟 losování'));
+      var pod = [];
+      if (klic !== 'n') pod.push(x.h.n + ' ' + ucastiSlovo(x.h.n));
+      if (klic !== 'km') pod.push((x.h.odhad >= x.h.km && x.h.km > 0 ? '≈ ' : '') + fmt(x.h.km) + ' km');
+      if (klic !== 's' && x.l.s >= 2) pod.push('🔥 ' + x.l.s + ' v řadě');
+      jm.appendChild(el('small', '', pod.join(' · ')));
+      li.appendChild(jm);
+      var h = el('span', 'hodn num');
+      if (klic === 'n') { h.textContent = x.h.n; h.appendChild(el('small', '', ucastiSlovo(x.h.n))); }
+      else if (klic === 'km') {
+        h.textContent = fmt(x.h.km, 0);
+        h.appendChild(el('small', '', x.h.odhad > 0 ? 'km, z toho ≈ ' + fmt(x.h.odhad, 0) : 'km'));
+      } else { h.textContent = x.h.s; h.appendChild(el('small', '', stredSlovo(x.h.s) + ' v řadě')); }
+      li.appendChild(h);
+      ol.appendChild(li);
+    });
+    $('vice').hidden = vse || radky.length <= TOP;
+    $('btnVice').textContent = 'Zobrazit všech ' + radky.length;
+
+    var od = D.odmeny || {}, text = '';
+    if (rok === D.rok) {
+      if (klic === 'n' && od.kral_ucasti) text = '🏆 Nejvíc účastí v sezóně (zvlášť běh a NW): ' + od.kral_ucasti + '.';
+      if (klic === 'km' && od.kral_km) text = '🏆 Nejvíc km v sezóně (zvlášť běh a NW): ' + od.kral_km + '.';
+      if (klic === 's' && od.nejdelsi_serie) text = '🏆 Nejdelší série v sezóně: ' + od.nejdelsi_serie + '.';
+      if (D.losovaniMin && od.losovani_cena) text += (text ? ' ' : '') + '🎟 Kdo má aspoň ' + D.losovaniMin + ' účastí, je v losování o ' + od.losovani_cena + '.';
+    }
+    $('odmena').hidden = !text; $('odmena').textContent = text;
+    var pojmenovani = rok === 'vse' ? D.klub.celkem.lidi : (D.klub.roky[rok] || {}).lidi || 0;
+    $('pozn').textContent = 'V žebříčku jsou jen lidé, kteří se zapsali (QR, „Najdi se na fotce“ nebo trenér). ' +
+      (filtr.podle === 's' ? 'Série = konané středy po sobě; zrušená středa sérii nepřeruší. ' : '') +
+      (mojePoradi < 0 && ja ? 'Sebe tu zatím nevidíš – zapiš se ve středu přes QR.' : '');
+  }
+
+  /* ---------- klub ---------- */
+  function vykreslitKlub() {
+    var rok = D.rok, r = D.klub.roky[rok] || { vybehu: 0, ucasti: 0, km: 0, lidi: 0 };
+    if (D.vyzva && D.vyzva.km) {
+      $('vyzva').hidden = false;
+      $('vyzvaRok').textContent = rok;
+      $('vyzvaNazev').textContent = D.vyzva.nazev;
+      var pct = Math.min(100, Math.round(r.km / D.vyzva.km * 100));
+      $('vyzvaKm').textContent = fmt(r.km, 0) + ' km';
+      $('vyzvaCil').textContent = pct + ' % z cíle ' + fmt(D.vyzva.km, 0) + ' km';
+      $('vyzvaPruh').setAttribute('aria-valuenow', pct);
+      requestAnimationFrame(function () { $('vyzvaPruh').firstChild.style.width = pct + '%'; });
+    }
+    var d = $('dlazdice'); d.innerHTML = '';
+    [[r.vybehu, 'výběhů ' + rok], [fmt(r.ucasti, 0), 'účastí ' + rok], [r.vybehu ? fmt(r.ucasti / r.vybehu, 1) : '–', 'lidí v průměru'],
+     [D.klub.celkem.rekord ? D.klub.celkem.rekord.pocet : '–', D.klub.celkem.rekord ? 'rekord (č. ' + D.klub.celkem.rekord.cislo + ')' : 'rekord']]
+      .forEach(function (x) { var b = el('div'); b.appendChild(el('b', 'num', x[0])); b.appendChild(el('span', '', x[1])); d.appendChild(b); });
+
+    var tb = $('tabulka').tBodies[0]; tb.innerHTML = '';
+    Object.keys(D.klub.roky).sort().reverse().concat(['vse']).forEach(function (k) {
+      var x = k === 'vse' ? D.klub.celkem : D.klub.roky[k], tr = el('tr');
+      [k === 'vse' ? 'Celkem' : k, x.vybehu, fmt(x.ucasti, 0), x.vybehu ? fmt(x.ucasti / x.vybehu, 1) : '–', fmt(x.km, 0),
+       x.rekord ? x.rekord.pocet + ' (č. ' + x.rekord.cislo + ')' : '–'].forEach(function (v, i) {
+        var td = el(i ? 'td' : 'th', 'num', v); if (!i) td.scope = 'row'; tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+  }
+
+  /* ---------- graf: součet lidí za měsíc ---------- */
+  var MESICE = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+  function vykreslitGraf() {
+    var mapa = {}, poradi = [];
+    D.prubeh.forEach(function (p) {
+      var k = p[1].slice(0, 7);
+      if (!mapa[k]) { mapa[k] = { k: k, lidi: 0, vybehu: 0 }; poradi.push(k); }
+      mapa[k].lidi += p[2]; mapa[k].vybehu++;
+    });
+    var m = poradi.map(function (k) { var x = mapa[k]; x.prumer = x.lidi / x.vybehu; return x; });
+    var box = $('graf'); box.innerHTML = '';
+    if (!m.length) return;
+    var W = Math.max(320, box.clientWidth || 600), H = 220, L = 34, R = 4, T = 10, B = 24;
+    var max = Math.max.apply(null, m.map(function (x) { return x.prumer; })), krok = max > 200 ? 100 : max > 80 ? 50 : max > 40 ? 20 : 10;
+    var strop = Math.ceil(max / krok) * krok || krok;
+    var sir = (W - L - R) / m.length, bar = Math.max(2, sir - 2);
+    var y = function (v) { return T + (H - T - B) * (1 - v / strop); };
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Sloupcový graf: průměrný počet lidí na výběh po měsících od ' + m[0].k + ' do ' + m[m.length - 1].k + '. Tabulka je pod grafem.');
+    var add = function (tag, at, text) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; svg.appendChild(e); return e; };
+    for (var v = 0; v <= strop; v += krok) {
+      add('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), 'class': 'mrizka' });
+      add('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'class': 'osa' }, v);
+    }
+    var bub = el('div', 'bublina'); bub.hidden = true;
+    m.forEach(function (x, i) {
+      var x0 = L + i * sir + (sir - bar) / 2, h = Math.max(0, y(0) - y(x.prumer)), r = Math.min(4, bar / 2, h);
+      var zasah = add('rect', { x: L + i * sir, y: T, width: sir, height: H - T - B, 'class': 'zasah', tabindex: '0' });
+      // sloupec se zaobleným horním koncem, ukotvený na ose
+      var yt = y(0) - h;
+      add('path', { 'class': 'sloupec', d: 'M' + x0 + ',' + y(0) + 'V' + (yt + r) + 'Q' + x0 + ',' + yt + ' ' + (x0 + r) + ',' + yt +
+        'H' + (x0 + bar - r) + 'Q' + (x0 + bar) + ',' + yt + ' ' + (x0 + bar) + ',' + (yt + r) + 'V' + y(0) + 'Z' });
+      var mes = +x.k.slice(5, 7), rok = x.k.slice(0, 4);
+      zasah.setAttribute('aria-label', MESICE[mes - 1] + ' ' + rok + ': průměrně ' + fmt(x.prumer) + ' lidí na výběh, ' + x.vybehu + ' výběhů');
+      var ukaz = function () {
+        bub.innerHTML = ''; bub.appendChild(el('b', 'num', 'Ø ' + fmt(x.prumer) + ' lidí')); bub.appendChild(document.createElement('br'));
+        bub.appendChild(document.createTextNode(MESICE[mes - 1] + ' ' + rok + ' · ' + x.vybehu + ' ' + (x.vybehu >= 5 ? 'výběhů' : x.vybehu === 1 ? 'výběh' : 'výběhy')));
+        var sx = (L + i * sir + sir / 2) / W * box.clientWidth, sy = yt / H * box.clientHeight;
+        bub.style.left = Math.min(Math.max(sx, 70), box.clientWidth - 70) + 'px'; bub.style.top = sy + 'px'; bub.hidden = false;
+      };
+      zasah.addEventListener('pointerenter', ukaz); zasah.addEventListener('focus', ukaz);
+      zasah.addEventListener('pointerleave', function () { bub.hidden = true; }); zasah.addEventListener('blur', function () { bub.hidden = true; });
+      if (mes === 1 || i === 0) add('text', { x: L + i * sir + sir / 2, y: H - 6, 'text-anchor': i === 0 ? 'start' : 'middle', 'class': 'osa' }, rok);
+    });
+    add('line', { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: 'var(--muted)', 'stroke-width': 1 });
+    box.appendChild(svg); box.appendChild(bub);
+  }
+
+  /* ---------- filtry ---------- */
+  function prepinac(id, klic) {
+    $(id).addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      filtr[klic] = b.getAttribute('data-v');
+      Array.prototype.forEach.call($(id).querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      vse = false; vykreslitZebricek(); ulozitFiltr();
+    });
+  }
+  function ulozitFiltr() { try { sessionStorage.setItem('behy-filtr', JSON.stringify(filtr)); } catch (e) {} }
+
+  function start(o) {
+    D = o;
+    var roky = Object.keys(D.klub.roky).sort().reverse();
+    if (roky.indexOf(String(D.rok)) < 0) roky.unshift(String(D.rok));
+    roky.forEach(function (r) { $('fSezona').appendChild(el('option', '', 'Sezóna ' + r)).value = r; });
+    $('fSezona').appendChild(el('option', '', 'Celkem')).value = 'vse';
+    try { var f = JSON.parse(sessionStorage.getItem('behy-filtr') || 'null'); if (f) filtr = f; } catch (e) {}
+    if (!filtr.sezona) filtr.sezona = D.rok;
+    $('fSezona').value = String(filtr.sezona);
+    if ($('fSezona').value !== String(filtr.sezona)) { filtr.sezona = D.rok; $('fSezona').value = String(D.rok); }
+    filtr.sezona = filtr.sezona === 'vse' ? 'vse' : +filtr.sezona;
+    [['fAktivita', 'akt'], ['fPodle', 'podle']].forEach(function (x) {
+      Array.prototype.forEach.call($(x[0]).querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === filtr[x[1]])); });
+    });
+    $('fSezona').addEventListener('change', function () { filtr.sezona = this.value === 'vse' ? 'vse' : +this.value; vse = false; vykreslitZebricek(); ulozitFiltr(); });
+    prepinac('fAktivita', 'akt'); prepinac('fPodle', 'podle');
+    $('btnVice').addEventListener('click', function () { vse = true; vykreslitZebricek(); });
+    $('nacitani').hidden = true; $('data').hidden = false;
+    vykreslitKlub(); vykreslitZebricek(); vykreslitGraf();
+    $('aktualizovano').textContent = 'Aktualizováno ' + D.aktualizovano + ' (obnovuje se každých 10 minut).';
+    var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(vykreslitGraf, 150); });
+  }
+
+  if (!API) { $('nacitani').textContent = 'Chybí adresa API v behyludgery/config.js.'; return; }
+  fetch(API + '?akce=zebricek' + (CAS ? '&cas=' + encodeURIComponent(CAS) : ''), { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (o) { if (!o || !o.ok) throw new Error(o && o.zprava); start(o); })
+    .catch(function () { $('nacitani').textContent = 'Žebříček se nepodařilo načíst. Zkontroluj připojení a obnov stránku.'; });
+})();
+</script>
+</body>
+</html>

@@ -14,7 +14,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 6 | Pilot 1–2 středy | |
 | 7 | Hosté – upozornění, schválení, sloučení | |
 | 8 | Kilometry – připomínka a formulář, zapomenutý zápis, večerní přepočet | ✅ nasazeno 3. 12. 2026 |
-| 9 | Žebříčky a statistiky | |
+| 9 | Žebříčky a statistiky | 🔧 hotovo ve větvi, čeká na nasazení |
 | 10 | Body, úrovně, odznaky | |
 | 11 | Profil a avatar | |
 | 12 | Fotky z výběhů | |
@@ -181,6 +181,24 @@ Přepočet běží automaticky každý den kolem **21:00 a 2:00** (zapíná se j
 
 Zkouška bez zápisu: `…/behyludgery/zapis/?test=1&cas=2026-12-09T20:00` (večer – karta km), `cas=2026-12-09T19:00` (dodatečný zápis).
 
+## Fáze 9 – žebříčky a statistiky
+
+Stránka [`index.html`](index.html) → `https://vysledky.bkludgerovice.cz/behyludgery/` (zatím nikde neodkázaná, jen ze stránky zápisu).
+
+- **Klubová výzva**: km všech na výbězích v sezóně proti cíli `klubova_vyzva_km` z Nastavení (počítá i nezapsané podle počtu z fotky × km trasy).
+- **Dlaždice**: výběhů a účastí letos, průměr lidí na výběh, rekordní účast.
+- **Žebříček**: sezóna (rok) nebo celkem × vše / běh / NW × podle účastí / km / série. Medaile pro první tři, štítky *ty* (podle telefonu), *nově* (první sezóna = kandidát na objev sezóny) a *🎟 losování* (aspoň `losovani_min_ucasti` účastí). Nad žebříčkem odměna z Nastavení. Km s odhadem: „z toho ≈ …“.
+- **Graf**: průměr lidí na výběh po měsících, s tabulkou po letech.
+- **Stránka zápisu**: v kartě Moje kilometry přibyla série a „Nejčastěji chodíš s…“.
+
+Pravidla: veřejně jen **členové a schválení hosté** (`host_čeká` až po schválení), sloučená ID se sečtou cílovému člověku, jedna účast na člověka a výběh. **Série** = konané výběhy po sobě (zrušený nepřeruší); sezónní série začíná v lednu znovu. Data jsou 10 minut v mezipaměti, večerní přepočet ji smaže.
+
+### Nasazení
+
+1. **Apps Script**: nahraď **Api** a **Kilometry**, přidej nový soubor **Statistiky** ([`apps-script/Statistiky.gs`](apps-script/Statistiky.gs)). Uložit.
+2. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
+3. Pak se nahraje stránka na web (sloučení do `main`).
+
 ## Herní pravidla (gamifikace)
 
 Všechno je v tabulce, čísla jsou návrh k úpravě:
@@ -194,5 +212,5 @@ Všechno je v tabulce, čísla jsou návrh k úpravě:
 ## Pro vývoj
 
 - Struktura tabulky je jen v `apps-script/Schema.gs`. Backend bude zapisovat jen do datových sloupců, šedé vzorce jsou vždy na konci.
-- Testy bez Googlu (napodobí tabulku v paměti): `TZ=Europe/Prague node behyludgery/apps-script/test/setup.test.js`, `… /test/api.test.js` a `… /test/km.test.js`.
+- Testy bez Googlu (napodobí tabulku v paměti): `TZ=Europe/Prague node behyludgery/apps-script/test/setup.test.js`, `… /test/api.test.js`, `… /test/km.test.js` a `… /test/statistiky.test.js`.
 - Složka `apps-script/` se na FTP nenahrává (viz `.github/workflows/nasazeni.yml`).
