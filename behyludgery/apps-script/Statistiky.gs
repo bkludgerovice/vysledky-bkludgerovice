@@ -33,7 +33,7 @@ function nacistData_(ted) {
     if (denniIndex_(datum) > dnes) return;   // budoucí výběhy se nepočítají
     vybehy[cislo] = { cislo: cislo, datum: datum, rok: +Utilities.formatDate(datum, 'Europe/Prague', 'yyyy'),
       konalSe: r[cv.stav] !== 'zrušen', pocet: +r[cv.pocet] || 0, pocetBeh: r[cv.pocet_beh], pocetNw: +r[cv.pocet_nw] || 0,
-      kmBeh: cisloNeboPrazdne_(r[cv.km_beh]), kmNw: cisloNeboPrazdne_(r[cv.km_nw]), ucasti: [] };
+      kmBeh: cisloNeboPrazdne_(r[cv.km_beh]), kmNw: cisloNeboPrazdne_(r[cv.km_nw]), foto: !!idSouboruZOdkazu_(r[cv.foto]), ucasti: [] };
   });
 
   var u = nacistUcasti_(), c = u.c, videno = {};
@@ -119,6 +119,7 @@ function spocitatZebricek_(ted) {
       if (!verejny_(c)) return;
       rok.lidi[x.clen] = true; vsichniLide[x.clen] = true;
       var l = lide[x.clen] || (lide[x.clen] = { id: x.clen, j: c.jmeno, r: {} });
+      if (c.avatar) l.a = c.avatar;
       var r = l.r[v.rok] || (l.r[v.rok] = { b: [0, 0, 0], w: [0, 0, 0] });
       var a = x.aktivita === 'NW' ? r.w : r.b;
       a[0]++; a[1] += x.km; if (x.odhad) a[2] += x.km;
@@ -172,6 +173,6 @@ function osobniStatistika_(clenId, ted, d) {
     v.ucasti.forEach(function (x) { if (x.clen !== clenId && verejny_(d.clenove[x.clen])) s[x.clen] = (s[x.clen] || 0) + 1; });
   });
   var parta = Object.keys(s).sort(function (a, b) { return s[b] - s[a] || d.clenove[a].jmeno.localeCompare(d.clenove[b].jmeno, 'cs'); })
-    .slice(0, 3).map(function (id) { return { jmeno: d.clenove[id].jmeno, spolu: s[id] }; });
+    .slice(0, 3).map(function (id) { return { id: id, jmeno: d.clenove[id].jmeno, avatar: d.clenove[id].avatar || '', spolu: s[id] }; });
   return { serie: serie.ted, nejdelsi: serie.max, parta: parta };
 }

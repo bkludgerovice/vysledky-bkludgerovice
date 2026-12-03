@@ -30,6 +30,10 @@ function doGet(e) {
     if (p.akce === 'clenove') return json_({ ok: true, clenove: seznamClenu_() });
     if (p.akce === 'moje') return json_(mojeUcasti_(p.clen, casZParametru_(p)));
     if (p.akce === 'zebricek') return json_(zebricek_(p.cas ? casZParametru_(p) : null));
+    if (p.akce === 'profil') return json_(profil_(p.clen, casZParametru_(p)));
+    if (p.akce === 'vybehy') return json_(prehledVybehu_(p.cas ? casZParametru_(p) : null));
+    if (p.akce === 'vybeh') return json_(detailVybehu_(+p.cislo, casZParametru_(p)));
+    if (p.akce === 'nahled') return json_(nahledFotky_(p));
     if (p.akce === 'foto') return json_(fotkaVybehu_(p));        // jen s dočasným klíčem (FotkyPocet.gs)
     if (p.akce === 'fotky') return json_(seznamFotek_(p));
     if (p.akce === 'km') return json_(ulozitKm_(p, true));   // přes GET jen zkouška
@@ -37,7 +41,7 @@ function doGet(e) {
       // Přes GET jen zkouška – skutečný zápis musí přijít POSTem.
       return json_(zpracovat_(p, true));
     }
-    return json_({ ok: false, kod: 'neznama_akce', zprava: 'Neznámá akce. Použij akce=stav, clenove, moje, zebricek, zapis, host nebo km.' });
+    return json_({ ok: false, kod: 'neznama_akce', zprava: 'Neznámá akce. Použij akce=stav, clenove, moje, profil, zebricek, vybehy, vybeh, nahled, zapis, host nebo km.' });
   } catch (err) {
     return json_(chyba_(err));
   }
@@ -48,6 +52,9 @@ function doPost(e) {
     var data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var test = data.test === true || data.test === 1 || data.test === '1';
     if (data.akce === 'km') return json_(ulozitKm_(data, test));
+    if (data.akce === 'avatar') return json_(ulozitAvatar_(data, test));
+    if (data.akce === 'bylJsem') return json_(bylJsem_(data, test));
+    if (data.akce === 'nebylJsem') return json_(nebylJsem_(data, test));
     return json_(zpracovat_(data, test));
   } catch (err) {
     return json_(chyba_(err));
@@ -172,7 +179,8 @@ function nacistCleny_() {
     .filter(function (r) { return r[c.id] && r[c.jmeno]; })
     .map(function (r) {
       return { id: String(r[c.id]), jmeno: String(r[c.jmeno]).trim(), aktivita: r[c.aktivita] || 'běh',
-        stav: r[c.stav], slouceno: String(r[c.slouceno_do] || ''), aktivni: r[c.aktivni] === true };
+        stav: r[c.stav], slouceno: String(r[c.slouceno_do] || ''), aktivni: r[c.aktivni] === true,
+        avatar: String(r[c.avatar] || ''), radek: 0 };
     });
 }
 
@@ -189,7 +197,7 @@ function seznamClenu_() {
   return seznam;
 }
 
-function verejnyClen_(c) { return { id: c.id, jmeno: c.jmeno, aktivita: c.aktivita, osloveni: osloveni_(c.jmeno) }; }
+function verejnyClen_(c) { return { id: c.id, jmeno: c.jmeno, aktivita: c.aktivita, osloveni: osloveni_(c.jmeno), avatar: c.avatar || '' }; }
 
 /* ---------- oslovení (5. pád křestního jména) a rod ---------- */
 
@@ -358,7 +366,7 @@ function najitUcast_(vybeh, clenId) {
   return null;
 }
 
-function zapsatUcast_(vybeh, clenId, aktivita, km, ted, poznamka) {
+function zapsatUcast_(vybeh, clenId, aktivita, km, ted, poznamka, zdroj) {
   var list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SCHEMA.ucasti.nazev);
   var c = sloupce_(SCHEMA.ucasti), n = posledniRadek_(list);
   var max = 0;
@@ -367,7 +375,7 @@ function zapsatUcast_(vybeh, clenId, aktivita, km, ted, poznamka) {
   });
   var r = SCHEMA.ucasti.sloupce.map(function () { return ''; });
   r[c.id] = 'U' + pad_(max + 1, 5); r[c.vybeh] = vybeh; r[c.clen] = clenId; r[c.aktivita] = aktivita;
-  r[c.km] = km; r[c.km_odhad] = true; r[c.zdroj] = 'QR'; r[c.cas] = ted; r[c.poznamka] = poznamka || '';
+  r[c.km] = km; r[c.km_odhad] = true; r[c.zdroj] = zdroj || 'QR'; r[c.cas] = ted; r[c.poznamka] = poznamka || '';
   list.getRange(n + 1, 1, 1, r.length).setValues([r]);
 }
 

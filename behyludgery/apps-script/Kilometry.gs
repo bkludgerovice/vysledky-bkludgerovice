@@ -167,7 +167,7 @@ function prepocitatUcasti_() {
     if (zmena) { lv.getRange(v.i + 2, 1, 1, SCHEMA.vybehy.sloupce.length).setValues([r]); zmenVybehu++; }
   });
 
-  CacheService.getScriptCache().remove(CACHE_ZEBRICEK);   // žebříček hned s novými čísly
+  smazatMezipameti_();   // žebříček a přehled výběhů hned s novými čísly
   var zprava = 'Přepočet hotový. Účastí upraveno: ' + zmenUcasti + (novych ? ' (nová ID: ' + novych + ')' : '') +
     ', výběhů s novým počtem lidí: ' + zmenVybehu + '.';
   Logger.log(zprava);

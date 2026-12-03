@@ -1,0 +1,222 @@
+/* #BehyLudgery – společné funkce stránek: API, avatary, sdílené obrázky, PWA.
+   Vyžaduje config.js (window.BEHY.api). Žádné závislosti. */
+(function () {
+  'use strict';
+  var B = window.BEHY = window.BEHY || {};
+  var url = new URL(location.href);
+  B.TEST = url.searchParams.get('test') === '1';
+  B.CAS = url.searchParams.get('cas') || '';
+
+  /* ---------- API ---------- */
+  B.get = function (akce, params) {
+    var q = '?akce=' + encodeURIComponent(akce);
+    Object.keys(params || {}).forEach(function (k) { q += '&' + k + '=' + encodeURIComponent(params[k]); });
+    if (B.TEST && B.CAS) q += '&cas=' + encodeURIComponent(B.CAS);
+    return fetch(B.api + q, { cache: 'no-store' }).then(function (r) { return r.json(); });
+  };
+  B.post = function (data) {
+    if (B.TEST) { data.test = true; if (B.CAS) data.cas = B.CAS; }
+    return fetch(B.api, { method: 'POST', body: JSON.stringify(data) }).then(function (r) { return r.json(); });
+  };
+
+  /* ---------- zapamatovaný člověk (stejný klíč jako stránka zápisu) ---------- */
+  B.ja = function () { try { return JSON.parse(localStorage.getItem('behy-ja')) || null; } catch (e) { return null; } };
+  B.ulozitJa = function (o) { try { o ? localStorage.setItem('behy-ja', JSON.stringify(o)) : localStorage.removeItem('behy-ja'); } catch (e) {} };
+
+  /* ---------- texty ---------- */
+  B.fmt = function (x, des) { return (Math.round((+x || 0) * 10) / 10).toLocaleString('cs-CZ', { maximumFractionDigits: des === undefined ? 1 : des }); };
+  B.slovo = function (n, jedna, dve, pet) { n = Math.abs(n); return n === 1 ? jedna : n >= 2 && n <= 4 ? dve : pet; };
+  B.podleRodu = function (rod, m, z) { return rod === 'z' ? z : rod === 'm' ? m : m + '/a'; };
+  B.bezDiakritiky = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); };
+
+  /* ---------- avatary ---------- */
+  B.AVATARY = {
+    a01: ['🏃', '#c71720', 'Běžec'], a02: ['🚶', '#1d4f91', 'Chodec'], a03: ['🦊', '#d0661c', 'Liška'], a04: ['⚡', '#7a3e9d', 'Blesk'],
+    a05: ['🔥', '#9e0f1c', 'Oheň'], a06: ['🦌', '#7a5230', 'Jelen'], a07: ['🐺', '#4f5b66', 'Vlk'], a08: ['🦅', '#2f5d50', 'Orel'],
+    a09: ['⛰️', '#3f6e8c', 'Hora'], a10: ['🌙', '#2b2d6e', 'Noc'], a11: ['☀️', '#c98a00', 'Slunce'], a12: ['🐢', '#3c7d4f', 'Želva'],
+    a13: ['🦁', '#a8641a', 'Lev'], a14: ['🐝', '#8a6d00', 'Včela'], a15: ['🌲', '#1f5f36', 'Les'], a16: ['❤️', '#b0123a', 'Srdce']
+  };
+  var BARVY_INICIAL = ['#c71720', '#1d4f91', '#2f5d50', '#7a3e9d', '#a8641a', '#3f6e8c', '#9e0f1c', '#4f5b66'];
+  B.inicialy = function (j) {
+    var c = String(j || '?').trim().split(/\s+/);
+    return ((c[0] || '?')[0] + (c.length > 1 ? c[c.length - 1][0] : '')).toUpperCase();
+  };
+  B.barvaJmena = function (j) { var h = 0; String(j).split('').forEach(function (ch) { h = (h * 31 + ch.charCodeAt(0)) >>> 0; }); return BARVY_INICIAL[h % BARVY_INICIAL.length]; };
+  /** <span class="avatar"> s emoji nebo iniciálami; velikost v px. */
+  B.avatar = function (jmeno, kod, px) {
+    var a = B.AVATARY[kod], s = document.createElement('span');
+    s.className = 'avatar';
+    s.setAttribute('aria-hidden', 'true');
+    s.style.cssText = 'display:inline-grid;place-items:center;flex:none;border-radius:50%;color:#fff;font-weight:800;line-height:1;' +
+      'width:' + px + 'px;height:' + px + 'px;background:' + (a ? a[1] : B.barvaJmena(jmeno)) + ';font-size:' + Math.round(px * (a ? 0.55 : 0.4)) + 'px;' +
+      'font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:.02em';
+    s.textContent = a ? a[0] : B.inicialy(jmeno);
+    return s;
+  };
+
+  /* ---------- obrázek ke sdílení ---------- */
+  var nacteneObrazky = {};
+  function obrazek(src) {
+    if (!src) return Promise.resolve(null);
+    if (!nacteneObrazky[src]) nacteneObrazky[src] = new Promise(function (ok) {
+      var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src;
+    });
+    return nacteneObrazky[src];
+  }
+  function fonty() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all(['800 100px "Barlow Condensed"', '600 40px "Barlow"', '700 40px "Barlow"'].map(function (f) { return document.fonts.load(f).catch(function () {}); }));
+  }
+  function zalomit(ctx, text, maxW) {
+    var slova = String(text).split(' '), radky = [], r = '';
+    slova.forEach(function (s) { var t = r ? r + ' ' + s : s; if (ctx.measureText(t).width > maxW && r) { radky.push(r); r = s; } else r = t; });
+    if (r) radky.push(r);
+    return radky;
+  }
+  function velikostPisma(ctx, text, font, max, maxW) {
+    var px = max;
+    do { ctx.font = font.replace('{}', px); px -= 4; } while (ctx.measureText(text).width > maxW && px > 20);
+    return px + 4;
+  }
+
+  /**
+   * o = { format: 'story'|'post', ikona, velke, nadpis, radky: [..], jmeno, avatar, pozadi (dataURL fotky) }
+   * Vrací Promise<canvas>.
+   */
+  B.vytvoritObrazek = function (o) {
+    var W = 1080, H = o.format === 'story' ? 1920 : 1350;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var cesta = document.querySelector('link[rel=icon]') ? document.querySelector('link[rel=icon]').href : '/logo.png';
+    return Promise.all([fonty(), obrazek(cesta), obrazek(o.pozadi)]).then(function (x) {
+      var logo = x[1], foto = x[2], D = '"Barlow Condensed","Arial Narrow",Arial,sans-serif', T = '"Barlow",Arial,sans-serif';
+      // pozadí
+      var g = ctx.createLinearGradient(0, 0, W * 0.4, H);
+      g.addColorStop(0, '#d01c26'); g.addColorStop(1, '#6e0912');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if (foto) {
+        var s = Math.max(W / foto.width, H / foto.height), fw = foto.width * s, fh = foto.height * s;
+        ctx.globalAlpha = 0.55; ctx.drawImage(foto, (W - fw) / 2, (H - fh) / 2, fw, fh); ctx.globalAlpha = 1;
+        var t = ctx.createLinearGradient(0, 0, 0, H);
+        t.addColorStop(0, 'rgba(110,9,18,.55)'); t.addColorStop(0.45, 'rgba(110,9,18,.35)'); t.addColorStop(1, 'rgba(60,4,10,.92)');
+        ctx.fillStyle = t; ctx.fillRect(0, 0, W, H);
+      } else {
+        ctx.save(); ctx.globalAlpha = 0.07; ctx.strokeStyle = '#fff'; ctx.lineWidth = 34;
+        for (var k = -H; k < W + H; k += 120) { ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k - H * 0.6, H); ctx.stroke(); }
+        ctx.restore();
+      }
+      var okraj = 84, y = o.format === 'story' ? 170 : 96;
+      // hlavička: logo + klub
+      if (logo) { var lh = 150, lw = logo.width * lh / logo.height; ctx.drawImage(logo, okraj, y, lw, lh); }
+      ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      ctx.font = '800 40px ' + D; ctx.globalAlpha = 0.9; ctx.fillText('BK LUDGEŘOVICE', okraj + 140, y + 62); ctx.globalAlpha = 1;
+      ctx.font = '800 78px ' + D; ctx.fillText('#BehyLudgery', okraj + 140, y + 136);
+      // střed
+      var stred = o.format === 'story' ? H * 0.47 : H * 0.5;
+      ctx.textAlign = 'center';
+      if (o.ikona) { ctx.font = '200px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.fillText(o.ikona, W / 2, stred - (o.velke ? 210 : 40)); }
+      if (o.velke) { velikostPisma(ctx, o.velke, '800 {}px ' + D, 300, W - okraj * 2); ctx.fillText(o.velke, W / 2, stred + 60); }
+      var yy = stred + (o.velke ? 170 : 110);
+      ctx.font = '800 84px ' + D;
+      zalomit(ctx, String(o.nadpis || '').toUpperCase(), W - okraj * 2).slice(0, 3).forEach(function (r) { ctx.fillText(r, W / 2, yy); yy += 86; });
+      ctx.font = '600 44px ' + T; ctx.globalAlpha = 0.92; yy += 14;
+      (o.radky || []).forEach(function (r) { zalomit(ctx, r, W - okraj * 2).forEach(function (z) { ctx.fillText(z, W / 2, yy); yy += 58; }); });
+      ctx.globalAlpha = 1;
+      // patička: avatar + jméno, web
+      var py = H - (o.format === 'story' ? 260 : 150);
+      if (o.jmeno) {
+        ctx.font = '700 46px ' + T;
+        var a = B.AVATARY[o.avatar], r = 46, jw = ctx.measureText(o.jmeno).width, celk = r * 2 + 22 + jw, x0 = (W - celk) / 2;
+        ctx.beginPath(); ctx.arc(x0 + r, py - 16, r, 0, Math.PI * 2); ctx.fillStyle = a ? a[1] : B.barvaJmena(o.jmeno); ctx.fill();
+        ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+        if (a) { ctx.font = '50px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.fillText(a[0], x0 + r, py + 2); }
+        else { ctx.font = '800 40px ' + D; ctx.fillText(B.inicialy(o.jmeno), x0 + r, py - 2); }
+        ctx.textAlign = 'left'; ctx.font = '700 46px ' + T; ctx.fillText(o.jmeno, x0 + r * 2 + 22, py);
+      }
+      ctx.textAlign = 'center'; ctx.font = '600 34px ' + T; ctx.globalAlpha = 0.8;
+      ctx.fillText('vysledky.bkludgerovice.cz/behyludgery', W / 2, H - (o.format === 'story' ? 140 : 62));
+      ctx.globalAlpha = 1;
+      return cv;
+    });
+  };
+
+  /* ---------- dialog Sdílet ---------- */
+  var dlg;
+  function pripravitDialog() {
+    if (dlg) return dlg;
+    var st = document.createElement('style');
+    st.textContent = '.sdil{border:0;border-radius:18px;padding:0;max-height:calc(100vh - 24px);overflow:auto;max-width:min(440px,calc(100vw - 24px));width:100%;background:var(--paper,#fff);color:var(--ink,#1b1918)}' +
+      '.sdil::backdrop{background:rgba(0,0,0,.6)}.sdil .in{padding:16px}.sdil h3{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:800;font-size:26px;margin:0 0 10px}' +
+      '.sdil .nahled{display:grid;place-items:center;background:var(--soft,#faf3f2);border-radius:12px;min-height:200px;overflow:hidden}' +
+      '.sdil .nahled img{display:block;max-width:100%;max-height:46vh;border-radius:8px}' +
+      '.sdil .fmt{display:flex;gap:6px;margin:12px 0}.sdil .fmt button{flex:1;min-height:42px;border-radius:999px;border:2px solid var(--line,#ddd6d4);background:transparent;font-weight:700;cursor:pointer}' +
+      '.sdil .fmt button[aria-pressed=true]{border-color:var(--red,#c71720);color:var(--red,#c71720)}' +
+      '.sdil .akce{display:flex;gap:8px}.sdil .akce button,.sdil .akce a{flex:1;display:grid;place-items:center;min-height:50px;border-radius:12px;border:0;font-weight:800;font-size:18px;cursor:pointer;text-decoration:none;font-family:"Barlow Condensed",Arial,sans-serif}' +
+      '.sdil .hl{background:var(--red,#c71720);color:#fff}.sdil .vd{background:var(--soft,#faf3f2);color:var(--ink,#1b1918)}' +
+      '.sdil small{display:block;color:var(--muted,#655d5b);margin-top:10px;font-size:14px}';
+    document.head.appendChild(st);
+    dlg = document.createElement('dialog'); dlg.className = 'sdil';
+    dlg.innerHTML = '<div class="in"><h3>Sdílet</h3><div class="nahled"><span>Připravuju obrázek…</span></div>' +
+      '<div class="fmt" role="group" aria-label="Formát"><button type="button" data-f="post" aria-pressed="true">Příspěvek</button><button type="button" data-f="story" aria-pressed="false">Příběh</button></div>' +
+      '<div class="akce"><button type="button" class="hl" data-a="sdilet">Sdílet</button><a class="vd" data-a="stahnout" download="behyludgery.png" href="#">Stáhnout</a></div>' +
+      '<div class="akce" style="margin-top:8px"><button type="button" class="vd" data-a="zavrit">Zavřít</button></div>' +
+      '<small>Obrázek se vytvoří jen v tvém telefonu. Přidej #BehyLudgery 🙂</small></div>';
+    document.body.appendChild(dlg);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    return dlg;
+  }
+  /** Otevře dialog s náhledem a tlačítky Sdílet / Stáhnout. */
+  B.sdilet = function (o) {
+    var d = pripravitDialog(), blob = null, format = o.format || 'post';
+    var nahled = d.querySelector('.nahled'), btn = d.querySelector('[data-a=sdilet]'), stah = d.querySelector('[data-a=stahnout]');
+    function vykreslit() {
+      nahled.innerHTML = '<span>Připravuju obrázek…</span>'; blob = null;
+      d.querySelectorAll('.fmt button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-f') === format)); });
+      o.format = format;
+      B.vytvoritObrazek(o).then(function (cv) {
+        cv.toBlob(function (b) {
+          blob = b;
+          var u = URL.createObjectURL(b), img = new Image(); img.src = u; img.alt = o.nadpis || 'Obrázek ke sdílení';
+          nahled.innerHTML = ''; nahled.appendChild(img);
+          stah.href = u; stah.download = 'behyludgery-' + (o.soubor || 'obrazek') + '-' + format + '.png';
+        }, 'image/png');
+      });
+    }
+    d.querySelectorAll('.fmt button').forEach(function (b) { b.onclick = function () { format = b.getAttribute('data-f'); vykreslit(); }; });
+    var umiSdilet = !!(navigator.canShare && window.File);
+    btn.hidden = !umiSdilet;
+    btn.onclick = function () {
+      if (!blob) return;
+      var f = new File([blob], 'behyludgery.png', { type: 'image/png' });
+      if (navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: (o.text || '') + ' #BehyLudgery' }).catch(function () {});
+      else stah.click();
+    };
+    d.querySelector('[data-a=zavrit]').onclick = function () { d.close(); };
+    vykreslit();
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  };
+
+  /* ---------- náhledy fotek výběhů (fronta, max 3 souběžně, mezipaměť v paměti) ---------- */
+  var fotky = {}, fronta = [], bezi = 0;
+  function dalsi() {
+    while (bezi < 3 && fronta.length) {
+      var u = fronta.shift(); bezi++;
+      B.get('nahled', { cislo: u.cislo, w: u.w }).then(function (o) { return o && o.ok ? 'data:' + o.mime + ';base64,' + o.data : null; })
+        .catch(function () { return null; }).then((function (u) { return function (src) { bezi--; u.ok(src); dalsi(); }; })(u));
+    }
+  }
+  /** Promise<dataURL|null> zmenšené fotky výběhu. */
+  B.fotka = function (cislo, w) {
+    var k = cislo + '-' + (w || 1200);
+    if (!fotky[k]) fotky[k] = new Promise(function (ok) { fronta.push({ cislo: cislo, w: w || 1200, ok: ok }); dalsi(); });
+    return fotky[k];
+  };
+
+  /* ---------- PWA ---------- */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    var cesta = (document.currentScript && document.currentScript.src) || '';
+    var sw = cesta.replace(/spolecne\.js.*$/, 'sw.js');
+    if (sw) window.addEventListener('load', function () { navigator.serviceWorker.register(sw, { scope: sw.replace(/sw\.js$/, '') }).catch(function () {}); });
+  }
+})();
