@@ -56,9 +56,17 @@ function mojeUcasti_(clenId, ted) {
   moje.sort(function (a, b) { return b.vybeh - a.vybeh; });
   souhrn.km = Math.round(souhrn.km * 10) / 10; souhrn.letosKm = Math.round(souhrn.letosKm * 10) / 10;
   var v = verejnyClen_(clen); v.rod = rod_(clen.jmeno);
-  var o = osobniStatistika_(clen.id, ted);
+  var d = nacistData_(ted), o = osobniStatistika_(clen.id, ted, d);
   souhrn.serie = o.serie; souhrn.nejdelsi = o.nejdelsi;
-  return { ok: true, clen: v, ucasti: moje.slice(0, MOJE_POSLEDNICH), souhrn: souhrn, parta: o.parta, rok: +rok };
+  var hod = spocitatHodnoceni_(d), h = hod.lide[clen.id], kat = katalogOdznaku_(hod.odznaky);
+  var popsat = function (x) { var k = kat[x.kod] || [x.kod, '🏅', '']; return { kod: x.kod, nazev: k[0], ikona: k[1], popis: k[2], cislo: x.cislo }; };
+  var hodnoceni = h ? {
+    body: h.body, letos: h.roky[rok] || 0, uroven: h.uroven, urovenOd: h.urovenOd, dalsi: h.dalsi,
+    odznaky: h.odznaky.map(popsat).reverse(),
+    dnes: h.odznaky.filter(function (x) { return x.cislo === dnes; }).map(popsat),
+    blizko: h.blizko.map(function (x) { var p = popsat(x); p.ma = x.ma; p.cil = x.cil; return p; })
+  } : null;
+  return { ok: true, clen: v, ucasti: moje.slice(0, MOJE_POSLEDNICH), souhrn: souhrn, parta: o.parta, rok: +rok, hodnoceni: hodnoceni };
 }
 
 /** POST {akce:'km', clen, ucast, km} – zapíše skutečné km (na důvěru). */

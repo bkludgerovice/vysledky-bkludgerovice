@@ -126,6 +126,23 @@ label.popis{display:block;font-weight:600;margin-bottom:6px}
 .kmchyba{grid-column:1/-1;color:var(--red-deep);font-weight:600;font-size:15px}
 .souhrn{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .souhrn span{background:var(--soft);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px}
+.hod{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.hod .lvl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700}
+.hod .lvl b{font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--red-deep);text-transform:uppercase;letter-spacing:.02em}
+.hod .lvl span{color:var(--muted);font-size:15px;font-weight:600}
+.bar{height:10px;border-radius:999px;background:var(--soft);overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--red);border-radius:999px}
+.hod small{color:var(--muted);font-size:14px}
+.odz{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.odz span{border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 6px;font-size:14px;font-weight:600;display:inline-flex;gap:4px;align-items:center}
+.blizko{margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.blizko li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin-top:6px}
+.blizko .bar{margin:0;height:6px}
+.oslava{margin:14px 0 4px;padding:12px;border-radius:14px;background:var(--soft);text-align:left}
+.oslava p{margin:0 0 6px;font-weight:700}
+.oslava div{display:flex;gap:10px;align-items:center;margin-top:6px;font-size:15px}
+.oslava div span{font-size:28px;line-height:1}
+@media (prefers-reduced-motion:no-preference){.oslava{animation:pop .5s ease-out}@keyframes pop{0%{transform:scale(.9);opacity:0}70%{transform:scale(1.03)}to{transform:none;opacity:1}}}
 .nacitani{display:inline-block;width:22px;height:22px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:toc .8s linear infinite}
 @keyframes toc{to{transform:rotate(360deg)}}
 
@@ -170,6 +187,7 @@ footer a{color:inherit}
     <div id="kmSeznam"></div>
     <div class="souhrn" id="kmSouhrn"></div>
     <p class="muted" id="kmParta" style="font-size:15px;margin:10px 0 0"></p>
+    <div class="hod" id="hod" hidden></div>
     <p style="margin:12px 0 0"><a href="../" style="font-weight:700;color:var(--red)">Žebříček a statistiky klubu →</a></p>
   </section>
 
@@ -208,6 +226,7 @@ footer a{color:inherit}
     <p id="hotovoText"></p>
     <p class="cislo" id="hotovoCislo"></p>
     <p class="muted" id="hotovoKm"></p>
+    <div class="oslava" id="oslava" hidden aria-live="polite"></div>
     <button class="vedlejsi" id="btnZpetDomu" type="button" hidden>Hotovo – moje kilometry</button>
     <button class="vedlejsi" id="btnDalsi" type="button">Zapsat někoho dalšího</button>
   </section>
@@ -403,7 +422,9 @@ footer a{color:inherit}
     $('hotovoKm').textContent = !uz && o.km ? 'Kilometry zatím odhadem ≈ ' + String(o.km).replace('.', ',') + ' km. Po doběhu sem znovu zajdi (nebo naskenuj QR) a doplň skutečné.' : '';
     $('btnZpetDomu').hidden = !ja || jinyClovek;
     if (o.novyHost) $('hotovoKm').textContent += (o.km ? ' ' : '') + 'Vítej poprvé! Trenér tvé jméno ještě potvrdí.';
+    $('oslava').hidden = true;
     ukaz('vHotovo');
+    if (!o.test && o.clen && o.clen.id) setTimeout(function () { nacistOslavu(o.clen.id); }, 1500);
     if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
   }
 
@@ -491,8 +512,64 @@ footer a{color:inherit}
       if (!x) return;
       var sp = document.createElement('span'); sp.textContent = x[0] + ': ' + x[1]; $('kmSouhrn').appendChild(sp);
     });
+    zobrazHodnoceni();
     $('kmParta').textContent = moje.parta && moje.parta.length ? 'Nejčastěji chodíš s: ' + moje.parta.map(function (p) { return p.jmeno + ' (' + p.spolu + '×)'; }).join(', ') : '';
   }
+  function zobrazHodnoceni() {
+    var h = moje.hodnoceni, box = $('hod');
+    box.hidden = !h; if (!h) return;
+    box.innerHTML = '';
+    var mk = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    var lvl = mk('div', 'lvl'); lvl.appendChild(mk('b', '', h.uroven || 'Úroveň'));
+    lvl.appendChild(mk('span', '', cislo(h.body) + ' bodů' + (h.letos ? ' · letos ' + cislo(h.letos) : '')));
+    box.appendChild(lvl);
+    if (h.dalsi) {
+      var od = h.urovenOd || 0, pct = Math.max(2, Math.min(100, Math.round((h.body - od) / (h.dalsi.body - od) * 100)));
+      var bar = mk('div', 'bar'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuenow', pct); bar.setAttribute('aria-valuemin', 0); bar.setAttribute('aria-valuemax', 100);
+      bar.setAttribute('aria-label', 'Postup k úrovni ' + h.dalsi.nazev);
+      var i = mk('i'); i.style.width = pct + '%'; bar.appendChild(i); box.appendChild(bar);
+      box.appendChild(mk('small', '', 'Do úrovně ' + h.dalsi.nazev + ' chybí ' + cislo(h.dalsi.body - h.body) + ' bodů.'));
+    } else box.appendChild(mk('small', '', 'Nejvyšší úroveň – klobouk dolů!'));
+    if (h.odznaky && h.odznaky.length) {
+      var odz = mk('div', 'odz');
+      var rady = {};   // z každé řady (série-běh-4/8/12…) jen nejvyšší = nejnovější
+      h.odznaky.filter(function (o) { var r = String(o.kod).replace(/-\d+$/, ''); if (rady[r]) return false; rady[r] = 1; return true; }).forEach(function (o) { var sp = mk('span'); sp.title = o.popis || ''; sp.appendChild(mk('span', '', o.ikona)); sp.appendChild(document.createTextNode(o.nazev)); sp.firstChild.style.border = '0'; sp.firstChild.style.padding = '0'; odz.appendChild(sp); });
+      box.appendChild(odz);
+    }
+    if (h.blizko && h.blizko.length) {
+      box.appendChild(mk('p', 'muted', 'Na dosah:')).style.cssText = 'margin:12px 0 0;font-size:14px;font-weight:700';
+      var ul = mk('ul', 'blizko');
+      h.blizko.slice(0, 3).forEach(function (b) {
+        var li = mk('li'); li.appendChild(mk('span', '', b.ikona + ' ' + b.nazev));
+        var bar = mk('div', 'bar'), i = mk('i'); i.style.width = Math.round(b.ma / b.cil * 100) + '%'; bar.appendChild(i); li.appendChild(bar);
+        li.appendChild(mk('span', 'muted', cislo(b.ma) + ' / ' + cislo(b.cil)));
+        li.title = b.popis || ''; ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+  }
+  function nacistOslavu(id) {
+    apiGet('moje', '&clen=' + encodeURIComponent(id)).then(function (o) {
+      if (!o || !o.ok || !o.hodnoceni || $('vHotovo').hidden) return;
+      if (ja && ja.id === id) moje = o;
+      var nove = o.hodnoceni.dnes || [], box = $('oslava');
+      if (!nove.length) return;
+      box.innerHTML = '';
+      var p = document.createElement('p');
+      p.textContent = '🎉 ' + podleRodu(o.clen.rod, 'Dnes jsi získal', 'Dnes jsi získala') + (nove.length > 1 ? ' nové odznaky:' : ' nový odznak:');
+      box.appendChild(p);
+      nove.forEach(function (x) {
+        var d = document.createElement('div'), ik = document.createElement('span'), t = document.createElement('b');
+        ik.textContent = x.ikona; t.textContent = x.nazev;
+        var txt = document.createElement('p'); txt.style.cssText = 'margin:0;font-weight:400';
+        txt.appendChild(t); txt.appendChild(document.createTextNode(x.popis ? ' – ' + x.popis : ''));
+        d.appendChild(ik); d.appendChild(txt);
+        box.appendChild(d);
+      });
+      box.hidden = false;
+    }).catch(function () {});
+  }
+  function podleRodu(rod, m, z) { return rod === 'z' ? z : rod === 'm' ? m : m + '/a'; }
   function ulozitKm(u, f, r) {
     var inp = f.querySelector('input'), btn = f.querySelector('button');
     var stara = r.querySelector('.kmok, .kmchyba'); if (stara) stara.remove();

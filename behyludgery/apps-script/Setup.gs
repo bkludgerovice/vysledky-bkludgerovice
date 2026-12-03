@@ -20,6 +20,9 @@ function onOpen() {
     .addSeparator()
     .addItem('Přepočítat účasti a počty', 'prepocitatUcastiMenu')
     .addItem('Zapnout automatický přepočet (21:00 a 2:00)', 'zapnoutAutomatickyPrepocet')
+    .addSeparator()
+    .addItem('Povolit Claudovi stáhnout fotky (3 hodiny)', 'povolitStazeniFotek')
+    .addItem('Zrušit klíč pro fotky', 'zrusitKlicFotek')
     .addToUi();
 }
 
@@ -245,7 +248,7 @@ function vychoziOdznaky() {
     });
   });
   [4, 8, 12, 26].forEach(function (n) {
-    o.push(['serie-' + n, n + ' středy v řadě', 'série', 'celkem', n, n * 5, '🔥',
+    o.push(['serie-' + n, n + (n < 5 ? ' středy' : ' střed') + ' v řadě', 'série', 'celkem', n, n * 5, '🔥',
       n + ' konaných výběhů v řadě bez vynechání. Zrušená středa sérii nepřeruší.']);
   });
   o.push(['zimni', 'Zimní drsňák', 'speciální', 'celkem', 8, 30, '❄️', 'Aspoň 8 účastí v jedné zimě (prosinec–únor).']);

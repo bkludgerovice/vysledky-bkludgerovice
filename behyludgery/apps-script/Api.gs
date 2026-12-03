@@ -30,6 +30,8 @@ function doGet(e) {
     if (p.akce === 'clenove') return json_({ ok: true, clenove: seznamClenu_() });
     if (p.akce === 'moje') return json_(mojeUcasti_(p.clen, casZParametru_(p)));
     if (p.akce === 'zebricek') return json_(zebricek_(p.cas ? casZParametru_(p) : null));
+    if (p.akce === 'foto') return json_(fotkaVybehu_(p));        // jen s dočasným klíčem (FotkyPocet.gs)
+    if (p.akce === 'fotky') return json_(seznamFotek_(p));
     if (p.akce === 'km') return json_(ulozitKm_(p, true));   // přes GET jen zkouška
     if (p.akce === 'zapis' || p.akce === 'host') {
       // Přes GET jen zkouška – skutečný zápis musí přijít POSTem.
