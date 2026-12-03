@@ -6,7 +6,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 
 | Fáze | Co | Stav |
 |---|---|---|
-| 1 | Google Sheet – struktura a zakládací skript | ✅ hotovo, čeká na vyzkoušení |
+| 1 | Google Sheet – struktura a zakládací skript | ✅ hotovo a vyzkoušeno |
 | 2 | Import historie (≈ 202 výběhů) | |
 | 3 | Apps Script API – odpípnutí | |
 | 4 | Stránka zápisu (zatím lokálně) | |
