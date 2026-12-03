@@ -8,7 +8,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 |---|---|---|
 | 1 | Google Sheet – struktura a zakládací skript | ✅ hotovo a vyzkoušeno |
 | 2 | Historie – kostra výběhů (č. 1 = 4. 1. 2023), počty a fotky | ✅ kostra 205 výběhů vygenerována; počty a fotky doplňuje admin |
-| 3 | Apps Script API – odpípnutí | |
+| 3 | Apps Script API – odpípnutí | 🔧 hotovo, čeká na nasazení a vyzkoušení |
 | 4 | Stránka zápisu (zatím lokálně) | |
 | 5 | Testovací nasazení, kontrola stávajícího webu, QR kód | |
 | 6 | Pilot 1–2 středy | |
@@ -80,6 +80,35 @@ Soubory `Import2023.gs` a `FotkyDrive.gs` přidej do Apps Scriptu stejně jako `
 
 Skript běží pod účtem, který vlastní tabulku. Tabulka i složka s fotkami mají patřit stejnému účtu (správce na doméně bkludgerovice.cz). Pokud by složku vlastnil jiný účet, musí ji účtu tabulky **nasdílet (Čtenář)**, jinak skript ohlásí, že k ní nemá přístup.
 
+## Fáze 3 – API pro odpípnutí
+
+Soubor [`apps-script/Api.gs`](apps-script/Api.gs) je „backend“, který bude volat stránka s QR kódem. Sám kontroluje časové okno (středa podle Nastavení, výjimky u výběhu v listu Výběhy), jednu účast na člověka a výběh, aktivitu (NW až od `nw_od_cisla`) a nové hosty. Nikdy nevrací e-maily.
+
+### Nasazení
+
+1. V Apps Scriptu přidej soubor **Api** (+ → Skript) a vlož obsah `Api.gs`. Uložit.
+2. Vpravo nahoře **Nasadit → Nové nasazení**. U „Vyberte typ“ ozubené kolo → **Webová aplikace**.
+   - Popis: `BehyLudgery API`
+   - Spustit jako: **Já**
+   - Kdo má přístup: **Kdokoli**
+3. **Nasadit**, povolit přístup (přibude odesílání e-mailů – upozornění na nové hosty) a zkopírovat **adresu webové aplikace** (končí `/exec`).
+4. Při každé další změně kódu: **Nasadit → Spravovat nasazení → tužka → Verze: Nová verze → Nasadit**. Adresa zůstane stejná.
+
+### Vyzkoušení v prohlížeči
+
+Za adresu `…/exec` připiš:
+
+| Co | Připiš | Co uvidíš |
+|---|---|---|
+| Stav teď | `?akce=stav` | mimo středu „Zápis je otevřený jen ve středu…“ a další výběh |
+| Stav v simulovaný čas | `?akce=stav&cas=2026-12-09T17:10` | `"otevreno":true`, výběh 206 |
+| Seznam jmen | `?akce=clenove` | jména, ID a výchozí aktivita, žádné e-maily |
+| Zkouška zápisu | `?akce=zapis&clen=M001&aktivita=běh&test=1&cas=2026-12-09T17:10` | „ZKOUŠKA – nic se nezapsalo. Díky, …“ |
+| Zkouška hosta | `?akce=host&jmeno=Jana Zkušební&aktivita=NW&test=1&cas=2026-12-09T17:10` | „ZKOUŠKA…“, v tabulce nic nepřibude |
+| Mimo okno | `?akce=zapis&clen=M001&aktivita=běh&test=1&cas=2026-12-09T18:10` | „Zápis na dnešní výběh skončil v 17:45.“ |
+
+Přes adresu v prohlížeči jde **jen zkouška** – skutečný zápis umí jen stránka (POST) a jen ve středu v okně.
+
 ## Herní pravidla (gamifikace)
 
 Všechno je v tabulce, čísla jsou návrh k úpravě:
@@ -93,5 +122,5 @@ Všechno je v tabulce, čísla jsou návrh k úpravě:
 ## Pro vývoj
 
 - Struktura tabulky je jen v `apps-script/Schema.gs`. Backend bude zapisovat jen do datových sloupců, šedé vzorce jsou vždy na konci.
-- Test bez Googlu: `TZ=Europe/Prague node behyludgery/apps-script/test/setup.test.js` (napodobí tabulku v paměti).
+- Testy bez Googlu (napodobí tabulku v paměti): `TZ=Europe/Prague node behyludgery/apps-script/test/setup.test.js` a `… /test/api.test.js`.
 - Složka `apps-script/` se na FTP nenahrává (viz `.github/workflows/nasazeni.yml`).
