@@ -202,15 +202,37 @@
   function dalsi() {
     while (bezi < 3 && fronta.length) {
       var u = fronta.shift(); bezi++;
-      B.get('nahled', { cislo: u.cislo, w: u.w }).then(function (o) { return o && o.ok ? 'data:' + o.mime + ';base64,' + o.data : null; })
+      B.get('nahled', u.p).then(function (o) { return o && o.ok ? 'data:' + o.mime + ';base64,' + o.data : null; })
         .catch(function () { return null; }).then((function (u) { return function (src) { bezi--; u.ok(src); dalsi(); }; })(u));
     }
   }
   /** Promise<dataURL|null> zmenšené fotky výběhu. */
   B.fotka = function (cislo, w) {
     var k = cislo + '-' + (w || 1200);
-    if (!fotky[k]) fotky[k] = new Promise(function (ok) { fronta.push({ cislo: cislo, w: w || 1200, ok: ok }); dalsi(); });
+    if (!fotky[k]) fotky[k] = new Promise(function (ok) { fronta.push({ p: { cislo: cislo, w: w || 1200 }, ok: ok }); dalsi(); });
     return fotky[k];
+  };
+  /** Promise<dataURL|null> fotky od člena (F001…); neschválenou jen s klíčem trenéra. */
+  B.fotkaClena = function (id, w, klic) {
+    var k = id + '-' + (w || 1200) + (klic ? '-t' : '');
+    if (!fotky[k]) fotky[k] = new Promise(function (ok) { var p = { foto: id, w: w || 1200 }; if (klic) p.klic = klic; fronta.push({ p: p, ok: ok }); dalsi(); });
+    return fotky[k];
+  };
+  /** Zmenší fotku z telefonu na max. 1600 px a vrátí Promise<base64 JPEG>. */
+  B.zmensitFotku = function (soubor, max) {
+    max = max || 1600;
+    return new Promise(function (ok, chyba) {
+      var url = URL.createObjectURL(soubor), img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, max / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        ok(cv.toDataURL('image/jpeg', 0.82).replace(/^data:image\/jpeg;base64,/, ''));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); chyba(new Error('obrázek')); };
+      img.src = url;
+    });
   };
 
   /* ---------- PWA ---------- */

@@ -1,7 +1,7 @@
 // Profil, avatar, přehled výběhů, náhledy fotek a „Najdi se na fotce“ (Fáze 11–12a).
 // Spuštění z kořene repozitáře: TZ=Europe/Prague node behyludgery/apps-script/test/profil.test.js
 const nacist = require('./mock.js');
-const M = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs']);
+const M = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs', 'FotkyClenu.gs']);
 const { ss, run, g, ctx, cache } = M;
 const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1; } else console.log('ok  ', m); };
 const get = p => JSON.parse(run('doGet(' + JSON.stringify({ parameter: p }) + ')').text);
@@ -126,5 +126,34 @@ r = post({ akce: 'trenerPridat', klic, cislo: 170, clen: 'M003' });
 assert(r.ok && pocet170() === p0 && r.clen.f === 0, 'běžné připsání počet nemění');
 post({ akce: 'trenerOdebrat', klic, cislo: 170, clen: 'M003' });
 assert(pocet170() === p0, 'a ani odebrání');
+/* ---------- fotky od členů ---------- */
+const soubory = [];
+ctx.Utilities.base64Decode = s => Buffer.from(s, 'base64');
+ctx.Utilities.newBlob = (b, m, n) => ({ b, m, n });
+ctx.DriveApp = { createFolder: n => ({ getId: () => 'SLOZKA-FOTEK', createFile: bl => { soubory.push(bl.n); return { getUrl: () => 'https://drive.google.com/file/d/CLEN' + 'X'.repeat(20) + soubory.length + '/view' }; } }),
+  getFolderById(id) { return this.createFolder(); }, getFileById: id => ({ getBlob: () => ({ getBytes: () => [1] }) }) };
+const JPEG = '/9j/' + 'A'.repeat(400);
+casNa('2026-12-10T10:00');
+assert(post({ akce: 'nahratFotku', clen: 'M001', cislo: 190, data: 'iVBOR' }).kod === 'format', 'jen JPEG');
+assert(post({ akce: 'nahratFotku', clen: 'M001', cislo: 207, data: JPEG }).kod === 'budouci', 'k budoucímu výběhu ne');
+assert(post({ akce: 'nahratFotku', clen: 'NIKDO', cislo: 190, data: JPEG }).kod === 'neznamy_clen', 'neznámý člověk ne');
+r = post({ akce: 'nahratFotku', clen: 'M001', cislo: 190, data: 'data:image/jpeg;base64,' + JPEG });
+const fr = posledniRadek => { for (let i = 2; i < 30; i++) if (!g('Fotky', i + 1, 1) || !g('Fotky', i + 1, 1).v) return i; };
+assert(r.ok && r.foto === 'F001' && soubory.length === 1 && g('Fotky', 2, 5).v === 'čeká' && g('Fotky', 2, 3).v === 'M001', 'fotka nahrána: Drive + řádek ve Fotkách (čeká) – ' + r.zprava);
+let dv = get({ akce: 'vybeh', cislo: 190, ja: 'M001' });
+assert(dv.fotky.length === 0 && dv.mojeCekaji === 1 && dv.cekaji.length === 0, 'neschválená fotka veřejně není, autor ví, že čeká');
+assert(get({ akce: 'nahled', foto: 'F001' }).kod === 'bez_fotky', 'neschválený náhled bez klíče ne');
+run('zapnoutRezimTrenera()');
+const klic2 = run('PropertiesService.getScriptProperties().getProperty("trener_klic")');
+assert(get({ akce: 'vybeh', cislo: 190, klic: klic2 }).cekaji[0].id === 'F001' && get({ akce: 'nahled', foto: 'F001', klic: klic2 }).ok, 'trenér vidí čekající fotku i náhled');
+assert(post({ akce: 'trenerFotka', klic: 'spatny', foto: 'F001', stav: 'schváleno' }).kod === 'klic', 'schválit jen s klíčem');
+r = post({ akce: 'trenerFotka', klic: klic2, foto: 'F001', stav: 'schváleno' });
+dv = get({ akce: 'vybeh', cislo: 190 });
+assert(r.ok && dv.fotky.length === 1 && dv.fotky[0].j === 'Jana Zkušební' && !JSON.stringify(dv).includes('drive.google'), 'schválená fotka je veřejně, bez odkazu na Drive');
+assert(get({ akce: 'nahled', foto: 'F001', w: 480 }).ok, 'schválený náhled veřejně');
+post({ akce: 'nahratFotku', clen: 'M001', cislo: 190, data: JPEG }); post({ akce: 'nahratFotku', clen: 'M001', cislo: 190, data: JPEG });
+assert(post({ akce: 'nahratFotku', clen: 'M001', cislo: 190, data: JPEG }).kod === 'limit', 'nejvýš 3 fotky k výběhu od jednoho člověka');
+const zb = get({ akce: 'zebricek', cas: '2026-12-10T10:00' });
+assert(zb.lide.find(l => l.id === 'M001').o.includes('fotograf'), 'odznak Fotograf za schválenou fotku');
 run('vypnoutRezimTrenera()');
 assert(!get({ akce: 'trener', klic }).ok && post({ akce: 'trenerPridat', klic, cislo: 150, clen: 'M003' }).kod === 'klic', 'po vypnutí klíč neplatí');
