@@ -10,7 +10,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 2 | Historie – kostra výběhů (č. 1 = 4. 1. 2023), počty a fotky | ✅ kostra 205 výběhů vygenerována; počty a fotky doplňuje admin |
 | 3 | Apps Script API – odpípnutí | ✅ nasazeno a vyzkoušeno |
 | 4 | Stránka zápisu | ✅ hotovo, vyzkoušeno ve zkušebním režimu |
-| 5 | Testovací nasazení, kontrola stávajícího webu, QR kód | 🔧 QR a plakát hotové, čeká na sloučení do `main` |
+| 5 | Testovací nasazení, kontrola stávajícího webu, QR kód | ✅ nasazeno 3. 12. 2026, web zkontrolován, QR ověřen |
 | 6 | Pilot 1–2 středy | |
 | 7 | Hosté – upozornění, schválení, sloučení | |
 | 8 | Kilometry – připomínka a formulář | |
@@ -129,7 +129,9 @@ Dokud není nasazeno na web, jde stránku otevřít z větve lokálně (`python3
 
 ### Co se nahraje
 
-Sloučením větve `behyludgery` do `main` se na FTP nahrají **jen dva nové soubory**: `behyludgery/config.js` a `behyludgery/zapis/index.html`. Stávající soubory webu se nemění. Apps Script, dokumentace a plakát se nenahrávají (viz `exclude` v `.github/workflows/nasazeni.yml`). Stránka zatím není nikde na webu odkázaná a vyhledávače ji neindexují (`noindex`), takže o ní ví jen ten, kdo má QR kód.
+Sloučením větve `behyludgery` do `main` se na FTP nahrají **jen nové soubory** ve složce `behyludgery/` (`config.js`, `zapis/index.html`, `.htaccess`). Stávající soubory webu se nemění. Apps Script, dokumentace a plakát se nenahrávají (viz `exclude` v `.github/workflows/nasazeni.yml`). Stránka zatím není nikde na webu odkázaná a vyhledávače ji neindexují (`noindex`), takže o ní ví jen ten, kdo má QR kód.
+
+`behyludgery/.htaccess` zapíná `DirectoryIndex index.html` – bez něj WEDOS adresu složky `…/zapis/` neotevře (404). Platí jen pro složku `behyludgery/`.
 
 ### Kontrola po nasazení (5 minut)
 
