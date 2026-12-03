@@ -14,7 +14,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 6 | Pilot 1–2 středy | |
 | 7 | Hosté – upozornění, schválení, sloučení | |
 | 8 | Kilometry – připomínka a formulář, zapomenutý zápis, večerní přepočet | ✅ nasazeno 3. 12. 2026 |
-| 9 | Žebříčky a statistiky | 🔧 hotovo ve větvi, čeká na nasazení |
+| 9 | Žebříčky a statistiky | ✅ nasazeno 3. 12. 2026 |
 | 10 | Body, úrovně, odznaky | |
 | 11 | Profil a avatar | |
 | 12 | Fotky z výběhů | |
