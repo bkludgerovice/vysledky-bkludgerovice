@@ -13,7 +13,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 5 | Testovací nasazení, kontrola stávajícího webu, QR kód | ✅ nasazeno 3. 12. 2026, web zkontrolován, QR ověřen |
 | 6 | Pilot 1–2 středy | |
 | 7 | Hosté – upozornění, schválení, sloučení | |
-| 8 | Kilometry – připomínka a formulář, zapomenutý zápis, večerní přepočet | 🔧 hotovo ve větvi, čeká na nasazení |
+| 8 | Kilometry – připomínka a formulář, zapomenutý zápis, večerní přepočet | ✅ nasazeno 3. 12. 2026 |
 | 9 | Žebříčky a statistiky | |
 | 10 | Body, úrovně, odznaky | |
 | 11 | Profil a avatar | |
