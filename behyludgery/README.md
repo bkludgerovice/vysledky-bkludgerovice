@@ -15,12 +15,12 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 7 | Hosté – upozornění, schválení, sloučení | |
 | 8 | Kilometry – připomínka a formulář, zapomenutý zápis, večerní přepočet | ✅ nasazeno 3. 12. 2026 |
 | 9 | Žebříčky a statistiky | ✅ nasazeno 3. 12. 2026 |
-| 10 | Body, úrovně, odznaky | ✅ hotovo, čeká na nasazení |
-| 11 | Profil a avatar | |
-| 12 | Fotky z výběhů | |
-| 12a | „Najdi se na fotce“ – členové si doplní historické účasti | |
-| 13 | Sdílení obrázků | |
-| 14 | PWA | |
+| 10 | Body, úrovně, odznaky | ✅ nasazeno 3. 12. 2026 (počty z fotek 2024–2026 doplněny) |
+| 11 | Profil a avatar | ✅ hotovo, čeká na nasazení |
+| 12 | Fotky z výběhů | ✅ náhledy u účastí a v galerii (nahrávání vlastních fotek členy zatím ne) |
+| 12a | „Najdi se na fotce“ – členové si doplní historické účasti | ✅ hotovo, čeká na nasazení |
+| 13 | Sdílení obrázků | ✅ hotovo, čeká na nasazení |
+| 14 | PWA | ✅ hotovo, čeká na nasazení |
 | 15 | Strava | |
 | 16 | Spuštění pro všechny | |
 
@@ -213,6 +213,23 @@ Počítá se vše z existujících účastí (i zpětně za 2023–2026), nic se
 3. V listu **Odznaky** přepiš u `serie-8`, `serie-12`, `serie-26` název na „8 / 12 / 26 střed v řadě“ (stará gramatika z Fáze 1).
 4. Pak se nahraje stránka na web (sloučení do `main`).
 
+## Fáze 11–14 – profil, fotky, „Najdi se na fotce“, sdílení, PWA
+
+- **Profil** `/behyludgery/profil/?id=M001` (klik na jméno v žebříčku; bez `id` vlastní profil podle telefonu): avatar, úroveň a body, dlaždice, odznaky, „Na dosah“, sezóny, parta, všechny účasti s fotkou. Veřejný – jen jméno, avatar, účasti, km a odznaky.
+- **Avatar**: 16 klubových (emoji v kruhu) nebo iniciály. Mění si ho člen sám na svém profilu, ukládá se do Členové → Avatar (`a01`–`a16`, prázdné = iniciály). Žádné nahrávání fotek.
+- **Fotky výběhů**: API `?akce=nahled&cislo=N` vrací zmenšený náhled z Drivu (Drive zůstává soukromý, mezipaměť 6 h). Fotku skryješ tak, že u výběhu smažeš *Odkaz na fotku* (počet zůstane).
+- **Najdi se na fotce** `/behyludgery/fotky/`: mřížka výběhů s fotkou (filtr rok, „jen kde chybí jména“), detail s fotkou a jmény, tlačítko **Byl/a jsem tam** (zdroj *fotka*, km odhadem, NW až od `nw_od_cisla`). Nikdy víc jmen, než je lidí na fotce; dnešní a budoucí výběhy jen přes QR. Vlastní doplnění jde vzít zpět („Nebyl/a jsem tam“), QR účasti ne.
+- **Sdílení**: obrázek v klubovém designu (příspěvek 1080×1350 / příběh 1080×1920) – přehled z profilu, každý odznak, účast s fotkou jako pozadím, oslava po zápisu. Vytváří se jen v telefonu; na mobilu systémové sdílení, jinak stažení.
+- **PWA**: `manifest.webmanifest`, ikony, `sw.js` jen pro `/behyludgery/` (stránky nejdřív ze sítě, API se nikdy neukládá). Na telefonu „Přidat na plochu“ → otevře se stránka zápisu.
+- Společné soubory nových stránek: `spolecne.css`, `spolecne.js` (API, avatary, sdílení, náhledy fotek).
+
+### Nasazení
+
+1. **Apps Script**: nahraď **Api**, **Setup**, **Kilometry**, **Statistiky**, přidej nový soubor **Profil**. Uložit.
+2. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
+3. V tabulce F5 → menu **#BehyLudgery → Vyzkoušet fotky na webu**. Poprvé se Google zeptá na nové oprávnění (*připojení k externí službě* – náhledy fotek z Drivu) → Povolit. Má se ukázat „Náhled fotky výběhu č. … funguje“.
+4. Pak se nahrají stránky na web (sloučení do `main`).
+
 ## Počty lidí z fotek (2024–2026)
 
 Sloupec *Počet celkem* ve Výbězích je pro roky 2024–2026 prázdný. Lidi na fotkách spočítá Claude:
@@ -234,5 +251,5 @@ Všechno je v tabulce, čísla jsou návrh k úpravě:
 ## Pro vývoj
 
 - Struktura tabulky je jen v `apps-script/Schema.gs`. Backend bude zapisovat jen do datových sloupců, šedé vzorce jsou vždy na konci.
-- Testy bez Googlu (napodobí tabulku v paměti): `TZ=Europe/Prague node behyludgery/apps-script/test/setup.test.js`, `… /test/api.test.js`, `… /test/km.test.js`, `… /test/statistiky.test.js` a `… /test/odznaky.test.js`.
+- Testy bez Googlu (napodobí tabulku v paměti): `TZ=Europe/Prague node behyludgery/apps-script/test/setup.test.js`, `… /test/api.test.js`, `… /test/km.test.js`, `… /test/statistiky.test.js`, `… /test/odznaky.test.js` a `… /test/profil.test.js`.
 - Složka `apps-script/` se na FTP nenahrává (viz `.github/workflows/nasazeni.yml`).

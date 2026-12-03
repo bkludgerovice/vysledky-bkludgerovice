@@ -4,3 +4,10 @@ DirectoryIndex index.html
 # české znaky v .js a .html
 AddDefaultCharset UTF-8
 AddCharset UTF-8 .js .css .html .json
+AddType application/manifest+json .webmanifest
+# service worker vždy čerstvý (jen když server má mod_headers)
+<IfModule mod_headers.c>
+  <Files "sw.js">
+    Header set Cache-Control "no-cache"
+  </Files>
+</IfModule>

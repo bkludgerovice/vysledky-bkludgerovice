@@ -1,0 +1,95 @@
+// Profil, avatar, přehled výběhů, náhledy fotek a „Najdi se na fotce“ (Fáze 11–12a).
+// Spuštění z kořene repozitáře: TZ=Europe/Prague node behyludgery/apps-script/test/profil.test.js
+const nacist = require('./mock.js');
+const M = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs']);
+const { ss, run, g, ctx, cache } = M;
+const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1; } else console.log('ok  ', m); };
+const get = p => JSON.parse(run('doGet(' + JSON.stringify({ parameter: p }) + ')').text);
+const post = b => JSON.parse(run('doPost(' + JSON.stringify({ postData: { contents: JSON.stringify(b) } }) + ')').text);
+const nastav = (k, v) => { for (let r = 2; r < 80; r++) if (g('Nastavení', r, 2) && g('Nastavení', r, 2).v === k) { g('Nastavení', r, 3).v = v; return; } throw k; };
+const casNa = s => run('ted_ = function () { return casZParametru_({ cas: "' + s + '" }); }');
+
+// Drive / UrlFetch napodobenina
+const stazeno = [];
+ctx.ScriptApp = { getOAuthToken: () => 'TOKEN' };
+ctx.UrlFetchApp = { fetch(url, o) {
+  stazeno.push(url);
+  if (/drive\/v3\/files\//.test(url)) return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ thumbnailLink: 'https://lh3.example/abc=s220' }) };
+  return { getResponseCode: () => 200, getContent: () => Buffer.from('X'.repeat(200000)) };
+} };
+ctx.Utilities.base64Encode = b => Buffer.from(b).toString('base64');
+ctx.DriveApp.getFileById = id => ({ getBlob: () => ({ getBytes: () => Buffer.from('PLNA'), getName: () => 'x.jpg', getContentType: () => 'image/jpeg' }) });
+
+run('zalozitStrukturu()');
+nastav('km_beh_vychozi', '8'); nastav('km_nw_vychozi', '6'); nastav('nw_od_cisla', '67');
+run('vygenerovatVybehy("2026-12-03")');
+[['M001', 'Jana Zkušební', '', 'běh', 'člen', '', true, 'tajny@example.org', 'a03'],
+ ['M002', 'Petr Pokusný', '', 'NW', 'člen', '', true, '', ''],
+ ['H001', 'Host Čekající', '', 'běh', 'host_čeká', '', true, '', ''],
+ ['M003', 'Karel Testový', '', 'běh', 'člen', '', true, '', '']].forEach((r, i) => ss.getSheetByName('Členové').getRange(2 + i, 1, 1, 9).setValues([r]));
+for (let r = 2; r < 10; r++) { const c = g('Členové', r, 12); if (c) c.v = ''; }   // ukázkové „pozval“ pryč
+// výběh 150: na fotce 3 lidé, odkaz na fotku
+g('Výběhy', 151, 6).v = 3; g('Výběhy', 151, 12).v = 'https://drive.google.com/file/d/1_8xgPmum2GO9uu-chw4Fm5SoKlLAj1ma/view';
+g('Výběhy', 101, 3).v = 'zrušen';   // výběh 100 se nekonal
+casNa('2026-11-25T17:10'); run('zpracovat_({akce:"zapis",clen:"M001",aktivita:"běh"}, false)'); run('zpracovat_({akce:"zapis",clen:"H001",aktivita:"běh"}, false)');
+casNa('2026-12-03T12:00');
+
+/* ---------- Najdi se na fotce ---------- */
+let r = post({ akce: 'bylJsem', clen: 'M001', cislo: 150, aktivita: 'běh' });
+assert(r.ok && r.km === 8 && /Jano/.test(r.zprava), 'byl jsem tam: ' + r.zprava);
+const radky = ss.getSheetByName('Účasti');
+const posl = () => { let n = 2; while (g('Účasti', n + 1, 1) && g('Účasti', n + 1, 1).v) n++; return n; };
+assert(g('Účasti', posl(), 2).v === 150 && g('Účasti', posl(), 7).v === 'fotka' && g('Účasti', posl(), 6).v === true, 'zapsáno se zdrojem fotka a km jako odhad');
+assert(post({ akce: 'bylJsem', clen: 'M001', cislo: 150 }).kod === 'uz_zapsan', 'podruhé ne');
+assert(post({ akce: 'bylJsem', clen: 'M002', cislo: 150, aktivita: 'NW' }).ok, 'Petr NW na 150');
+assert(post({ akce: 'bylJsem', clen: 'M003', cislo: 150 }).ok, 'Karel na 150 (3. ze 3)');
+r = post({ akce: 'bylJsem', clen: 'M001', cislo: 151 });
+assert(r.ok, 'výběh bez počtu z fotky jde doplnit');
+assert(post({ akce: 'bylJsem', clen: 'M002', cislo: 50, aktivita: 'NW' }).kod === 'aktivita', 'NW před č. 67 ne');
+assert(post({ akce: 'bylJsem', clen: 'M002', cislo: 100 }).kod === 'zrusen', 'zrušený výběh ne');
+assert(post({ akce: 'bylJsem', clen: 'M002', cislo: 206 }).kod === 'budouci', 'budoucí výběh ne');
+assert(post({ akce: 'bylJsem', clen: 'M999', cislo: 150 }).kod === 'neznamy_clen', 'neznámý člen');
+// plno: přidáme čtvrtého člověka
+ss.getSheetByName('Členové').getRange(6, 1, 1, 7).setValues([['M004', 'Dana Navíc', '', 'běh', 'člen', '', true]]);
+r = post({ akce: 'bylJsem', clen: 'M004', cislo: 150 });
+assert(r.kod === 'plno' && /3 lidé/.test(r.zprava), 'víc lidí než na fotce ne: ' + r.zprava);
+assert(post({ akce: 'bylJsem', clen: 'M004', cislo: 140, test: true, cas: '2026-12-03T12:00' }).test, 'zkouška nic nezapíše');
+
+/* ---------- nebyl jsem ---------- */
+const pred = posl();
+assert(post({ akce: 'nebylJsem', clen: 'M003', cislo: 150 }).ok && posl() === pred - 1, 'zrušení vlastního doplnění smaže řádek');
+assert(post({ akce: 'nebylJsem', clen: 'M001', cislo: 204 }).kod === 'jiny_zdroj', 'QR účast takhle zrušit nejde');
+assert(post({ akce: 'nebylJsem', clen: 'M001', cislo: 120 }).kod === 'neni', 'nezapsaná účast');
+
+/* ---------- přehled a detail výběhu ---------- */
+const p = get({ akce: 'vybehy', cas: '2026-12-03T12:00' });
+const v150 = p.vybehy.find(x => x[0] === 150);
+assert(p.ok && p.vybehy[0][0] === 205 && v150[2] === 3 && v150[3] === 2 && v150[4] === 1, 'přehled: od nejnovějšího, 150 = 3 lidé, 2 pojmenovaní, fotka');
+assert(!p.vybehy.some(x => x[0] === 100) && !p.vybehy.some(x => x[0] === 206), 'bez zrušených a budoucích');
+const d = get({ akce: 'vybeh', cislo: '204', cas: '2026-12-03T12:00' });
+assert(d.ok && d.lide.length === 1 && d.lide[0].j === 'Jana Zkušební' && d.lide[0].a === 'a03' && d.pojmenovano === 2, 'detail: host čekající se nezobrazí, ale počítá se');
+assert(!JSON.stringify(d).includes('@') && !JSON.stringify(p).includes('@'), 'bez e-mailů');
+
+/* ---------- náhled fotky ---------- */
+r = get({ akce: 'nahled', cislo: '150' });
+assert(r.ok && r.data.length > 100000 && stazeno.some(u => /lh3\.example\/abc=s1200$/.test(u)), 'náhled přes thumbnailLink v šířce 1200');
+const n = stazeno.length;
+assert(get({ akce: 'nahled', cislo: '150' }).data === r.data && stazeno.length === n, 'podruhé z mezipaměti po kusech');
+assert(get({ akce: 'nahled', cislo: '120' }).kod === 'bez_fotky', 'výběh bez fotky');
+assert(get({ akce: 'nahled', cislo: '150', w: '99999' }).ok && stazeno.some(u => /=s1600$/.test(u)), 'šířka max 1600');
+
+/* ---------- profil ---------- */
+r = get({ akce: 'profil', clen: 'M001', cas: '2026-12-03T12:00' });
+assert(r.ok && r.clen.jmeno === 'Jana Zkušební' && r.clen.avatar === 'a03' && r.celkem.n === 3, 'profil: 3 účasti (204, 150, 151)');
+assert(r.ucasti[0].cislo === 204 && r.ucasti[0].zdroj === 'QR' && r.ucasti.find(x => x.cislo === 150).foto === true, 'účasti od nejnovější, s fotkou');
+assert(r.roky['2026'].n === 1 && r.roky['2025'].n === 2 && r.uroven && r.odznaky.length > 0, 'roky, úroveň, odznaky');
+assert(!JSON.stringify(r).includes('@'), 'profil bez e-mailu');
+assert(get({ akce: 'profil', clen: 'H001' }).kod === 'neznamy_clen', 'čekající host nemá veřejný profil');
+
+/* ---------- avatar ---------- */
+assert(post({ akce: 'avatar', clen: 'M002', avatar: 'a16' }).ok && g('Členové', 3, 9).v === 'a16', 'avatar uložen');
+assert(post({ akce: 'avatar', clen: 'M002', avatar: 'a17' }).kod === 'avatar' && post({ akce: 'avatar', clen: 'M002', avatar: '<b>' }).kod === 'avatar', 'neplatný avatar ne');
+assert(post({ akce: 'avatar', clen: 'M002', avatar: '' }).ok && g('Členové', 3, 9).v === '', 'zpět na iniciály');
+const z = get({ akce: 'zebricek', cas: '2026-12-03T12:00' });
+assert(z.lide.find(l => l.id === 'M001').a === 'a03', 'avatar v žebříčku');
+assert(get({ akce: 'clenove' }).clenove.find(c => c.id === 'M001').avatar === 'a03', 'avatar v seznamu členů');

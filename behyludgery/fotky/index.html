@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Najdi se na fotce – #BehyLudgery</title>
+<meta name="description" content="Společné fotky ze středečních výběhů #BehyLudgery. Najdi se a doplň si starší účasti.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c71720">
+<link rel="icon" href="../../logo.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../ikona-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../spolecne.css">
+<style>
+.kdo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kdo b{font-size:18px}
+.kdo button{background:none;border:0;color:var(--red-deep);font-weight:700;cursor:pointer;padding:6px 0;font:inherit;font-weight:700;text-decoration:underline}
+.pole{width:100%;min-height:50px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;font-size:18px;background:var(--paper);color:var(--ink)}
+.pole:focus{outline:none;border-color:var(--red)}
+.vysledky{list-style:none;margin:6px 0 0;padding:0;max-height:300px;overflow:auto}
+.vysledky button{width:100%;text-align:left;min-height:46px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-weight:600;cursor:pointer;color:var(--ink);display:flex;gap:10px;align-items:center}
+.filtry{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.filtry select{min-height:44px;border-radius:10px;border:2px solid var(--line);padding:0 10px;background:var(--paper)}
+.filtry label{display:flex;gap:6px;align-items:center;font-weight:600;cursor:pointer}
+.mrizka{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.vybeh{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;padding:0;font:inherit;color:var(--ink);display:flex;flex-direction:column}
+.vybeh:hover,.vybeh:focus-visible{border-color:var(--red)}
+.vybeh .foto{aspect-ratio:4/3;background:var(--grid);display:grid;place-items:center;color:var(--muted);font-size:14px;overflow:hidden}
+.vybeh .foto img{width:100%;height:100%;object-fit:cover;display:block}
+.vybeh .txt{padding:10px 12px}
+.vybeh b{display:block;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.1}
+.vybeh small{color:var(--muted);display:block}
+.vybeh .stitek{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--soft);color:var(--red-deep)}
+.vybeh .stitek.ok{color:#1d7a3a;background:rgba(29,122,58,.1)}
+dialog.detail{border:0;padding:0;border-radius:18px;width:min(900px,calc(100vw - 16px));max-height:calc(100vh - 16px);background:var(--paper);color:var(--ink)}
+dialog.detail::backdrop{background:rgba(0,0,0,.7)}
+.detail .velka{background:#000;display:grid;place-items:center;min-height:240px;color:#ccc}
+.detail .velka img{display:block;max-width:100%;max-height:70vh}
+.detail .in{padding:14px 16px 18px}
+.detail h2{margin-bottom:4px}
+.detail .jmena{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.detail .jmena a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 3px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+.detail .akt{display:flex;gap:8px;margin:12px 0 8px}
+.detail .akt label{flex:1;display:flex;justify-content:center;align-items:center;gap:6px;min-height:46px;border:2px solid var(--line);border-radius:12px;font-weight:700;cursor:pointer}
+.detail .akt input{accent-color:var(--red)}
+.detail .akt label:has(input:checked){border-color:var(--red);color:var(--red-deep)}
+.detail .tlacitka{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.detail .tlacitka .tl{flex:1}
+.zavrit{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:24px;cursor:pointer}
+</style>
+<script src="../config.js"></script>
+<script src="../spolecne.js"></script>
+</head>
+<body>
+<header class="shield">
+  <div class="in">
+    <a href="../../" aria-label="Výsledky BK Ludgeřovice"><img src="../../logo.png" alt="BK Ludgeřovice" width="58" height="58"></a>
+    <div>
+      <p class="club"><a href="../">BK Ludgeřovice</a></p>
+      <h1>Najdi se na fotce</h1>
+    </div>
+    <a class="zapis" href="../zapis/">Zapsat se</a>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <p class="kicker">Historie #BehyLudgery</p>
+    <h2>Byl/a jsi tam?</h2>
+    <p>Od ledna 2023 máme z každé středy společnou fotku a počet lidí, ale u většiny chybí jména. Najdi se na fotce a klepni na <b>„Byl/a jsem tam“</b> – výběh se ti započítá do žebříčku, série i odznaků (km odhadem podle trasy).</p>
+    <div id="kdoBox" class="kdo" hidden></div>
+    <div id="vyberBox" hidden>
+      <label for="hledat" style="font-weight:600;display:block;margin:6px 0">Kdo jsi? Začni psát jméno nebo příjmení</label>
+      <input id="hledat" class="pole" type="search" autocomplete="off" spellcheck="false" placeholder="např. Nováková">
+      <ul class="vysledky" id="vysledky" aria-label="Nalezená jména"></ul>
+      <p class="muted" style="font-size:15px;margin-top:8px">Nejsi v seznamu? Zapiš se poprvé na výběhu přes QR kód.</p>
+    </div>
+  </section>
+
+  <div class="filtry">
+    <select id="rok" aria-label="Rok"></select>
+    <label><input type="checkbox" id="chybi" checked> Jen kde ještě chybí jména</label>
+  </div>
+  <div class="mrizka" id="mrizka"><p class="muted"><span class="nacitani"></span> Načítám výběhy…</p></div>
+  <div class="vice" id="dalsiBox" hidden><button type="button" id="btnDalsi">Další výběhy</button></div>
+</main>
+
+<dialog class="detail" id="detail" aria-labelledby="dNadpis">
+  <button type="button" class="zavrit" id="dZavrit" aria-label="Zavřít">×</button>
+  <div class="velka" id="dFoto"><span class="nacitani"></span></div>
+  <div class="in">
+    <h2 id="dNadpis"></h2>
+    <p class="muted" id="dPocet"></p>
+    <div class="jmena" id="dJmena"></div>
+    <div id="dAkce"></div>
+    <div class="hlaska" id="dHlaska" hidden></div>
+  </div>
+</dialog>
+
+<footer>
+  Fotky jsou zmenšené náhledy z klubového alba. Kdo na fotce být nechce, napíše trenérovi a fotku skryjeme.<br>
+  <a href="../">Žebříček #BehyLudgery</a> · <a href="../profil/">Můj profil</a> · <a href="../../">Výsledky závodů BK Ludgeřovice</a>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var B = window.BEHY, $ = function (id) { return document.getElementById(id); };
+  var NA_STRANKU = 24;
+  var V = [], nwOd = 0, ja = B.ja(), moje = {}, clenove = null, zobrazeno = NA_STRANKU, otevreny = null;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function datum(iso) { var p = iso.split('-'); return +p[2] + '. ' + +p[1] + '. ' + p[0]; }
+
+  /* ---------- kdo jsem ---------- */
+  function zobrazKdo() {
+    $('kdoBox').hidden = !ja; $('vyberBox').hidden = !!ja;
+    if (!ja) return;
+    var k = $('kdoBox'); k.innerHTML = '';
+    k.appendChild(B.avatar(ja.jmeno, ja.avatar, 40));
+    var t = el('span'); t.appendChild(document.createTextNode('Hledáš jako ')); t.appendChild(el('b', '', ja.jmeno)); k.appendChild(t);
+    var z = el('button', '', 'Nejsem to já'); z.type = 'button';
+    z.addEventListener('click', function () { ja = null; moje = {}; zobrazKdo(); vykreslit(); nacistCleny(); });
+    k.appendChild(z);
+  }
+  function nacistMoje() {
+    if (!ja) return Promise.resolve();
+    return B.get('profil', { clen: ja.id }).then(function (o) {
+      moje = {};
+      if (o && o.ok) { (o.ucasti || []).forEach(function (u) { moje[u.cislo] = u.zdroj || 'QR'; }); if (o.clen.avatar !== ja.avatar) { ja.avatar = o.clen.avatar; B.ulozitJa(ja); zobrazKdo(); } }
+    }).catch(function () {});
+  }
+  function nacistCleny() {
+    if (clenove) return;
+    B.get('clenove').then(function (o) { clenove = (o && o.clenove) || []; hledat(); });
+  }
+  function hledat() {
+    var q = B.bezDiakritiky($('hledat').value), ul = $('vysledky'); ul.innerHTML = '';
+    if (!clenove || q.length < 2) return;
+    clenove.filter(function (c) { return B.bezDiakritiky(c.jmeno).split(' ').some(function (s) { return s.indexOf(q) === 0; }) || B.bezDiakritiky(c.jmeno).indexOf(q) === 0; })
+      .slice(0, 8).forEach(function (c) {
+        var li = el('li'), b = el('button'); b.type = 'button';
+        b.appendChild(B.avatar(c.jmeno, c.avatar, 32)); b.appendChild(document.createTextNode(c.jmeno));
+        b.addEventListener('click', function () {
+          ja = { id: c.id, jmeno: c.jmeno, aktivita: c.aktivita, osloveni: c.osloveni, avatar: c.avatar };
+          B.ulozitJa(ja); $('hledat').value = ''; ul.innerHTML = '';
+          zobrazKdo(); nacistMoje().then(vykreslit);
+        });
+        li.appendChild(b); ul.appendChild(li);
+      });
+  }
+  $('hledat').addEventListener('input', hledat);
+
+  /* ---------- mřížka výběhů ---------- */
+  function filtrovane() {
+    var rok = $('rok').value, chybi = $('chybi').checked;
+    return V.filter(function (v) {
+      if (!v[4]) return false;
+      if (rok !== 'vse' && v[1].slice(0, 4) !== rok) return false;
+      if (chybi && v[3] >= v[2] && !moje[v[0]]) return false;
+      return true;
+    });
+  }
+  var pozorovatel = 'IntersectionObserver' in window ? new IntersectionObserver(function (zaznamy) {
+    zaznamy.forEach(function (z) { if (z.isIntersecting) { pozorovatel.unobserve(z.target); nacistNahled(z.target); } });
+  }, { rootMargin: '300px' }) : null;
+  function nacistNahled(box) {
+    var c = +box.getAttribute('data-cislo');
+    B.fotka(c, 480).then(function (src) {
+      box.innerHTML = '';
+      if (src) { var i = new Image(); i.src = src; i.alt = 'Fotka z výběhu č. ' + c; box.appendChild(i); } else box.textContent = 'Fotka se nenačetla';
+    });
+  }
+  function vykreslit() {
+    var seznam = filtrovane(), m = $('mrizka'); m.innerHTML = '';
+    if (!seznam.length) m.appendChild(el('p', 'muted', $('chybi').checked ? 'Tady už mají všichni jméno. 🎉 Zkus jiný rok nebo vypni filtr.' : 'V tomhle výběru nic není.'));
+    seznam.slice(0, zobrazeno).forEach(function (v) {
+      var b = el('button', 'vybeh'); b.type = 'button';
+      var f = el('div', 'foto'); f.setAttribute('data-cislo', v[0]); f.innerHTML = '<span class="nacitani"></span>';
+      b.appendChild(f);
+      var t = el('div', 'txt');
+      t.appendChild(el('b', '', 'Výběh č. ' + v[0]));
+      t.appendChild(el('small', '', datum(v[1]) + ' · ' + v[2] + ' ' + B.slovo(v[2], 'člověk', 'lidé', 'lidí') + ' · jmen: ' + v[3]));
+      if (moje[v[0]]) t.appendChild(el('span', 'stitek ok', '✓ byl/a jsi tam'));
+      else if (v[2] > v[3]) t.appendChild(el('span', 'stitek', 'chybí ' + (v[2] - v[3]) + ' ' + B.slovo(v[2] - v[3], 'jméno', 'jména', 'jmen')));
+      b.appendChild(t);
+      b.addEventListener('click', function () { otevrit(v); });
+      m.appendChild(b);
+      if (pozorovatel) pozorovatel.observe(f); else nacistNahled(f);
+    });
+    $('dalsiBox').hidden = seznam.length <= zobrazeno;
+  }
+  $('btnDalsi').addEventListener('click', function () { zobrazeno += NA_STRANKU; vykreslit(); });
+  $('rok').addEventListener('change', function () { zobrazeno = NA_STRANKU; vykreslit(); });
+  $('chybi').addEventListener('change', function () { zobrazeno = NA_STRANKU; vykreslit(); });
+
+  /* ---------- detail výběhu ---------- */
+  function otevrit(v) {
+    otevreny = v;
+    var d = $('detail');
+    $('dNadpis').textContent = 'Výběh č. ' + v[0] + ' · ' + datum(v[1]);
+    pocetText(v);
+    $('dJmena').innerHTML = ''; $('dHlaska').hidden = true;
+    var foto = $('dFoto'); foto.innerHTML = '<span class="nacitani"></span>';
+    B.fotka(v[0], 1600).then(function (src) {
+      if (otevreny !== v) return;
+      foto.innerHTML = '';
+      if (src) { var i = new Image(); i.src = src; i.alt = 'Společná fotka z výběhu č. ' + v[0]; foto.appendChild(i); } else foto.textContent = 'Fotka se nenačetla.';
+    });
+    B.get('vybeh', { cislo: v[0] }).then(function (o) {
+      if (otevreny !== v || !o || !o.ok) return;
+      var j = $('dJmena'); j.innerHTML = '';
+      o.lide.forEach(function (x) {
+        var a = el('a'); a.href = '../profil/?id=' + encodeURIComponent(x.id);
+        a.appendChild(B.avatar(x.j, x.a, 26)); a.appendChild(document.createTextNode(x.j + (x.akt === 'NW' ? ' · NW' : '')));
+        j.appendChild(a);
+      });
+      v[3] = o.pojmenovano; pocetText(v);
+      vykreslitAkce(v, o);
+    });
+    vykreslitAkce(v, null);
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  function pocetText(v) { $('dPocet').textContent = 'Na fotce: ' + v[2] + ' ' + B.slovo(v[2], 'člověk', 'lidé', 'lidí') + ', se jménem ' + v[3] + '.'; }
+  function vykreslitAkce(v, o) {
+    var box = $('dAkce'); box.innerHTML = '';
+    if (!ja) { box.appendChild(el('p', 'muted', 'Nahoře na stránce si vyber své jméno a pak se sem vrať.')); return; }
+    if (moje[v[0]]) {
+      box.appendChild(el('p', '', moje[v[0]] === 'fotka' ? '✓ Tenhle výběh máš doplněný z fotky.' : '✓ Tenhle výběh máš zapsaný.'));
+      if (moje[v[0]] === 'fotka') {
+        var n = el('button', 'tl', 'Nebyl/a jsem tam – odebrat'); n.type = 'button';
+        n.addEventListener('click', function () { odeslat('nebylJsem', v); });
+        box.appendChild(n);
+      }
+      return;
+    }
+    if (!o) { box.appendChild(el('p', 'muted', 'Načítám jména…')); return; }
+    if (o.pojmenovano >= o.lidi && o.lidi > 0) {
+      box.appendChild(el('p', 'muted', 'Na fotce jsou všichni pojmenovaní. Jestli jsi tam byl/a, napiš trenérovi – opraví to.'));
+      return;
+    }
+    if (o.nw) {
+      var a = el('div', 'akt'); a.setAttribute('role', 'radiogroup'); a.setAttribute('aria-label', 'Aktivita');
+      [['běh', 'Běh'], ['NW', 'Nordic walking']].forEach(function (x, i) {
+        var l = el('label'), inp = el('input'); inp.type = 'radio'; inp.name = 'dAkt'; inp.value = x[0];
+        inp.checked = (ja.aktivita === 'NW' ? 'NW' : 'běh') === x[0];
+        l.appendChild(inp); l.appendChild(document.createTextNode(x[1])); a.appendChild(l);
+      });
+      box.appendChild(a);
+    }
+    var t = el('div', 'tlacitka'), b = el('button', 'tl hl', 'Byl/a jsem tam'); b.type = 'button';
+    b.addEventListener('click', function () { odeslat('bylJsem', v); });
+    t.appendChild(b); box.appendChild(t);
+  }
+  function odeslat(akce, v) {
+    var h = $('dHlaska'), akt = document.querySelector('input[name=dAkt]:checked');
+    h.hidden = false; h.className = 'hlaska'; h.textContent = 'Ukládám…';
+    $('dAkce').querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+    B.post({ akce: akce, clen: ja.id, cislo: v[0], aktivita: akt ? akt.value : 'běh' }).then(function (o) {
+      h.className = 'hlaska' + (o.ok ? '' : ' chyba'); h.textContent = o.zprava || '';
+      if (o.ok && !o.test) {
+        if (akce === 'bylJsem') { moje[v[0]] = 'fotka'; v[3]++; } else { delete moje[v[0]]; v[3]--; }
+        pocetText(v);
+        vykreslit();
+      }
+      vykreslitAkce(v, { lidi: v[2], pojmenovano: v[3], nw: !!akt });
+    }).catch(function () { h.className = 'hlaska chyba'; h.textContent = 'Nepodařilo se spojit se serverem. Zkus to znovu.'; vykreslitAkce(v, { lidi: v[2], pojmenovano: v[3], nw: !!akt }); });
+  }
+  $('dZavrit').addEventListener('click', function () { $('detail').close(); });
+  $('detail').addEventListener('close', function () { otevreny = null; });
+  $('detail').addEventListener('click', function (e) { if (e.target === $('detail')) $('detail').close(); });
+
+  /* ---------- start ---------- */
+  zobrazKdo();
+  if (!ja) nacistCleny();
+  Promise.all([B.get('vybehy'), nacistMoje()]).then(function (x) {
+    var o = x[0];
+    if (!o || !o.ok) throw new Error();
+    V = o.vybehy; nwOd = o.nwOd;
+    var roky = {}; V.forEach(function (v) { roky[v[1].slice(0, 4)] = 1; });
+    var s = $('rok'); s.innerHTML = '<option value="vse">Všechny roky</option>';
+    Object.keys(roky).sort().reverse().forEach(function (r) { var op = el('option', '', r); op.value = r; s.appendChild(op); });
+    var q = new URL(location.href).searchParams.get('cislo');
+    vykreslit();
+    if (q) { var v = V.filter(function (x) { return x[0] === +q; })[0]; if (v) otevrit(v); }
+  }).catch(function () { $('mrizka').innerHTML = '<p class="muted">Nepodařilo se načíst výběhy. Zkus obnovit stránku.</p>'; });
+})();
+</script>
+</body>
+</html>

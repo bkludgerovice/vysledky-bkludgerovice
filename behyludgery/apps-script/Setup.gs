@@ -23,6 +23,7 @@ function onOpen() {
     .addSeparator()
     .addItem('Povolit Claudovi stáhnout fotky (3 hodiny)', 'povolitStazeniFotek')
     .addItem('Zrušit klíč pro fotky', 'zrusitKlicFotek')
+    .addItem('Vyzkoušet fotky na webu', 'vyzkousetNahledFotky')
     .addToUi();
 }
 

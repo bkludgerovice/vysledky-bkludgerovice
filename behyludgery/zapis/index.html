@@ -124,6 +124,9 @@ label.popis{display:block;font-weight:600;margin-bottom:6px}
 .kmform button:disabled{opacity:.6}
 .kmok{grid-column:1/-1;color:var(--ok);font-weight:700;font-size:15px}
 .kmchyba{grid-column:1/-1;color:var(--red-deep);font-weight:600;font-size:15px}
+.odkazy{display:flex;flex-direction:column;gap:6px;margin:12px 0 0}
+.odkazy a{font-weight:700;color:var(--red)}
+.oslava button{margin-left:auto;border:0;background:var(--red);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;font:inherit;font-weight:700;font-size:14px}
 .souhrn{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .souhrn span{background:var(--soft);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px}
 .hod{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
@@ -149,7 +152,10 @@ label.popis{display:block;font-weight:600;margin-bottom:6px}
 footer{max-width:560px;margin:0 auto;padding:0 16px 28px;font-size:14px;color:var(--muted)}
 footer a{color:inherit}
 </style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../ikona-192.png">
 <script src="../config.js"></script>
+<script src="../spolecne.js"></script>
 </head>
 <body>
 <header class="shield">
@@ -188,7 +194,7 @@ footer a{color:inherit}
     <div class="souhrn" id="kmSouhrn"></div>
     <p class="muted" id="kmParta" style="font-size:15px;margin:10px 0 0"></p>
     <div class="hod" id="hod" hidden></div>
-    <p style="margin:12px 0 0"><a href="../" style="font-weight:700;color:var(--red)">Žebříček a statistiky klubu →</a></p>
+    <p class="odkazy"><a href="../profil/" id="odkazProfil">Můj profil a odznaky →</a><a href="../fotky/">📷 Najdi se na fotce →</a><a href="../">Žebříček klubu →</a></p>
   </section>
 
   <!-- 2) Výběr jména -->
@@ -564,6 +570,11 @@ footer a{color:inherit}
         var txt = document.createElement('p'); txt.style.cssText = 'margin:0;font-weight:400';
         txt.appendChild(t); txt.appendChild(document.createTextNode(x.popis ? ' – ' + x.popis : ''));
         d.appendChild(ik); d.appendChild(txt);
+        if (window.BEHY && BEHY.sdilet) {
+          var sd = document.createElement('button'); sd.type = 'button'; sd.textContent = 'Sdílet';
+          sd.addEventListener('click', function () { BEHY.sdilet({ ikona: x.ikona, nadpis: x.nazev, radky: [x.popis || '', 'Výběh č. ' + (x.cislo || '')], jmeno: o.clen.jmeno, avatar: o.clen.avatar, soubor: 'odznak-' + x.kod, text: 'Nový odznak: ' + x.nazev + ' ' + x.ikona }); });
+          d.appendChild(sd);
+        }
         box.appendChild(d);
       });
       box.hidden = false;
