@@ -90,6 +90,19 @@ ol.zeb li.ja+li{border-top-color:transparent}
 .vice{margin-top:8px}
 .vice button{width:100%;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--paper);font-weight:700;cursor:pointer}
 .prazdno{padding:12px 0;color:var(--muted)}
+.ikony{display:inline-flex;gap:2px;margin-left:4px;font-size:15px;vertical-align:1px;letter-spacing:0}
+.uroven{color:var(--red-deep);font-weight:700}
+.odznaky{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.odznak{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center}
+.odznak .ik{font-size:26px;grid-row:span 2;line-height:1}
+.odznak b{font-size:15px;line-height:1.15}
+.odznak small{color:var(--muted);font-size:13px;line-height:1.2}
+.odznak.nikdo{opacity:.55}
+.odznaky.zkracene .dalsi{display:none}
+.urovne{list-style:none;margin:0;padding:0;counter-reset:u}
+.urovne li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-weight:600}
+.urovne li:first-child{border-top:0}
+.urovne span{color:var(--muted);font-weight:500}
 
 /* graf */
 .graf{position:relative}
@@ -150,13 +163,28 @@ footer a{color:inherit}
           <button type="button" data-v="vse" aria-pressed="true">Vše</button><button type="button" data-v="b" aria-pressed="false">Běh</button><button type="button" data-v="w" aria-pressed="false">NW</button>
         </span>
         <span class="prepinac" id="fPodle" role="group" aria-label="Řadit podle">
-          <button type="button" data-v="n" aria-pressed="true">Účasti</button><button type="button" data-v="km" aria-pressed="false">Km</button><button type="button" data-v="s" aria-pressed="false">Série</button>
+          <button type="button" data-v="n" aria-pressed="true">Účasti</button><button type="button" data-v="km" aria-pressed="false">Km</button><button type="button" data-v="s" aria-pressed="false">Série</button><button type="button" data-v="p" aria-pressed="false">Body</button>
         </span>
       </div>
       <p class="odmena" id="odmena" hidden></p>
       <ol class="zeb" id="zebricek"></ol>
       <div class="vice" id="vice" hidden><button type="button" id="btnVice">Zobrazit všechny</button></div>
       <p class="muted" id="pozn" style="font-size:14px;margin:12px 0 0"></p>
+    </section>
+
+    <section class="card" id="sekceOdznaky" hidden>
+      <p class="kicker">Odznaky</p>
+      <h2>Co se dá získat</h2>
+      <p class="muted" style="font-size:15px">Číslo u odznaku = kolik lidí ho už má. Za každý odznak jsou bonusové body.</p>
+      <div class="odznaky" id="odznaky"></div>
+      <div class="vice" id="odznakyViceBox"><button type="button" id="odznakyVic" hidden></button></div>
+    </section>
+
+    <section class="card" id="sekceUrovne" hidden>
+      <p class="kicker">Úrovně</p>
+      <h2>Body a úrovně</h2>
+      <p class="muted" style="font-size:15px" id="pravidlaBodu">Body za každou účast, za kilometry a za sérii. Úroveň podle všech bodů od začátku.</p>
+      <ol class="urovne" id="urovne"></ol>
     </section>
 
     <section class="card">
@@ -198,9 +226,10 @@ footer a{color:inherit}
   /* ---------- souhrn za vybranou sezónu a aktivitu ---------- */
   function hodnoty(l) {
     var roky = filtr.sezona === 'vse' ? Object.keys(l.r) : [String(filtr.sezona)];
-    var o = { n: 0, km: 0, odhad: 0, s: 0 };
+    var o = { n: 0, km: 0, odhad: 0, s: 0, p: 0 };
     roky.forEach(function (rok) {
       var r = l.r[rok]; if (!r) return;
+      o.p += r.p || 0;
       (filtr.akt === 'vse' ? ['b', 'w'] : [filtr.akt]).forEach(function (k) { o.n += r[k][0]; o.km += r[k][1]; o.odhad += r[k][2]; });
       if (filtr.sezona !== 'vse') o.s = r.s || 0;
     });
@@ -230,6 +259,13 @@ footer a{color:inherit}
       var li = el('li', jeJa ? 'ja' : '');
       li.appendChild(el('span', 'misto num' + (x.misto <= 3 && x.h[klic] > 0 ? ' m' + x.misto : ''), x.misto + '.'));
       var jm = el('span', 'jm', x.l.j);
+      if (x.l.o && x.l.o.length) {
+        var ik = el('span', 'ikony'), kat = D.odznaky || {};
+        // nejvyšší odznaky každého druhu (poslední získané), max 5
+        x.l.o.slice(-5).reverse().forEach(function (k) { var a = kat[k]; if (a) { var e = el('span', '', a[1]); e.title = a[0]; ik.appendChild(e); } });
+        ik.setAttribute('aria-label', 'Odznaků: ' + x.l.o.length);
+        jm.appendChild(ik);
+      }
       if (jeJa) jm.appendChild(el('span', 'stitek', 'ty'));
       if (rok !== 'vse' && x.h.prvni === +rok) jm.appendChild(el('span', 'stitek', 'nově'));
       if (rok !== 'vse' && D.losovaniMin && x.h.n >= D.losovaniMin) jm.appendChild(el('span', 'stitek', '🎟 losování'));
@@ -237,6 +273,7 @@ footer a{color:inherit}
       if (klic !== 'n') pod.push(x.h.n + ' ' + ucastiSlovo(x.h.n));
       if (klic !== 'km') pod.push((x.h.odhad >= x.h.km && x.h.km > 0 ? '≈ ' : '') + fmt(x.h.km) + ' km');
       if (klic !== 's' && x.l.s >= 2) pod.push('🔥 ' + x.l.s + ' v řadě');
+      if (x.l.u) pod.unshift(x.l.u);
       jm.appendChild(el('small', '', pod.join(' · ')));
       li.appendChild(jm);
       var h = el('span', 'hodn num');
@@ -244,7 +281,8 @@ footer a{color:inherit}
       else if (klic === 'km') {
         h.textContent = fmt(x.h.km, 0);
         h.appendChild(el('small', '', x.h.odhad > 0 ? 'km, z toho ≈ ' + fmt(x.h.odhad, 0) : 'km'));
-      } else { h.textContent = x.h.s; h.appendChild(el('small', '', stredSlovo(x.h.s) + ' v řadě')); }
+      } else if (klic === 'p') { h.textContent = fmt(x.h.p, 0); h.appendChild(el('small', '', 'bodů')); }
+      else { h.textContent = x.h.s; h.appendChild(el('small', '', stredSlovo(x.h.s) + ' v řadě')); }
       li.appendChild(h);
       ol.appendChild(li);
     });
@@ -292,6 +330,47 @@ footer a{color:inherit}
       });
       tb.appendChild(tr);
     });
+  }
+
+  /* ---------- odznaky a úrovně ---------- */
+  function vykreslitOdznaky() {
+    var kat = D.odznaky || {}, kody = Object.keys(kat);
+    if (kody.length) {
+      var pocty = {};
+      D.lide.forEach(function (l) { (l.o || []).forEach(function (k) { pocty[k] = (pocty[k] || 0) + 1; }); });
+      // běh a NW mají stejné odznaky → jedna karta, lidé se sečtou
+      var skup = [], podle = {};
+      kody.forEach(function (k) {
+        var a = kat[k], key = a[0] + '|' + a[1];
+        if (!podle[key]) { podle[key] = { a: a, n: 0, lide: {} }; skup.push(podle[key]); }
+        D.lide.forEach(function (l) { if ((l.o || []).indexOf(k) >= 0) podle[key].lide[l.id] = 1; });
+      });
+      var box = $('odznaky'); box.innerHTML = '';
+      skup.forEach(function (g, i) {
+        var a = g.a, n = Object.keys(g.lide).length, d = el('div', 'odznak' + (n ? '' : ' nikdo'));
+        if (i >= 12) d.classList.add('dalsi');
+        d.title = a[2];
+        d.appendChild(el('span', 'ik', a[1]));
+        d.appendChild(el('b', '', a[0]));
+        d.appendChild(el('small', '', (a[2] || '').replace(/\s*\((běh|NW)\)/, '') + (n ? ' · má ' + n : '')));
+        box.appendChild(d);
+      });
+      var vic = $('odznakyVic');
+      vic.hidden = skup.length <= 12; box.classList.add('zkracene');
+      vic.textContent = 'Zobrazit všech ' + skup.length + ' odznaků';
+      vic.onclick = function () { box.classList.remove('zkracene'); vic.hidden = true; };
+      $('sekceOdznaky').hidden = false;
+    }
+    if (D.urovne && D.urovne.length) {
+      var ol = $('urovne'); ol.innerHTML = '';
+      var pocet = {}; D.lide.forEach(function (l) { if (l.u) pocet[l.u] = (pocet[l.u] || 0) + 1; });
+      D.urovne.forEach(function (u) {
+        var li = el('li', '', u.nazev);
+        li.appendChild(el('span', 'num', (u.body ? 'od ' + fmt(u.body, 0) + ' bodů' : 'start') + (pocet[u.nazev] ? ' · ' + pocet[u.nazev] + (pocet[u.nazev] === 1 ? ' člověk' : pocet[u.nazev] < 5 ? ' lidé' : ' lidí') : '')));
+        ol.appendChild(li);
+      });
+      $('sekceUrovne').hidden = false;
+    }
   }
 
   /* ---------- graf: součet lidí za měsíc ---------- */
@@ -372,7 +451,7 @@ footer a{color:inherit}
     prepinac('fAktivita', 'akt'); prepinac('fPodle', 'podle');
     $('btnVice').addEventListener('click', function () { vse = true; vykreslitZebricek(); });
     $('nacitani').hidden = true; $('data').hidden = false;
-    vykreslitKlub(); vykreslitZebricek(); vykreslitGraf();
+    vykreslitKlub(); vykreslitZebricek(); vykreslitOdznaky(); vykreslitGraf();
     $('aktualizovano').textContent = 'Aktualizováno ' + D.aktualizovano + ' (obnovuje se každých 10 minut).';
     var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(vykreslitGraf, 150); });
   }

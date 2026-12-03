@@ -38,12 +38,13 @@ const mockSlozka=slozka([soubor('a1','1.JPG'),soubor('x','PF2025 BKL.png')],
   [slozka([soubor('a2','2.jpg'),soubor('a96a','96a.jpg'),soubor('a96b','96b.jpg'),soubor('i','IMG_1.jpg')]),
    slozka([soubor('a200','200.JPG')]), slozka([soubor('a200b','200.JPG')])]);
 function builder(){const b={checkbox:false, requireValueInList(){return b}, setAllowInvalid(){return b}, requireCheckbox(){b.checkbox=true;return b}, build(){return b}}; return b}
+const props=new Map();
 const ctx={ SpreadsheetApp:{ getActiveSpreadsheet:()=>ss, getUi(){throw new Error('no ui')}, newDataValidation:builder },
   Logger:{log:t=>console.log('[log]',t)}, console,
   DriveApp:{ getFolderById(id){ if(id!=='SLOZKA') throw new Error('nenalezeno'); return mockSlozka; } },
-  Utilities:{ formatDate(d,tz,f){ const p=n=>String(n).padStart(2,'0');
+  Utilities:{ getUuid:()=>require('crypto').randomUUID(), formatDate(d,tz,f){ const p=n=>String(n).padStart(2,'0');
     const o=-d.getTimezoneOffset();
-    const map={'yyyy':()=>String(d.getFullYear()),
+    const map={'yyyy':()=>String(d.getFullYear()),'yyyy-MM':()=>d.getFullYear()+'-'+p(d.getMonth()+1),
       'yyyy-MM-dd':()=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),
       'd. M. yyyy':()=>d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear(),
       'd. M. yyyy HH:mm':()=>d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes()),
@@ -52,6 +53,7 @@ const ctx={ SpreadsheetApp:{ getActiveSpreadsheet:()=>ss, getUi(){throw new Erro
       'u':()=>String(d.getDay()||7),
       'Z':()=>(o<0?'-':'+')+p(Math.floor(Math.abs(o)/60))+p(Math.abs(o)%60)};
     if(!map[f]) throw new Error('format '+f); return map[f](); } },
+  PropertiesService:{ getScriptProperties:()=>({getProperty:k=>props.has(k)?props.get(k):null,setProperties:o=>{for(const k in o)props.set(k,o[k])},setProperty:(k,v)=>props.set(k,v),deleteProperty:k=>props.delete(k)}) },
   LockService:{ getScriptLock:()=>({waitLock(){},releaseLock(){}}) },
   CacheService:{ getScriptCache:()=>({get:k=>cache.get(k)||null,put:(k,v)=>cache.set(k,v),remove:k=>cache.delete(k)}) },
   MailApp:{ sendEmail:(...a)=>maily.push(a) },

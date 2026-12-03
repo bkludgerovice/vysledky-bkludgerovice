@@ -1,7 +1,7 @@
 // Test Fáze 9 (žebříčky, série, klubové statistiky) bez Googlu.
 // Spuštění z kořene repozitáře: TZ=Europe/Prague node behyludgery/apps-script/test/statistiky.test.js
 const nacist = require('./mock.js');
-const M = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs']);
+const M = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs']);
 const { ss, run, g } = M;
 const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1; } else console.log('ok  ', m); };
 const get = p => JSON.parse(run('doGet(' + JSON.stringify({ parameter: p }) + ')').text);

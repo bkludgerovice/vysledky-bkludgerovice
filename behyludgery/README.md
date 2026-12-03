@@ -15,7 +15,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 7 | Hosté – upozornění, schválení, sloučení | |
 | 8 | Kilometry – připomínka a formulář, zapomenutý zápis, večerní přepočet | ✅ nasazeno 3. 12. 2026 |
 | 9 | Žebříčky a statistiky | ✅ nasazeno 3. 12. 2026 |
-| 10 | Body, úrovně, odznaky | |
+| 10 | Body, úrovně, odznaky | ✅ hotovo, čeká na nasazení |
 | 11 | Profil a avatar | |
 | 12 | Fotky z výběhů | |
 | 12a | „Najdi se na fotce“ – členové si doplní historické účasti | |
@@ -199,6 +199,28 @@ Pravidla: veřejně jen **členové a schválení hosté** (`host_čeká` až po
 2. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
 3. Pak se nahraje stránka na web (sloučení do `main`).
 
+## Fáze 10 – body, úrovně, odznaky
+
+Počítá se vše z existujících účastí (i zpětně za 2023–2026), nic se nezapisuje – pravidla a čísla jsou v listech **Odznaky** a **Nastavení** (sekce Body, Úrovně), takže se dají měnit bez programování.
+
+- **Stránka zápisu**: v kartě Moje kilometry úroveň, body (celkem a letos), ukazatel do další úrovně, získané odznaky (z každé řady jen nejvyšší) a „Na dosah“ – 3 nejbližší odznaky s postupem. Po zápisu oslava **„Dnes jsi získala nový odznak…“**.
+- **Žebříček**: řazení **Body**, úroveň pod jménem, ikony posledních odznaků; sekce **Co se dá získat** (kolik lidí má který odznak) a **Body a úrovně**.
+
+### Nasazení
+
+1. **Apps Script**: nahraď **Api**, **Setup**, **Kilometry** a **Statistiky**, přidej nové soubory **Odznaky** a **FotkyPocet**. Uložit.
+2. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
+3. V listu **Odznaky** přepiš u `serie-8`, `serie-12`, `serie-26` název na „8 / 12 / 26 střed v řadě“ (stará gramatika z Fáze 1).
+4. Pak se nahraje stránka na web (sloučení do `main`).
+
+## Počty lidí z fotek (2024–2026)
+
+Sloupec *Počet celkem* ve Výbězích je pro roky 2024–2026 prázdný. Lidi na fotkách spočítá Claude:
+
+1. V tabulce menu **#BehyLudgery → Povolit Claudovi stáhnout fotky (3 hodiny)** – ukáže jednorázový klíč, ten pošli Claudovi.
+2. Claude přes API (`?akce=fotky&klic=…`, `?akce=foto&cislo=N&klic=…`) stáhne fotky, spočítá lidi a zapíše je do *Počet celkem* – jen do prázdných buněk, s poznámkou „spočítáno z fotky automaticky“.
+3. Klíč po 3 hodinách sám vyprší, dřív ho zruší **Zrušit klíč pro fotky**. Bez klíče API žádnou fotku nevydá; fotky na Drivu zůstávají soukromé.
+
 ## Herní pravidla (gamifikace)
 
 Všechno je v tabulce, čísla jsou návrh k úpravě:
@@ -212,5 +234,5 @@ Všechno je v tabulce, čísla jsou návrh k úpravě:
 ## Pro vývoj
 
 - Struktura tabulky je jen v `apps-script/Schema.gs`. Backend bude zapisovat jen do datových sloupců, šedé vzorce jsou vždy na konci.
-- Testy bez Googlu (napodobí tabulku v paměti): `TZ=Europe/Prague node behyludgery/apps-script/test/setup.test.js`, `… /test/api.test.js`, `… /test/km.test.js` a `… /test/statistiky.test.js`.
+- Testy bez Googlu (napodobí tabulku v paměti): `TZ=Europe/Prague node behyludgery/apps-script/test/setup.test.js`, `… /test/api.test.js`, `… /test/km.test.js`, `… /test/statistiky.test.js` a `… /test/odznaky.test.js`.
 - Složka `apps-script/` se na FTP nenahrává (viz `.github/workflows/nasazeni.yml`).

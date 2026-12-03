@@ -45,7 +45,7 @@ function nacistData_(ted) {
     videno[klic] = true;
     var km = cisloNeboPrazdne_(r[c.km]);
     v.ucasti.push({ clen: clen.id, aktivita: r[c.aktivita] === 'NW' ? 'NW' : 'běh', km: km === '' ? 0 : km,
-      odhad: r[c.km_odhad] === true || km === '' });
+      odhad: r[c.km_odhad] === true || km === '', zdroj: String(r[c.zdroj] || '') });
   });
 
   var cisla = Object.keys(vybehy).map(Number).sort(function (a, b) { return a - b; });
@@ -100,7 +100,7 @@ function zebricek_(ted) {
 }
 
 function spocitatZebricek_(ted) {
-  var d = nacistData_(ted), nast = d.nast, serie = spocitatSerie_(d);
+  var d = nacistData_(ted), nast = d.nast, serie = spocitatSerie_(d), hod = spocitatHodnoceni_(d);
   var lide = {}, klub = { roky: {}, celkem: { vybehu: 0, ucasti: 0, km: 0, lidi: 0 } }, prubeh = [], vsichniLide = {};
 
   d.cisla.forEach(function (cislo) {
@@ -137,6 +137,11 @@ function spocitatZebricek_(ted) {
       l.r[rok].s = s.roky[rok] || 0;
     });
     l.s = s.ted; l.sMax = s.max;
+    var h = hod.lide[id];
+    if (h) {
+      l.b = h.body; l.u = h.uroven; l.o = h.odznaky.map(function (x) { return x.kod; });
+      Object.keys(l.r).forEach(function (rok) { l.r[rok].p = h.roky[rok] || 0; });
+    }
     return l;
   }).sort(function (a, b) { return a.j.localeCompare(b.j, 'cs'); });
 
@@ -151,13 +156,16 @@ function spocitatZebricek_(ted) {
     prubeh: prubeh,   // [číslo, datum, lidí, km klubu, pojmenovaných]
     vyzva: nast.klubova_vyzva_km ? { nazev: nast.klubova_vyzva_nazev || 'Klubová výzva', km: +String(nast.klubova_vyzva_km).replace(/\s/g, '') || 0 } : null,
     losovaniMin: +nast.losovani_min_ucasti || 0,
+    odznaky: katalogOdznaku_(hod.odznaky),
+    urovne: hod.urovne,
     odmeny: odmeny
   };
 }
 
 /** Osobní doplněk pro kartu na stránce zápisu: série a s kým nejčastěji. */
-function osobniStatistika_(clenId, ted) {
-  var d = nacistData_(ted), serie = spocitatSerie_(d)[clenId] || { ted: 0, max: 0 }, s = {};
+function osobniStatistika_(clenId, ted, d) {
+  d = d || nacistData_(ted);
+  var serie = spocitatSerie_(d)[clenId] || { ted: 0, max: 0 }, s = {};
   d.cisla.forEach(function (cislo) {
     var v = d.vybehy[cislo];
     if (!v.ucasti.some(function (x) { return x.clen === clenId; })) return;
