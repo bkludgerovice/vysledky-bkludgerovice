@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#c71720">
 <link rel="icon" href="../logo.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="ikona-192.png">
+<link rel="apple-touch-icon" href="ikona-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -267,7 +267,7 @@ footer a{color:inherit}
 
 <footer>
   <p>Veřejně ukazujeme jen jméno, počet účastí, kilometry a sérii. Šedé ≈ jsou km odhadnuté podle trasy. Kdo se v žebříčku nechce objevit, řekne trenérovi.</p>
-  <p><a href="zapis/">Zapsat se na výběh</a> · <a href="../">Výsledky závodů BK Ludgeřovice</a></p>
+  <p><a href="zapis/">Zapsat se na výběh</a> · <a href="soukromi/">Soukromí</a> · <a href="../">Výsledky závodů BK Ludgeřovice</a></p>
 </footer>
 
 <script>
@@ -361,8 +361,10 @@ footer a{color:inherit}
       if (klic === 'n' && od.kral_ucasti) text = '🏆 Nejvíc účastí v sezóně (zvlášť běh a NW): ' + od.kral_ucasti + '.';
       if (klic === 'km' && od.kral_km) text = '🏆 Nejvíc km v sezóně (zvlášť běh a NW): ' + od.kral_km + '.';
       if (klic === 's' && od.nejdelsi_serie) text = '🏆 Nejdelší série v sezóně: ' + od.nejdelsi_serie + '.';
-      if (D.losovaniMin && od.losovani_cena) text += (text ? ' ' : '') + '🎟 Kdo má aspoň ' + D.losovaniMin + ' účastí, je v losování o ' + od.losovani_cena + '.';
+      if (D.losovaniMin && !(D.losovani || {})[rok] && od.losovani_cena) text += (text ? ' ' : '') + '🎟 Kdo má aspoň ' + D.losovaniMin + ' účastí, je v losování o ' + od.losovani_cena + '.';
     }
+    var vyherce = rok !== 'vse' && (D.losovani || {})[rok];
+    if (vyherce) text += (text ? ' ' : '') + '🎉 Vylosováno' + (od.losovani_cena && rok === D.rok ? ' o ' + od.losovani_cena : '') + ': ' + vyherce.j + ' (losovalo se ze ' + vyherce.n + ' lidí). Gratulujeme!';
     $('odmena').hidden = !text; $('odmena').textContent = text;
     var pojmenovani = rok === 'vse' ? D.klub.celkem.lidi : (D.klub.roky[rok] || {}).lidi || 0;
     $('pozn').textContent = 'V žebříčku jsou jen lidé, kteří se zapsali (QR, „Najdi se na fotce“ nebo trenér). ' +

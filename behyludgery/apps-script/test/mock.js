@@ -53,7 +53,7 @@ const ctx={ SpreadsheetApp:{ getActiveSpreadsheet:()=>ss, getUi(){throw new Erro
       'u':()=>String(d.getDay()||7),
       'Z':()=>(o<0?'-':'+')+p(Math.floor(Math.abs(o)/60))+p(Math.abs(o)%60)};
     if(!map[f]) throw new Error('format '+f); return map[f](); } },
-  PropertiesService:{ getScriptProperties:()=>({getProperty:k=>props.has(k)?props.get(k):null,setProperties:o=>{for(const k in o)props.set(k,o[k])},setProperty:(k,v)=>props.set(k,v),deleteProperty:k=>props.delete(k)}) },
+  PropertiesService:{ getScriptProperties:()=>({getProperty:k=>props.has(k)?props.get(k):null,setProperties:o=>{for(const k in o)props.set(k,o[k])},setProperty:(k,v)=>props.set(k,v),deleteProperty:k=>props.delete(k),getProperties:()=>Object.fromEntries(props)}) },
   LockService:{ getScriptLock:()=>({waitLock(){},releaseLock(){}}) },
   CacheService:{ getScriptCache:()=>({get:k=>cache.get(k)||null,put:(k,v)=>cache.set(k,v),remove:k=>cache.delete(k)}) },
   MailApp:{ sendEmail:(...a)=>maily.push(a) },
@@ -62,5 +62,5 @@ const cache=new Map(), maily=[];
 vm.createContext(ctx);
 for(const f of soubory) vm.runInContext(fs.readFileSync(path.join(dir,f),'utf8'),ctx,{filename:f});
 const run=c=>vm.runInContext(c,ctx);
-  return {ss,sheets,run,ctx,maily,cache,g:(n,r,c)=>ss.getSheetByName(n).cells.get(r+','+c)};
+  return {ss,sheets,run,ctx,maily,cache,props,g:(n,r,c)=>ss.getSheetByName(n).cells.get(r+','+c)};
 };

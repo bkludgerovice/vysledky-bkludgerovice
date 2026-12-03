@@ -1,7 +1,7 @@
 // Profil, avatar, přehled výběhů, náhledy fotek a „Najdi se na fotce“ (Fáze 11–12a).
 // Spuštění z kořene repozitáře: TZ=Europe/Prague node behyludgery/apps-script/test/profil.test.js
 const nacist = require('./mock.js');
-const M = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs', 'FotkyClenu.gs']);
+const M = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs', 'FotkyClenu.gs', 'Losovani.gs']);
 const { ss, run, g, ctx, cache } = M;
 const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1; } else console.log('ok  ', m); };
 const get = p => JSON.parse(run('doGet(' + JSON.stringify({ parameter: p }) + ')').text);
