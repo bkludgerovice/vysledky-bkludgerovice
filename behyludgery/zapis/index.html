@@ -264,7 +264,7 @@ footer a{color:inherit}
   }
 
   function zobrazZnameho() {
-    $('znamyJmeno').textContent = jinyClovek ? kdo.jmeno : krestni(kdo.jmeno);
+    $('znamyJmeno').textContent = jinyClovek ? kdo.jmeno : (kdo.osloveni || krestni(kdo.jmeno));
     $('znamyJmeno').title = kdo.jmeno;
     $('btnNejsemTo').textContent = jinyClovek ? 'Vybrat jiné jméno' : 'Nejsem to já';
     var posledni = kdo.posledni || kdo.aktivita;
@@ -315,7 +315,7 @@ footer a{color:inherit}
   }
 
   function vybratClena(c) {
-    kdo = { id: c.id, jmeno: c.jmeno, aktivita: c.aktivita };
+    kdo = { id: c.id, jmeno: c.jmeno, aktivita: c.aktivita, osloveni: c.osloveni };
     // zapisuju někoho bez telefonu – toho si telefon nepamatuje
     if (!jinyClovek) { ja = kdo; ulozit(KLIC_JA, ja); }
     zobrazZnameho();
@@ -333,9 +333,9 @@ footer a{color:inherit}
     apiPost(data).then(function (o) {
       odesilam = false; tl.textContent = puvodni; nastavTlacitka();
       if (o.ok) {
-        if (pamatovat && o.clen && !o.test) { ja = { id: o.clen.id, jmeno: o.clen.jmeno, aktivita: o.clen.aktivita }; }
+        if (pamatovat && o.clen && !o.test) { ja = { id: o.clen.id, jmeno: o.clen.jmeno, aktivita: o.clen.aktivita, osloveni: o.clen.osloveni }; }
         if (ja && o.clen && (o.clen.id === ja.id || data.clen === ja.id)) {
-          ja.id = o.clen.id; ja.jmeno = o.clen.jmeno; ja.posledni = o.aktivita; ulozit(KLIC_JA, ja);   // sloučený člen → nové ID
+          ja.id = o.clen.id; ja.jmeno = o.clen.jmeno; if (o.clen.osloveni) ja.osloveni = o.clen.osloveni; ja.posledni = o.aktivita; ulozit(KLIC_JA, ja);   // sloučený člen → nové ID
         }
         hotovo(o);
         return;
@@ -353,7 +353,7 @@ footer a{color:inherit}
   }
 
   function hotovo(o, uz) {
-    $('hotovoNadpis').textContent = uz ? 'Už jsi zapsaný/á' : (o.test ? 'Zkouška prošla' : 'Zapsáno!');
+    $('hotovoNadpis').textContent = uz ? 'Už máš hotovo' : (o.test ? 'Zkouška prošla' : 'Zapsáno!');
     $('hotovoText').textContent = o.zprava || '';
     $('hotovoCislo').textContent = o.vybeh ? 'Výběh č. ' + o.vybeh + (o.aktivita ? ' · ' + popisAkt(o.aktivita) : '') : '';
     $('hotovoKm').textContent = !uz && o.km ? 'Kilometry zatím odhadem ≈ ' + String(o.km).replace('.', ',') + ' km, upřesníš večer.' : '';
@@ -399,7 +399,13 @@ footer a{color:inherit}
   }
   function nacistClenyZnovu() {
     return apiGet('clenove').then(function (o) {
-      if (o && o.ok) { clenove = o.clenove || []; ulozit(KLIC_CLENOVE, clenove); if (!$('vVyber').hidden) vyhledat(); }
+      if (o && o.ok) {
+        clenove = o.clenove || []; ulozit(KLIC_CLENOVE, clenove);
+        var aktualni = ja && clenove.filter(function (c) { return c.id === ja.id; })[0];
+        if (aktualni && aktualni.osloveni && aktualni.osloveni !== ja.osloveni) {
+          ja.osloveni = aktualni.osloveni; ja.jmeno = aktualni.jmeno; ulozit(KLIC_JA, ja);
+          if (kdo && kdo.id === ja.id && !$('vZnamy').hidden) $('znamyJmeno').textContent = ja.osloveni;
+        } if (!$('vVyber').hidden) vyhledat(); }
     }).catch(function () {});
   }
 

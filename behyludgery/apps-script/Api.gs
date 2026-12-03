@@ -69,15 +69,15 @@ function zpracovat_(p, test) {
 
     var existujici = najitUcast_(stav.vybeh, clen.id);
     if (existujici) {
-      return { ok: false, kod: 'uz_zapsan', zprava: clen.jmeno + ', dnes už jsi zapsaný/á (' + popisAktivity_(existujici.aktivita) + ').',
+      return { ok: false, kod: 'uz_zapsan', zprava: osloveni_(clen.jmeno) + ', dnes už jsi ' + podleRodu_(clen.jmeno, 'zapsaný', 'zapsaná') + ' (' + popisAktivity_(existujici.aktivita) + ').',
         clen: verejnyClen_(clen), vybeh: stav.vybeh };
     }
 
     var km = kmProVybeh_(stav.vybeh, aktivita);
     var vysledek = { ok: true, test: test, vybeh: stav.vybeh, datum: stav.datum, aktivita: aktivita,
       clen: verejnyClen_(clen), novyHost: !!clen.novy, km: km,
-      zprava: (test ? 'ZKOUŠKA – nic se nezapsalo. ' : '') + 'Díky, ' + clen.jmeno.split(' ')[0] +
-        '! Jsi zapsaný/á na výběh č. ' + stav.vybeh + ' (' + popisAktivity_(aktivita) + ').' };
+      zprava: (test ? 'ZKOUŠKA – nic se nezapsalo. ' : '') + 'Díky, ' + osloveni_(clen.jmeno) +
+        '! Jsi ' + podleRodu_(clen.jmeno, 'zapsaný', 'zapsaná') + ' na výběh č. ' + stav.vybeh + ' (' + popisAktivity_(aktivita) + ').' };
     if (test) return vysledek;
 
     if (clen.novy) ulozitHosta_(clen);
@@ -172,7 +172,51 @@ function seznamClenu_() {
   return seznam;
 }
 
-function verejnyClen_(c) { return { id: c.id, jmeno: c.jmeno, aktivita: c.aktivita }; }
+function verejnyClen_(c) { return { id: c.id, jmeno: c.jmeno, aktivita: c.aktivita, osloveni: osloveni_(c.jmeno) }; }
+
+/* ---------- oslovení (5. pád křestního jména) a rod ---------- */
+
+// Ženská jména, která nekončí na -a (5. pád = 1. pád).
+var ZENSKA_JMENA_ = ['dagmar', 'ingrid', 'miriam', 'ester', 'karin', 'ruth', 'carmen', 'nikol', 'ivet', 'mariam', 'doris', 'edith', 'judit', 'rút'];
+// Mužská jména na -a (5. pád -o, ale rod mužský).
+var MUZSKA_NA_A_ = ['nikola', 'saša', 'sáša', 'ilja', 'luca', 'kuba', 'honza', 'jirka', 'pepa', 'míša', 'baťa'];
+
+/** 'z' žena, 'm' muž, '' nevím. Podle příjmení (-á) a křestního jména. */
+function rod_(celeJmeno) {
+  var casti = String(celeJmeno || '').trim().toLowerCase().split(/\s+/);
+  var krestni = casti[0] || '', prijmeni = casti.length > 1 ? casti[casti.length - 1] : '';
+  if (/á$/.test(prijmeni)) return 'z';
+  if (ZENSKA_JMENA_.indexOf(krestni) >= 0 || /(ie|ice)$/.test(krestni)) return 'z';
+  if (/a$/.test(krestni)) return MUZSKA_NA_A_.indexOf(krestni) >= 0 ? '' : 'z';
+  if (/[^aeiouyáéíóúůý]$/.test(krestni) || /[oéí]$/.test(krestni)) return 'm';   // Petr, Hugo, René, Jiří
+  return '';
+}
+
+function podleRodu_(celeJmeno, muz, zena) {
+  var r = rod_(celeJmeno);
+  return r === 'z' ? zena : r === 'm' ? muz : muz + '/' + zena.slice(-1);
+}
+
+/** Křestní jméno v 5. pádě: Zuzana → Zuzano, Petr → Petře, Tomáš → Tomáši, Marek → Marku. */
+function osloveni_(celeJmeno) {
+  var j = String(celeJmeno || '').trim().split(/\s+/)[0] || '';
+  if (!j) return '';
+  var m = j.toLowerCase(), r = rod_(celeJmeno);
+  var nahrad = function (pocet, konec) { return j.slice(0, j.length - pocet) + konec; };
+  if (/a$/.test(m)) return nahrad(1, 'o');                              // Zuzana, Jana, Honza
+  if (r === 'z') return j;                                              // Marie, Dagmar
+  if (/[eěiíoóuůyýé]$/.test(m)) return j;                               // Jiří, René, Hugo, Ivo
+  if (/něk$/.test(m)) return nahrad(3, 'ňku');                          // Zdeněk, Zbyněk
+  if (/děk$/.test(m)) return nahrad(3, 'ďku');                          // Luděk
+  if (/těk$/.test(m)) return nahrad(3, 'ťku');
+  if (/[^aeiouyáéíóúůý]ek$/.test(m)) return nahrad(2, 'ku');            // Marek, Radek, Vašek
+  if (/[vr]el$/.test(m)) return nahrad(2, 'le');                        // Pavel, Karel
+  if (/[aeiouy]el$/.test(m) || /cel$/.test(m)) return j + 'i';          // Daniel, Michael, Marcel
+  if (/[^aeiouyáéíóúůý]r$/.test(m)) return nahrad(1, 'ře');             // Petr, Alexandr
+  if (/(ch|h|k|g)$/.test(m)) return j + 'u';                            // Vojtěch, Dominik, Oleg
+  if (/[žščřcjďťňsxz]$/.test(m)) return j + 'i';                        // Tomáš, Ondřej, Matěj, Max
+  return j + 'e';                                                       // Jan, Adam, Martin, Igor, Václav
+}
 
 /** Najde člena podle ID; sloučeného přesměruje na cílového. */
 function najitClena_(id) {

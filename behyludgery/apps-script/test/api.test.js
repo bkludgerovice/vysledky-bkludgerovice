@@ -67,3 +67,19 @@ assert(get({ akce: 'stav', cas: '2026-12-09T18:00' }).otevreno, 'výjimka okna u
 g('Výběhy', 207, 3).v = 'zrušen';
 assert(/zrušený/.test(get({ akce: 'stav', cas: '2026-12-09T17:10' }).zprava), 'zrušený výběh');
 assert(get({ akce: 'nic' }).kod === 'neznama_akce' && post(null).ok === false, 'neznámá akce / prázdný POST');
+
+/* ---------- oslovení a rod ---------- */
+(function () {
+  var o = j => run('osloveni_(' + JSON.stringify(j) + ')'), pr = {
+    'Zuzana Bajgarová': 'Zuzano', 'Jana Nováková': 'Jano', 'Marie Svobodová': 'Marie', 'Dagmar Krejčí': 'Dagmar',
+    'Petr Novák': 'Petře', 'Tomáš Dvořák': 'Tomáši', 'Marek Horák': 'Marku', 'Zdeněk Malý': 'Zdeňku', 'Luděk Černý': 'Luďku',
+    'Pavel Veselý': 'Pavle', 'Karel Kučera': 'Karle', 'Daniel Pokorný': 'Danieli', 'Jan Procházka': 'Jane',
+    'Martin Král': 'Martine', 'Vojtěch Beneš': 'Vojtěchu', 'Dominik Fiala': 'Dominiku', 'Ondřej Sedláček': 'Ondřeji',
+    'Jiří Doležal': 'Jiří', 'Igor Zeman': 'Igore', 'Michal Kolář': 'Michale', 'Radek Navrátil': 'Radku', 'Lukáš Čermák': 'Lukáši'
+  };
+  Object.keys(pr).forEach(function (j) { assert(o(j) === pr[j], 'oslovení ' + j + ' → ' + o(j)); });
+  assert(run('podleRodu_("Zuzana Bajgarová", "zapsaný", "zapsaná")') === 'zapsaná', 'rod žena');
+  assert(run('podleRodu_("Petr Novák", "zapsaný", "zapsaná")') === 'zapsaný', 'rod muž');
+  assert(run('podleRodu_("Jiří Doležal", "zapsaný", "zapsaná")') === 'zapsaný', 'rod Jiří');
+  assert(run('podleRodu_("Nikola Smith", "zapsaný", "zapsaná")') === 'zapsaný/á', 'rod nevím');
+})();
