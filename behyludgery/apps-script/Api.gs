@@ -14,6 +14,7 @@
  *      + "dodatecne":true – zapomenutý zápis po skončení okna (týž den do půlnoci)
  * GET  ?akce=moje&clen=M001              – moje poslední účasti a km (Kilometry.gs)
  * GET  ?akce=zebricek                    – žebříčky a klubové statistiky (Statistiky.gs)
+ * GET  ?akce=cesta                       – km klubu v sezóně pro virtuální cestu
  * POST {"akce":"km","clen":"M001","ucast":"U00012","km":9.4} – skutečné km (do 7 dní)
  *
  * Skutečný zápis jde jen přes POST a jen v časovém okně. Server kontroluje vše
@@ -30,6 +31,7 @@ function doGet(e) {
     if (p.akce === 'clenove') return json_({ ok: true, clenove: seznamClenu_() });
     if (p.akce === 'moje') return json_(mojeUcasti_(p.clen, casZParametru_(p)));
     if (p.akce === 'zebricek') return json_(zebricek_(p.cas ? casZParametru_(p) : null));
+    if (p.akce === 'cesta') return json_(cesta_(p.cas ? casZParametru_(p) : null));
     if (p.akce === 'profil') return json_(profil_(p.clen, casZParametru_(p)));
     if (p.akce === 'vybehy') return json_(prehledVybehu_(p.cas ? casZParametru_(p) : null));
     if (p.akce === 'vybeh') return json_(detailVybehu_(+p.cislo, casZParametru_(p)));
@@ -84,6 +86,10 @@ function zpracovat_(p, test) {
       var host = pripravitHosta_(p.jmeno, aktivita, stav, test);
       if (!host.ok) return host;
       clen = host.clen;
+      if (clen.novy && p.pozval) {   // kdo hosta přivedl – jen existující veřejný člen
+        var kdo = najitClena_(String(p.pozval).trim());
+        if (kdo && kdo.id !== clen.id && (kdo.stav === 'člen' || kdo.stav === 'host_schválen')) clen.pozval = kdo.id;
+      }
     } else {
       clen = najitClena_(String(p.clen || '').trim());
       if (!clen) return { ok: false, kod: 'neznamy_clen', zprava: 'Tohle jméno v seznamu není. Vyber ho znovu, nebo se zapiš jako nový účastník.' };
@@ -288,6 +294,7 @@ function ulozitHosta_(clen) {
   var r = SCHEMA.clenove.sloupce.map(function () { return ''; });
   r[c.id] = clen.id; r[c.jmeno] = clen.jmeno; r[c.aktivita] = clen.aktivita; r[c.stav] = 'host_čeká';
   r[c.aktivni] = true; r[c.fotka_skryta] = false; r[c.pridano] = new Date(); r[c.poznamka] = 'Zapsal/a se sám/sama přes QR';
+  if (clen.pozval) r[c.pozval] = clen.pozval;
   list.getRange(posledniRadek_(list) + 1, 1, 1, r.length).setValues([r]);
   CacheService.getScriptCache().remove(CACHE_CLENOVE);
 }

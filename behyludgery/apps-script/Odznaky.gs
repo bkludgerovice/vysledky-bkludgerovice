@@ -89,6 +89,7 @@ function spocitatHodnoceni_(d) {
         if (o.typ === 'účasti') ok = (o.aktivita === 'celkem' ? s.n['běh'] + s.n.NW : s.n[o.aktivita] || 0) >= h;
         else if (o.typ === 'km') ok = (o.aktivita === 'celkem' ? s.km['běh'] + s.km.NW : s.km[o.aktivita] || 0) >= h;
         else if (o.typ === 'série') ok = s.serie >= h;
+        else if (o.kod === 'prvni') ok = true;
         else if (o.kod === 'zimni') ok = zima !== null && s.zimy[zima] >= (h || 8);
         else if (o.kod === 'jubilejni') ok = cislo % (h || 50) === 0;
         else if (o.kod === 'partak') ok = Object.keys(s.lide).length >= (h || 25);

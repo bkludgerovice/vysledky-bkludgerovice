@@ -12,7 +12,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 4 | Stránka zápisu | ✅ hotovo, vyzkoušeno ve zkušebním režimu |
 | 5 | Testovací nasazení, kontrola stávajícího webu, QR kód | ✅ nasazeno 3. 12. 2026, web zkontrolován, QR ověřen |
 | 6 | Pilot 1–2 středy | |
-| 7 | Hosté – upozornění, schválení, sloučení | |
+| 7 | Hosté – upozornění, schválení, sloučení, „kdo tě přivedl“, odznak První výběh, žebříček nováčků | ✅ hotovo, čeká na nasazení |
 | 8 | Kilometry – připomínka a formulář, zapomenutý zápis, večerní přepočet | ✅ nasazeno 3. 12. 2026 |
 | 9 | Žebříčky a statistiky | ✅ nasazeno 3. 12. 2026 |
 | 10 | Body, úrovně, odznaky | ✅ nasazeno 3. 12. 2026 (počty z fotek 2024–2026 doplněny) |
@@ -20,6 +20,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 12 | Fotky z výběhů | ✅ náhledy u účastí a v galerii (nahrávání vlastních fotek členy zatím ne) |
 | 12a | „Najdi se na fotce“ – členové si doplní historické účasti | ✅ hotovo, čeká na nasazení |
 | 12b | Režim trenéra – admin připíše/odebere kohokoli u fotky, i fotografa (+1) | ✅ hotovo, čeká na nasazení |
+| 12c | Virtuální cesta klubu (mapa, zastávky, oslava) + graf km letos vs. minulé roky | ✅ hotovo, čeká na nasazení |
 | 13 | Sdílení obrázků | ✅ hotovo, čeká na nasazení |
 | 14 | PWA | ✅ hotovo, čeká na nasazení |
 | 15 | Strava | |
@@ -230,6 +231,26 @@ Počítá se vše z existujících účastí (i zpětně za 2023–2026), nic se
 2. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
 3. V tabulce F5 → menu **#BehyLudgery → Vyzkoušet fotky na webu**. Poprvé se Google zeptá na nové oprávnění (*připojení k externí službě* – náhledy fotek z Drivu) → Povolit. Má se ukázat „Náhled fotky výběhu č. … funguje“.
 4. Pak se nahrají stránky na web (sloučení do `main`).
+
+## Fáze 7 – hosté
+
+- Kdo není v seznamu, klepne na stránce zápisu na „nový účastník“, napíše celé jméno a může vybrat, **kdo ho přivedl** (uloží se do sloupce *Pozval (ID)* → odznak 📣 Přiveď parťáka, až má host 3 účasti).
+- Host se hned zapíše (Stav `host_čeká`), adminovi přijde e-mail. V žebříčku je **až po schválení**.
+- **Schválení:** menu **#BehyLudgery → Schválit čekající hosty** ukáže jména a schválí všechny najednou. Duplicitu (člověk už v seznamu je) nejdřív slouč: *Sloučit do ID* = jeho ID, Stav = `sloučen`.
+- Nováčci: odznak 🌱 **První výběh** (5 bodů), v žebříčku štítek „nově“ a přepínač **🌱 Nováčci** (jen ti, kdo v sezóně přišli poprvé).
+
+## Fáze 12c – virtuální cesta a graf km
+
+- Klubové km sezóny posouvají běžce po mapě. Trasa podle Nastavení `klubova_cesta`: **maratony** (výchozí – Košice, Vídeň, Praha, Berlín … Řím, Marathón → Athény, 7 126 km), `evropa` (okruh Evropou, 7 053 km), `afrika` (na Kilimandžáro, 8 053 km). `klubova_cesta_od` = od které sezóny se počítá (2027); do té doby web ukazuje start.
+- Žebříček: karta s mapou, zajímavostí o poslední zastávce a seznamem zastávek. Stránka zápisu: malá mapa a při dosažení nové zastávky oslava se sdílením (jednou na telefonu).
+- Mapy jsou předpočítané soubory `cesta-<id>.json` (obrysy zemí Natural Earth, public domain). Novou trasu přidá Claude skriptem – stačí říct města.
+- **Osobní cesta „Republikou z Ludgeřovic“** (1 163 km – všechna krajská města, Lysá hora, Sněžka, Praděd): v profilu mapa s avatarem člověka, počítají se jeho km za celou dobu, po objetí republiky jede další kolo. Na stránce zápisu po středě oslava „📍 Tvoje cesta republikou: …“, když dorazí do další zastávky. Sdílený obrázek z profilu.
+- Graf **Společné kilometry**: průběžný součet km klubu po středách, letos červeně, minulé roky šedě, nahoře „o kolik jsme před/za loňskem“.
+
+### Nasazení fází 7 a 12c
+1. Apps Script: nahraď **Api**, **Setup**, **Statistiky**, **Odznaky** → uložit → **Nová verze**.
+2. V tabulce F5 → **#BehyLudgery → Založit / opravit strukturu** (doplní odznak První výběh a řádky `klubova_cesta`, `klubova_cesta_od` do Nastavení).
+3. Nahrát web.
 
 ## Fáze 12b – režim trenéra
 

@@ -129,6 +129,13 @@ label.popis{display:block;font-weight:600;margin-bottom:6px}
 .oslava button{margin-left:auto;border:0;background:var(--red);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;font:inherit;font-weight:700;font-size:14px}
 .souhrn{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .souhrn span{background:var(--soft);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px}
+.cestaKarta .stav{font-weight:600;margin:0 0 10px}
+.cestaKarta .stav b{color:var(--red)}
+.cestaKarta .mapa{margin:0 -4px 8px}
+.cestaKarta .etapa{margin:0 0 12px;padding:12px;border-radius:14px;background:var(--soft)}
+.cestaKarta .etapa p{margin:0 0 6px}
+.cestaKarta .etapa .velka{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;line-height:1.1}
+.cestaKarta .etapa button{border:0;background:var(--red);color:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;min-height:40px}
 .hod{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .hod .lvl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700}
 .hod .lvl b{font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--red-deep);text-transform:uppercase;letter-spacing:.02em}
@@ -143,6 +150,8 @@ label.popis{display:block;font-weight:600;margin-bottom:6px}
 .blizko .bar{margin:0;height:6px}
 .oslava{margin:14px 0 4px;padding:12px;border-radius:14px;background:var(--soft);text-align:left}
 .oslava p{margin:0 0 6px;font-weight:700}
+.cestaOslava div{display:block;font-size:15px;margin:0 0 8px}
+.cestaOslava a{font-weight:700;color:var(--red-deep)}
 .oslava div{display:flex;gap:10px;align-items:center;margin-top:6px;font-size:15px}
 .oslava div span{font-size:28px;line-height:1}
 @media (prefers-reduced-motion:no-preference){.oslava{animation:pop .5s ease-out}@keyframes pop{0%{transform:scale(.9);opacity:0}70%{transform:scale(1.03)}to{transform:none;opacity:1}}}
@@ -156,6 +165,8 @@ footer a{color:inherit}
 <link rel="apple-touch-icon" href="../ikona-192.png">
 <script src="../config.js"></script>
 <script src="../spolecne.js"></script>
+<script src="../cesta.js"></script>
+<link rel="stylesheet" href="../cesta.css">
 </head>
 <body>
 <header class="shield">
@@ -218,6 +229,9 @@ footer a{color:inherit}
       <input id="hostJmeno" class="pole" type="text" autocomplete="name" autocapitalize="words" maxlength="60" placeholder="např. Jana Nováková" required>
       <p class="muted" style="font-size:15px;margin-top:6px">Celé jméno, žádnou přezdívku – podle něj tě najdeme v žebříčku.</p>
       <fieldset class="aktivita" id="hostAktivita"></fieldset>
+      <label class="popis" for="hostPozval">Kdo tě k nám přivedl? <span class="muted" style="font-weight:400">(nepovinné)</span></label>
+      <select id="hostPozval" class="pole"><option value="">Nikdo, přišel/přišla jsem sám/sama</option></select>
+      <p class="muted" style="font-size:15px;margin-top:6px">Kdo tě přivedl, dostane odznak 📣 Přiveď parťáka, až budeš mít 3 účasti.</p>
       <label class="zapamatovat"><input type="checkbox" id="hostPamatovat" checked> Zapamatovat si mě na tomto telefonu</label>
       <button class="hlavni" id="btnHost" type="submit">Jsem tady</button>
       <div id="hostHlaska"></div>
@@ -233,8 +247,18 @@ footer a{color:inherit}
     <p class="cislo" id="hotovoCislo"></p>
     <p class="muted" id="hotovoKm"></p>
     <div class="oslava" id="oslava" hidden aria-live="polite"></div>
+    <div class="oslava cestaOslava" id="cestaOslava" hidden aria-live="polite"></div>
     <button class="vedlejsi" id="btnZpetDomu" type="button" hidden>Hotovo – moje kilometry</button>
     <button class="vedlejsi" id="btnDalsi" type="button">Zapsat někoho dalšího</button>
+  </section>
+  <!-- Virtuální cesta klubu -->
+  <section id="vCesta" class="card cestaKarta" hidden aria-live="polite">
+    <p class="vybeh">Klub na cestě <span id="cRok"></span></p>
+    <h2 id="cNazev"></h2>
+    <div class="etapa" id="cEtapa" hidden></div>
+    <p class="stav" id="cStav"></p>
+    <div class="mapa" id="cMapa"></div>
+    <p class="odkazy"><a href="../#cesta">Celá cesta a zastávky →</a></p>
   </section>
 </main>
 
@@ -352,6 +376,9 @@ footer a{color:inherit}
     $('hostJmeno').value = $('hledat').value.trim().indexOf(' ') > 0 ? $('hledat').value.trim() : '';
     $('hostPamatovat').checked = !jinyClovek;
     vykreslitAktivitu($('hostAktivita'), 'aktHost', 'běh', stav ? stav.nw : false);
+    var sel = $('hostPozval'), pr = sel.value; while (sel.options.length > 1) sel.remove(1);
+    (clenove || []).slice().sort(function (a, b) { return a.jmeno.localeCompare(b.jmeno, 'cs'); }).forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.jmeno; sel.appendChild(o); });
+    sel.value = pr;
     hlaska('hostHlaska', '');
     ukaz('vHost');
     setTimeout(function () { $('hostJmeno').focus(); }, 50);
@@ -428,7 +455,7 @@ footer a{color:inherit}
     $('hotovoKm').textContent = !uz && o.km ? 'Kilometry zatím odhadem ≈ ' + String(o.km).replace('.', ',') + ' km. Po doběhu sem znovu zajdi (nebo naskenuj QR) a doplň skutečné.' : '';
     $('btnZpetDomu').hidden = !ja || jinyClovek;
     if (o.novyHost) $('hotovoKm').textContent += (o.km ? ' ' : '') + 'Vítej poprvé! Trenér tvé jméno ještě potvrdí.';
-    $('oslava').hidden = true;
+    $('oslava').hidden = true; $('cestaOslava').hidden = true;
     ukaz('vHotovo');
     if (!o.test && o.clen && o.clen.id) setTimeout(function () { nacistOslavu(o.clen.id); }, 1500);
     if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
@@ -460,7 +487,7 @@ footer a{color:inherit}
     e.preventDefault();
     var jmeno = $('hostJmeno').value.replace(/\s+/g, ' ').trim();
     if (jmeno.split(' ').length < 2) { hlaska('hostHlaska', 'Napiš prosím jméno i příjmení (např. Jana Nováková).'); return; }
-    zapsat({ akce: 'host', jmeno: jmeno, aktivita: vybranaAktivita($('hostAktivita')) }, 'hostHlaska', $('hostPamatovat').checked);
+    zapsat({ akce: 'host', jmeno: jmeno, aktivita: vybranaAktivita($('hostAktivita')), pozval: $('hostPozval').value }, 'hostHlaska', $('hostPamatovat').checked);
   });
   $('btnDalsi').addEventListener('click', function () { zobrazVyber(true); });
   $('btnZpetDomu').addEventListener('click', function () { jinyClovek = false; kdo = ja; zobrazZnameho(); });
@@ -472,7 +499,7 @@ footer a{color:inherit}
     if (!id || jinyClovek) return;
     apiGet('moje', '&clen=' + encodeURIComponent(id)).then(function (o) {
       if (!o || !o.ok || !kdo || kdo.id !== id) return;
-      moje = o; zobrazKm(); nastavTlacitka();
+      moje = o; zobrazKm(); nastavTlacitka(); osobniCesta(o, false);
     }).catch(function () {});
   }
   function zobrazKm() {
@@ -559,6 +586,7 @@ footer a{color:inherit}
       if (!o || !o.ok || !o.hodnoceni || $('vHotovo').hidden) return;
       if (ja && ja.id === id) moje = o;
       var nove = o.hodnoceni.dnes || [], box = $('oslava');
+      osobniCesta(o, true);
       if (!nove.length) return;
       box.innerHTML = '';
       var p = document.createElement('p');
@@ -580,6 +608,26 @@ footer a{color:inherit}
       box.hidden = false;
     }).catch(function () {});
   }
+  /* osobní cesta republikou: po zápisu oslava, když člověk dorazil do další zastávky */
+  var republika = null;
+  function osobniCesta(o, ukazat) {
+    if (!o || !o.souhrn || !o.clen || !window.BEHY || !BEHY.stavCesty) return;
+    (republika ? Promise.resolve(republika) : fetch('../cesta-republika.json').then(function (r) { return r.json(); })).then(function (d) {
+      republika = d;
+      var km = +o.souhrn.km || 0, kolo = Math.floor(km / d.delka) + 1, s = BEHY.stavCesty(d, km - (kolo - 1) * d.delka);
+      var klic = 'behy-moje-cesta-' + o.clen.id, ted = (kolo - 1) * 100 + s.index, minule = nacist(klic);
+      if (!ukazat) { if (minule === null) ulozit(klic, ted); return; }   // tiché načtení si jen poprvé uloží výchozí stav
+      if (minule === null || ted <= minule || $('vHotovo').hidden) { ulozit(klic, ted); return; }
+      ulozit(klic, ted);
+      var box = $('cestaOslava'); box.innerHTML = '';
+      var p = document.createElement('p'), z = s.posledni;
+      p.textContent = s.index === 0 ? '🏅 Objel/a jsi celou republiku! Začíná ' + kolo + '. kolo.' : '📍 Tvoje cesta republikou: ' + z[0] + '!';
+      box.appendChild(p);
+      if (s.index > 0 && z[4]) { var q = document.createElement('div'); q.textContent = z[4] + (s.dalsi ? ' Další zastávka ' + s.dalsi[0] + ' za ' + s.doDalsi + ' km.' : ''); box.appendChild(q); }
+      var a = document.createElement('a'); a.href = '../profil/?id=' + encodeURIComponent(o.clen.id); a.textContent = 'Moje mapa →'; box.appendChild(a);
+      box.hidden = false;
+    }).catch(function () {});
+  }
   function podleRodu(rod, m, z) { return rod === 'z' ? z : rod === 'm' ? m : m + '/a'; }
   function ulozitKm(u, f, r) {
     var inp = f.querySelector('input'), btn = f.querySelector('button');
@@ -598,6 +646,43 @@ footer a{color:inherit}
       if (novy) { var p = document.createElement('div'); p.className = 'kmok'; p.textContent = '✓ ' + o.zprava; novy.appendChild(p); }
       setTimeout(nacistMoje, 4000);   // souhrn km se dopočítá na serveru
     }).catch(function () { btn.disabled = false; btn.textContent = 'Uložit'; zprava('kmchyba', 'Nepodařilo se spojit se serverem. Zkus to znovu.'); });
+  }
+
+  /* ---------- virtuální cesta klubu ---------- */
+  var KLIC_CESTA = 'behy-cesta';
+  function nacistCestu() {
+    apiGet('cesta').then(function (o) {
+      if (!o || !o.ok || !o.cesta) return;
+      return fetch('../cesta-' + o.cesta.id + '.json').then(function (r) { return r.json(); }).then(function (data) {
+        var pred = o.rok < o.cesta.od, s = BEHY.cesta($('cMapa'), data, o.km || 0);
+        $('vCesta').hidden = false;
+        $('cRok').textContent = pred ? o.cesta.od : o.rok;
+        $('cNazev').textContent = data.nazev;
+        var st = $('cStav'); st.innerHTML = '';
+        var fk = function (x) { return Math.round(x).toLocaleString('cs-CZ'); };
+        if (pred) st.textContent = 'Vyrážíme první středu sezóny ' + o.cesta.od + '. Každý tvůj kilometr posune klub po mapě.';
+        else if (s.hotovo) st.innerHTML = '<b>🏁 Cíl! Klub ušel celou cestu.</b>';
+        else {
+          st.appendChild(document.createTextNode('Společně ' + fk(s.km) + ' km · do zastávky ' + s.dalsi[0] + ' zbývá '));
+          var b = document.createElement('b'); b.textContent = fk(s.doDalsi) + ' km'; st.appendChild(b);
+        }
+        // oslava nové zastávky – jednou na telefonu
+        var minule = nacist(KLIC_CESTA), klic = data.id + '-' + o.rok;
+        if (!pred && s.index > 0 && minule && minule.k === klic && s.index > minule.i) ukazatEtapu(data, s, fk);
+        if (!pred) ulozit(KLIC_CESTA, { k: klic, i: s.index });
+      });
+    }).catch(function () {});
+  }
+  function ukazatEtapu(data, s, fk) {
+    var z = s.posledni, box = $('cEtapa'); box.innerHTML = '';
+    var p = document.createElement('p'); p.className = 'velka'; p.textContent = (s.hotovo ? '🏁 Cíl: ' : '🎉 Klub doběhl do zastávky ') + z[0] + '!'; box.appendChild(p);
+    if (z[4]) { var q = document.createElement('p'); q.textContent = z[4]; box.appendChild(q); }
+    if (window.BEHY && BEHY.sdilet) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Sdílet';
+      b.addEventListener('click', function () { BEHY.sdilet({ ikona: s.hotovo ? '🏁' : '📍', velke: z[0], nadpis: data.nazev, radky: [z[4] || '', 'Společně už ' + fk(z[1]) + ' km'], soubor: 'cesta-' + z[0], text: 'Klub doběhl do zastávky ' + z[0] + ' – ' + data.nazev + ' #BehyLudgery' }); });
+      box.appendChild(b);
+    }
+    box.hidden = false;
   }
 
   /* ---------- načtení ---------- */
@@ -625,6 +710,7 @@ footer a{color:inherit}
   nastavTlacitka();
   nacistStav();
   nacistClenyZnovu();
+  nacistCestu();
   // zavřené okno se samo otevře – stav se obnovuje každou minutu a při návratu do aplikace
   setInterval(function () { if (!document.hidden && !odesilam) nacistStav(); }, 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) nacistStav(); });

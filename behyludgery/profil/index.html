@@ -14,7 +14,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../spolecne.css">
+<link rel="stylesheet" href="../cesta.css">
 <style>
+.mojeCesta .cStav{font-size:17px;font-weight:600;margin:0 0 4px}
+.mojeCesta .cStav b{color:var(--red)}
+.mojeCesta .cZaj{font-size:15px;color:var(--muted);margin:0 0 10px}
+.mojeCesta .cMapa{margin:0 -4px 8px}
+.mojeCesta .tl{margin-top:12px}
+.cEtapy summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.cEtapy ol{list-style:none;margin:0;padding:0;columns:2;column-gap:16px;font-size:15px}
+.cEtapy li{padding:3px 0;break-inside:avoid;color:var(--muted)}
+.cEtapy li.ok{color:var(--ink);font-weight:700}
+.cEtapy li.dalsi{color:var(--red);font-weight:700}
 .hero{display:flex;gap:16px;align-items:center}
 .hero h2{margin:0;font-size:34px}
 .hero .uroven{font-family:var(--display);font-weight:800;font-size:20px;color:var(--red-deep);text-transform:uppercase;letter-spacing:.02em}
@@ -53,6 +64,7 @@ td.r,th.r{text-align:right}
 </style>
 <script src="../config.js"></script>
 <script src="../spolecne.js"></script>
+<script src="../cesta.js"></script>
 </head>
 <body>
 <header class="shield">
@@ -99,6 +111,18 @@ td.r,th.r{text-align:right}
       <div><b class="num" id="tSerie"></b><span>🔥 v řadě teď</span></div>
       <div><b class="num" id="tNejdelsi"></b><span>nejdelší série</span></div>
     </div>
+
+    <section class="card mojeCesta" id="sCesta" hidden>
+      <p class="kicker" id="cKicker">Moje cesta</p>
+      <h2 id="cNazev"></h2>
+      <p class="cStav" id="cStav"></p>
+      <p class="cZaj" id="cZaj"></p>
+      <div class="cMapa" id="cMapa"></div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="cPruh"><i></i></div>
+      <p class="muted" id="cPopis" style="font-size:14px;margin:8px 0 0"></p>
+      <button class="tl" type="button" id="btnCestaSdilet">Sdílet mou cestu</button>
+      <details class="cEtapy"><summary>Zastávky na cestě</summary><ol id="cEtapy"></ol></details>
+    </section>
 
     <section class="card" id="sOdznaky" hidden>
       <p class="kicker">Odznaky</p>
@@ -156,6 +180,44 @@ td.r,th.r{text-align:right}
 
   function chyba(t) { $('nacitani').hidden = true; $('chyba').hidden = false; $('chybaText').textContent = t; }
 
+  /* ---------- osobní cesta republikou (km za celou dobu, po objetí další kolo) ---------- */
+  function vykreslitCestu() {
+    fetch('../cesta-republika.json').then(function (r) { return r.json(); }).then(function (d) {
+      var c = P.clen, km = +P.celkem.km || 0, kolo = Math.floor(km / d.delka) + 1, kmKola = km - (kolo - 1) * d.delka;
+      var s = BEHY.cesta($('cMapa'), d, kmKola, { avatar: { jmeno: c.jmeno, kod: c.avatar } });
+      $('sCesta').hidden = false;
+      $('cKicker').textContent = kolo > 1 ? 'Moje cesta · ' + kolo + '. kolo' : 'Moje cesta';
+      $('cNazev').textContent = d.nazev;
+      var st = $('cStav'); st.innerHTML = '';
+      var b = function (t) { var e = document.createElement('b'); e.textContent = t; return e; };
+      if (km <= 0) st.textContent = 'Zatím na startu – první středa a jsi v Ostravě!';
+      else {
+        if (s.index > 0) { st.appendChild(b('✓ ' + s.posledni[0])); st.appendChild(document.createTextNode(' · ')); }
+        if (s.dalsi) { st.appendChild(document.createTextNode('další ' + s.dalsi[0] + ' za ')); st.appendChild(b(B.fmt(s.doDalsi, 0) + ' km')); }
+      }
+      var zaj = s.index > 0 ? s.posledni : d.zastavky[0];
+      $('cZaj').textContent = zaj[4] ? '📍 ' + zaj[0] + ': ' + zaj[4] : '';
+      var pct = Math.floor(s.procent);
+      $('cPruh').setAttribute('aria-valuenow', pct);
+      requestAnimationFrame(function () { $('cPruh').firstChild.style.width = Math.max(2, pct) + '%'; });
+      $('cPopis').textContent = B.fmt(Math.round(kmKola), 0) + ' z ' + B.fmt(d.delka, 0) + ' km ' + (kolo > 1 ? 'v ' + kolo + '. kole' : 'prvního kola') +
+        ' · celkem ' + B.fmt(Math.round(km), 0) + ' km na #BehyLudgery' + (P.celkem.kmOdhad ? ' (z historie odhadem)' : '') + '. Vzdálenosti vzdušnou čarou.';
+      var ol = $('cEtapy'); ol.innerHTML = '';
+      d.zastavky.forEach(function (z, i) {
+        if (!i) return;
+        var li = document.createElement('li'); li.className = z[1] <= kmKola ? 'ok' : i === s.index + 1 ? 'dalsi' : '';
+        li.textContent = (z[1] <= kmKola ? '✓ ' : '') + z[0] + ' – ' + B.fmt(z[1], 0) + ' km';
+        ol.appendChild(li);
+      });
+      $('btnCestaSdilet').onclick = function () {
+        var kde = s.index > 0 ? s.posledni[0] : 'Ludgeřovice';
+        B.sdilet({ ikona: kolo > 1 ? '🏅' : '📍', velke: kde, nadpis: 'Moje cesta republikou',
+          radky: [B.fmt(Math.round(km), 0) + ' km na středečních výbězích' + (kolo > 1 ? ' · ' + (kolo - 1) + '× kolem republiky' : ''), s.dalsi ? 'Další zastávka: ' + s.dalsi[0] : ''],
+          jmeno: c.jmeno, avatar: c.avatar, soubor: 'moje-cesta', text: 'Moje cesta republikou s #BehyLudgery – ' + kde + ' 📍' });
+      };
+    }).catch(function () {});
+  }
+
   function vykreslit() {
     var c = P.clen, jeJa = ja && ja.id === c.id;
     document.title = c.jmeno + ' – #BehyLudgery';
@@ -172,6 +234,7 @@ td.r,th.r{text-align:right}
     } else { $('urovenBar').firstChild.style.width = '100%'; $('urovenText').textContent = 'Nejvyšší úroveň – klobouk dolů!'; }
     $('btnAvatar').hidden = !jeJa;
 
+    vykreslitCestu();
     $('tUcasti').textContent = P.celkem.n; $('tUcastiS').textContent = B.slovo(P.celkem.n, 'účast', 'účasti', 'účastí');
     $('tKm').textContent = (P.celkem.kmOdhad >= P.celkem.km && P.celkem.km ? '≈ ' : '') + B.fmt(P.celkem.km, 0);
     $('tKmS').textContent = P.celkem.kmOdhad > 0 && P.celkem.kmOdhad < P.celkem.km ? 'km, z toho ≈ ' + B.fmt(P.celkem.kmOdhad, 0) : 'km';

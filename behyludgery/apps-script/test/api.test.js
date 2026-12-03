@@ -52,9 +52,14 @@ assert(r.ok && g('Účasti', 3, 4).v === 'NW' && g('Účasti', 3, 5).v === 6, 'N
 assert(post({ akce: 'host', jmeno: 'Jana', aktivita: 'běh' }).kod === 'jmeno', 'host: jen křestní jméno odmítne');
 assert(post({ akce: 'host', jmeno: 'J. N', aktivita: 'běh' }).kod === 'jmeno', 'host: zkratky odmítne');
 get({ akce: 'clenove' }); // naplní cache
-r = post({ akce: 'host', jmeno: '  jana   nová ', aktivita: 'běh' });
+r = post({ akce: 'host', jmeno: '  jana   nová ', aktivita: 'běh', pozval: 'M002' });
 assert(r.ok && r.novyHost && r.clen.id === 'H001' && r.clen.jmeno === 'Jana Nová', 'nový host H001 „Jana Nová“');
 assert(g('Členové', 6, 1).v === 'H001' && g('Členové', 6, 5).v === 'host_čeká' && g('Účasti', 4, 3).v === 'H001', 'host uložen a zapsán');
+assert(g('Členové', 6, 12).v === 'M002', 'u hosta uloženo, kdo ho přivedl');
+run('SpreadsheetApp.getUi = function () { return { ButtonSet: { YES_NO: 1 }, Button: { YES: 1 }, alert: function (t, m) { globalThis.UI = (globalThis.UI || []).concat([String(t) + String(m || "")]); return 1; } }; }');
+run('schvalitHosty()');
+assert(g('Členové', 6, 5).v === 'host_schválen' && /Jana Nová/.test(run('UI[0]')), 'menu Schválit čekající hosty – ukáže jména a schválí');
+g('Členové', 6, 5).v = 'host_čeká';
 assert(maily.length === 1 && maily[0][0] === 'admin@example.org' && /Jana Nová/.test(maily[0][1]), 'e-mail adminovi');
 assert(get({ akce: 'clenove' }).clenove.some(c => c.id === 'H001'), 'host hned v seznamu (cache smazána)');
 r = post({ akce: 'host', jmeno: 'Nova Jana', aktivita: 'běh' });
