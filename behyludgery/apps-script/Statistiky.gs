@@ -158,6 +158,7 @@ function spocitatZebricek_(ted) {
     vyzva: nast.klubova_vyzva_km ? { nazev: nast.klubova_vyzva_nazev || 'Klubová výzva', km: +String(nast.klubova_vyzva_km).replace(/\s/g, '') || 0 } : null,
     cesta: nastaveniCesty_(nast),
     losovaniMin: +nast.losovani_min_ucasti || 0,
+    losovani: vylosovani_(d),
     odznaky: katalogOdznaku_(hod.odznaky),
     urovne: hod.urovne,
     odmeny: odmeny

@@ -24,7 +24,8 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 12d | Fotky od členů (nahrání, schválení trenérem, galerie) | ✅ hotovo, čeká na nasazení |
 | 13 | Sdílení obrázků | ✅ hotovo, čeká na nasazení |
 | 14 | PWA | ✅ hotovo, čeká na nasazení |
-| 15 | Strava | |
+| 12e | Stránka Soukromí + losování o sezónní cenu | ✅ hotovo, čeká na nasazení |
+| 15 | Strava | ⏸ odloženo – API Stravy je jen pro předplatitele (rozepsáno v `Strava.gs`, nezapojeno) |
 | 16 | Spuštění pro všechny | |
 
 ## Fáze 1 – založení Google Sheetu
@@ -275,6 +276,15 @@ Admin může na stránce „Najdi se na fotce“ připsat k výběhu kohokoli (t
 1. Apps Script: nahraď **Api**, **Profil**, **Statistiky**, **Setup**, přidej nový soubor **FotkyClenu** → uložit → **Nová verze**.
 2. Nahraď i **Setup**. V tabulce F5 → **#BehyLudgery → Vyzkoušet fotky od členů**: založí složku na Drivu a ověří zápis. (Oprávnění k Drivu skript má už od fáze 11, takže se Google většinou nic neptá.)
 3. Nahrát web.
+
+## Soukromí a losování
+
+- **Soukromí** `/behyludgery/soukromi/`: krátká informace pro členy – co je veřejné, co nikdy, co se ukládá, kde a jak o smazání požádat. Odkaz je v patičce všech stránek.
+- **Losování o sezónní cenu:** menu **#BehyLudgery → Vylosovat výherce sezóny** → napiš rok (prázdné = letošní). Ukáže, kdo je v osudí (veřejní členové a schválení hosté s aspoň `losovani_min_ucasti` účastmi v sezóně), po potvrzení náhodně vybere jednoho. Výsledek se uloží do vlastností skriptu (`losovani_<rok>`) a v žebříčku se u dané sezóny ukáže „🎉 Vylosováno: …“. Losovat jde znovu (předchozí výsledek se přepíše).
+
+### Nasazení
+1. Apps Script: nahraď **Setup**, **Statistiky**, přidej nový soubor **Losovani** → uložit → **Nová verze**.
+2. Nahrát web.
 
 ## Počty lidí z fotek (2024–2026)
 

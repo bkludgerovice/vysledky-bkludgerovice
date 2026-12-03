@@ -27,6 +27,7 @@ function onOpen() {
     .addItem('Vyzkoušet fotky od členů', 'vyzkousetFotkyClenu')
     .addSeparator()
     .addItem('Schválit čekající hosty', 'schvalitHosty')
+    .addItem('Vylosovat výherce sezóny', 'vylosovatVyherce')
     .addItem('Zapnout režim trenéra (nový klíč)', 'zapnoutRezimTrenera')
     .addItem('Vypnout režim trenéra', 'vypnoutRezimTrenera')
     .addToUi();

@@ -1,7 +1,7 @@
 // Test Fáze 9 (žebříčky, série, klubové statistiky) bez Googlu.
 // Spuštění z kořene repozitáře: TZ=Europe/Prague node behyludgery/apps-script/test/statistiky.test.js
 const nacist = require('./mock.js');
-const M = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs', 'FotkyClenu.gs']);
+const M = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs', 'FotkyClenu.gs', 'Losovani.gs']);
 const { ss, run, g } = M;
 const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1; } else console.log('ok  ', m); };
 const get = p => JSON.parse(run('doGet(' + JSON.stringify({ parameter: p }) + ')').text);
@@ -52,3 +52,20 @@ assert(c.ok && c.km === 0 && c.rok === 2026 && !JSON.stringify(c).includes('lide
 run('nacistNastaveni = (function (f) { return function () { var o = f(); o.klubova_cesta_od = "2026"; return o; }; })(nacistNastaveni)');
 c = get({ akce: 'cesta', cas: '2026-12-10T09:00' });
 assert(c.km === z.klub.roky[2026].km && c.km > 0, 'cesta od 2026: km klubu v sezóně = ' + c.km);
+
+/* losování o sezónní cenu */
+run('nacistNastaveni = (function (f) { return function () { var o = f(); o.losovani_min_ucasti = "2"; return o; }; })(nacistNastaveni)');
+let kand = run('kandidatiLosovani_(2026, nacistData_(new Date(2026, 11, 10)))');
+assert(kand.length === 1 && kand[0].id === 'M001' && kand[0].n === 5, 'losování 2026 (min 2): v osudí jen Jana s 5 účastmi – ' + JSON.stringify(kand));
+assert(run('kandidatiLosovani_(2025, nacistData_(new Date(2026, 11, 10)))').length === 0, 'losování 2025: Petr má jen 1 účast → nikdo');
+run('nacistNastaveni = (function (f) { return function () { var o = f(); o.losovani_min_ucasti = "1"; return o; }; })(nacistNastaveni)');
+kand = run('kandidatiLosovani_(2026, nacistData_(new Date(2026, 11, 10)))');
+assert(kand.length === 2 && !kand.some(x => x.id === 'H002'), 'min 1: Jana a Petr, neschválený host ne');
+assert(run('vybratVyherce_(' + JSON.stringify(kand) + ', 0.99)').id === kand[1].id && run('vybratVyherce_(' + JSON.stringify(kand) + ', 0)').id === kand[0].id, 'výběr podle náhody');
+const vyhra = run('vybratVyherce_(' + JSON.stringify(kand) + ')');
+assert(kand.some(x => x.id === vyhra.id), 'náhodný výherce je z osudí');
+M.props.set('losovani_2026', JSON.stringify({ id: 'H001', jmeno: 'x', pocet: 2, datum: '' }));
+M.props.set('losovani_2025', JSON.stringify({ id: 'H002', jmeno: 'y', pocet: 1, datum: '' }));
+run('smazatMezipameti_()');
+z = get({ akce: 'zebricek', cas: '2026-12-10T09:00' });
+assert(z.losovani['2026'] && z.losovani['2026'].j === 'Jana Zkušební' && !z.losovani['2025'], 'žebříček: výherce přes sloučené ID, neschválený host se neukáže – ' + JSON.stringify(z.losovani));
