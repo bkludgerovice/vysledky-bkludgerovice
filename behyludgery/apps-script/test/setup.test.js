@@ -83,3 +83,5 @@ assert(g('Výběhy',2,12).v.includes('/d/a1/') && g('Výběhy',97,12).v.includes
 assert(/Dalších fotek do listu Fotky: 2/.test(t2) && /IMG_1.jpg/.test(t2),'96b a druhá 200 do Fotek, IMG vypsán');
 const t3=run('doplnitFotkyZDrive()');
 assert(/hlavních fotek do listu Výběhy: 0/.test(t3) && /Fotky: 0/.test(t3),'opakované spuštění nic nezdvojí');
+const t4=run('doplnitFotkyZDrive_(true)');
+assert(t4==='Fotky z Drivu: hlavních 0, dalších 0, bez čísla v názvu 2.','krátké hlášení pro noční přepočet: '+t4);

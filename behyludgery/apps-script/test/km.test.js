@@ -1,7 +1,7 @@
 // Test Fáze 8 (kilometry, dodatečný zápis, přepočet) bez Googlu.
 // Spuštění z kořene repozitáře: TZ=Europe/Prague node behyludgery/apps-script/test/km.test.js
 const nacist = require('./mock.js');
-const M = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs', 'FotkyClenu.gs', 'Losovani.gs']);
+const M = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs', 'FotkyClenu.gs', 'Losovani.gs', 'FotkyDrive.gs']);
 const { ss, run, g } = M;
 const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1; } else console.log('ok  ', m); };
 const get = p => JSON.parse(run('doGet(' + JSON.stringify({ parameter: p }) + ')').text);
@@ -64,6 +64,7 @@ ucast.getRange(5, 1, 1, 9).setValues([['', 205, 'M002', '', '', '', '', '', '']]
 g('Výběhy', vr, 9).v = 11;   // trasa 11 km
 g('Výběhy', vybehRadek(205), 6).v = 30;   // počet z fotky
 let z = run('prepocitatUcasti()');
+assert(/Přepočet hotový/.test(z) && /nemám přístup/.test(z), 'přepočet projde i fotky z Drivu a chyba přístupu ho nezastaví');
 assert(/Účastí upraveno: 2/.test(z) && /nová ID: 2/.test(z), 'přepočet: ' + z);
 assert(g('Účasti', 4, 1).v === 'U00003' && g('Účasti', 4, 7).v === 'admin' && g('Účasti', 4, 4).v === 'běh' && g('Účasti', 4, 5).v === 11 && g('Účasti', 4, 6).v === true, 'ruční účast: ID, zdroj admin, aktivita, km 11 jako odhad');
 assert(g('Účasti', 5, 4).v === 'NW' && g('Účasti', 5, 5).v === 6, 'ruční účast NW podle výchozí aktivity člena');

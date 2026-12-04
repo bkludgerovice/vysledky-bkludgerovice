@@ -178,6 +178,8 @@ Rozhodnutí (3. 12. 2026): km se zadávají **na důvěru**, zapomenutý zápis 
 
 Přepočet běží automaticky každý den kolem **21:00 a 2:00** (zapíná se jednou v menu), ručně přes **#BehyLudgery → Přepočítat účasti a počty**.
 
+**Fotky výběhů z Drivu se přiřazují samy** se stejným přepočtem (od 4. 12. 2026): nahraj fotku do složky z `fotky_slozka_id` (i do podsložky) a pojmenuj ji číslem výběhu – `206.jpg` je hlavní fotka, `206a.jpg`, `206b.jpg`… další do galerie. Ve 21:00 nebo 2:00 se zapíše do tabulky a ukáže na webu. Hned to jde přes menu **Doplnit odkazy na fotky z Google Drive**. Soubory bez čísla v názvu (IMG_1234.jpg) se přeskočí. Nasazení: nahradit v Apps Scriptu **FotkyDrive.gs** a **Kilometry.gs** a uložit (nová verze webové aplikace není potřeba).
+
 ### Nasazení
 
 1. **Rozšíření → Apps Script**: nahraď obsah souborů **Api** a **Setup** novými verzemi, přidej soubor **Kilometry** (+ → Skript) s obsahem [`apps-script/Kilometry.gs`](apps-script/Kilometry.gs). Uložit.

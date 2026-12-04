@@ -108,11 +108,17 @@ function ulozitKm_(p, test) {
  * 1. Účasti přidané ručně: doplní ID (U#####), zdroj „admin“, aktivitu podle člena a km z výběhu.
  * 2. Účasti s odhadem km: km podle aktuální hodnoty u výběhu (změníš-li trasu, přepočítá se).
  * 3. Výběhy: počty lidí (celkem, běh, NW) z Účastí – jen zvyšuje, vyšší číslo z fotky nepřepíše.
+ * Předtím doplní odkazy na nové fotky z Google Drivu (FotkyDrive.gs).
  */
 function prepocitatUcasti() {
+  // Nejdřív nové fotky z Drivu (206.jpg…), ať je přepočet a smazání mezipaměti hned ukážou na webu.
+  var fotky = '';
+  try { if (typeof doplnitFotkyZDrive_ === 'function') fotky = doplnitFotkyZDrive_(true); }
+  catch (e) { fotky = 'Fotky z Drivu se nepodařilo projít: ' + e.message; }
+  if (fotky) Logger.log(fotky);
   var zamek = LockService.getScriptLock();
   zamek.waitLock(30000);   // ať se nepotká se zápisem nebo uložením km
-  try { return prepocitatUcasti_(); } finally { zamek.releaseLock(); }
+  try { return prepocitatUcasti_() + (fotky ? '\n' + fotky : ''); } finally { zamek.releaseLock(); }
 }
 
 function prepocitatUcasti_() {

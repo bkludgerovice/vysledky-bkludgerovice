@@ -6,21 +6,26 @@
  * v listu Výběhy. Další fotky téhož výběhu (96a.jpg, 96b.jpg, nebo stejné číslo
  * v jiné podsložce) se zapíšou do listu Fotky jako schválené.
  * Ostatní soubory (IMG_1234.jpg…) se jen vypíšou. Nic se nepřepisuje ani nemaže.
+ * Spouští se z menu a automaticky s nočním přepočtem (21:00 a 2:00, viz prepocitatUcasti).
  */
 
 var FOTKA_NAZEV = /^(\d{1,4})([a-z])?\.(jpe?g|png|heic|webp)$/i;
 
-function doplnitFotkyZDrive() {
+/** Menu: s podrobným hlášením. */
+function doplnitFotkyZDrive() { return oznamit_(doplnitFotkyZDrive_(false)); }
+
+/** Vrátí text hlášení. kratce = jen souhrn (pro noční přepočet), bez seznamu výběhů bez fotky. */
+function doplnitFotkyZDrive_(kratce) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var nast = nacistNastaveni();
-  if (!nast.fotky_slozka_id) return oznamit_('V Nastavení chybí fotky_slozka_id.');
+  if (!nast.fotky_slozka_id) return 'V Nastavení chybí fotky_slozka_id.';
 
   var slozka;
   try {
     slozka = DriveApp.getFolderById(nast.fotky_slozka_id);
   } catch (e) {
-    return oznamit_('Ke složce s fotkami nemám přístup. Nasdílej ji účtu, pod kterým běží tento skript ' +
-      '(stačí „Čtenář“), nebo zkontroluj fotky_slozka_id v Nastavení.\n\n' + e.message);
+    return 'Ke složce s fotkami nemám přístup. Nasdílej ji účtu, pod kterým běží tento skript ' +
+      '(stačí „Čtenář“), nebo zkontroluj fotky_slozka_id v Nastavení.\n\n' + e.message;
   }
 
   // Posbírat soubory: { číslo: [ {id, nazev, pismeno, url} ] }
@@ -41,7 +46,7 @@ function doplnitFotkyZDrive() {
   // Hlavní fotka do listu Výběhy (jen do prázdné buňky).
   var vy = ss.getSheetByName(SCHEMA.vybehy.nazev), cv = sloupce_(SCHEMA.vybehy);
   var n = posledniRadek_(vy) - 1;
-  if (n < 1) return oznamit_('List Výběhy je prázdný. Nejdřív spusť „Vygenerovat výběhy do dneška“.');
+  if (n < 1) return 'List Výběhy je prázdný. Nejdřív spusť „Vygenerovat výběhy do dneška“.';
   var sloupecFoto = vy.getRange(2, cv.foto + 1, n, 1).getValues();
   var cisla = vy.getRange(2, cv.cislo + 1, n, 1).getValues();
   var zapsanoHlavnich = 0, bezFotky = [], pouzite = {};
@@ -59,7 +64,7 @@ function doplnitFotkyZDrive() {
       soubory.forEach(function (s) { if (existujici.indexOf(s.id) >= 0) pouzite[s.id] = true; });
     }
   });
-  vy.getRange(2, cv.foto + 1, n, 1).setValues(sloupecFoto);
+  if (zapsanoHlavnich) vy.getRange(2, cv.foto + 1, n, 1).setValues(sloupecFoto);
 
   // Další fotky do listu Fotky (bez duplicit podle ID souboru).
   var fl = ss.getSheetByName(SCHEMA.fotky.nazev), cf = sloupce_(SCHEMA.fotky);
@@ -93,11 +98,13 @@ function doplnitFotkyZDrive() {
     'Doplněno hlavních fotek do listu Výběhy: ' + zapsanoHlavnich + '.',
     'Dalších fotek do listu Fotky: ' + nove.length + '.'
   ];
+  if (kratce) return 'Fotky z Drivu: hlavních ' + zapsanoHlavnich + ', dalších ' + nove.length +
+    (ostatni.length ? ', bez čísla v názvu ' + ostatni.length : '') + '.';
   if (bezFotky.length) zprava.push('Bez fotky jsou výběhy č.: ' + bezFotky.join(', ') + '.');
   if (ostatni.length) zprava.push('Soubory bez čísla výběhu v názvu (' + ostatni.length + '), např.: ' +
     ostatni.slice(0, 8).join(', ') + (ostatni.length > 8 ? ' …' : '') +
     '\nPřejmenuj je na číslo výběhu (např. 58.jpg) a spusť znovu.');
-  return oznamit_(zprava.join('\n'));
+  return zprava.join('\n');
 }
 
 function projitSlozku_(slozka, fn) {
