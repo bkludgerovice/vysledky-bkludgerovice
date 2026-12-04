@@ -55,6 +55,8 @@ function nacistData_(ted) {
 }
 
 function verejny_(c) { return c && (c.stav === 'člen' || c.stav === 'host_schválen' || !c.stav); }
+/** Veřejný a nechce být skrytý: jen takové jméno se ukazuje ostatním (žebříček, výběhy, parta). Body a losování se počítají i skrytým. */
+function viditelny_(c) { return verejny_(c) && !c.skryt; }
 function km1_(x) { return Math.round(x * 10) / 10; }
 
 /** Klubové km výběhu: km pojmenovaných + odhad za nepojmenované podle počtu z fotky.
@@ -126,6 +128,7 @@ function spocitatZebricek_(ted) {
       var c = d.clenove[x.clen];
       if (!verejny_(c)) return;
       rok.lidi[x.clen] = true; vsichniLide[x.clen] = true;
+      if (c.skryt) return;   // skrytý: v klubových číslech ano, v žebříčku ne
       var l = lide[x.clen] || (lide[x.clen] = { id: x.clen, j: c.jmeno, r: {} });
       if (c.avatar) l.a = c.avatar;
       var r = l.r[v.rok] || (l.r[v.rok] = { b: [0, 0, 0], w: [0, 0, 0] });
@@ -169,7 +172,8 @@ function spocitatZebricek_(ted) {
     losovani: vylosovani_(d),
     odznaky: katalogOdznaku_(hod.odznaky),
     urovne: hod.urovne,
-    odmeny: odmeny
+    odmeny: odmeny,
+    pravidla: hod.pravidla
   };
 }
 
@@ -180,7 +184,7 @@ function osobniStatistika_(clenId, ted, d) {
   d.cisla.forEach(function (cislo) {
     var v = d.vybehy[cislo];
     if (!v.ucasti.some(function (x) { return x.clen === clenId; })) return;
-    v.ucasti.forEach(function (x) { if (x.clen !== clenId && verejny_(d.clenove[x.clen])) s[x.clen] = (s[x.clen] || 0) + 1; });
+    v.ucasti.forEach(function (x) { if (x.clen !== clenId && viditelny_(d.clenove[x.clen])) s[x.clen] = (s[x.clen] || 0) + 1; });
   });
   var parta = Object.keys(s).sort(function (a, b) { return s[b] - s[a] || d.clenove[a].jmeno.localeCompare(d.clenove[b].jmeno, 'cs'); })
     .slice(0, 3).map(function (id) { return { id: id, jmeno: d.clenove[id].jmeno, avatar: d.clenove[id].avatar || '', spolu: s[id] }; });

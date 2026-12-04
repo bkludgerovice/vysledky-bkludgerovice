@@ -90,7 +90,7 @@ function fotkyVybehu_(cislo, d, p) {
   var o = { fotky: [], cekaji: [], mojeCekaji: 0 };
   nacistFotkyClenu_().forEach(function (f) {
     if (f.vybeh !== cislo) return;
-    var a = d.clenove[f.autor] || {}, x = { id: f.id, j: verejny_(a) ? a.jmeno : '', a: a.avatar || '' };
+    var a = d.clenove[f.autor] || {}, x = { id: f.id, j: viditelny_(a) ? a.jmeno : '', a: a.avatar || '' };
     if (f.stav === 'schváleno') o.fotky.push(x);
     else if (f.stav === 'čeká') { if (trener) o.cekaji.push(x); if (ja && f.autor === ja) o.mojeCekaji++; }
   });

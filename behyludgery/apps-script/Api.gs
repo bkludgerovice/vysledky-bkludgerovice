@@ -191,7 +191,7 @@ function nacistCleny_() {
     .map(function (r) {
       return { id: String(r[c.id]), jmeno: String(r[c.jmeno]).trim(), aktivita: r[c.aktivita] || 'běh',
         stav: r[c.stav], slouceno: String(r[c.slouceno_do] || ''), aktivni: r[c.aktivni] === true,
-        avatar: String(r[c.avatar] || ''), radek: 0 };
+        avatar: String(r[c.avatar] || ''), skryt: r[c.skryt] === true, radek: 0 };
     });
 }
 

@@ -338,6 +338,24 @@ Do Nastavení (Úrovně) přibudou **Nesmrtelný středař 4000**, **Ludgeřovic
 5. **#BehyLudgery → Stáhnout počasí k výběhům (i historii)** → „Počasí: zapsáno … výběhů“. Oprávnění k externí službě skript má od Fáze 11.
 6. Nahrát web (sloučení do `main`): mění se `spolecne.js`, `fotky/index.html`, `profil/index.html`.
 
+## Fáze 12h – stránka „Jak to funguje“, skrytí ze žebříčku, parťák +5, km 1–30
+
+- **Stránka `jak-to-funguje/`** s pravidly pro členy (text schválil David 4. 12. 2026). Je napsaná s výchozími čísly; body, úrovně, hranici losování, bonusy odznaků a meze km po načtení přepíše podle tabulky (`?akce=zebricek` vrací nově `pravidla` a katalog odznaků má i bonus a hodnotu). Vypnutý odznak se na ní nepopisuje. Odkazy ze žebříčku, profilu a Soukromí.
+- **Jeden uvítací odznak:** za první účast jen 🌱 První výběh. Nová tabulka už nezaloží `ucast-beh-1` / `ucast-nw-1`; v existující je vypni v listu Odznaky (odškrtni Aktivní).
+- **Přiveď parťáka:** nově `body_parta_prvni` (výchozí 5) hned po první účasti přivedeného, 20 bodů (`body_parta`) při 3 účastech zůstává. Body se připíšou do sezóny té 1. / 3. účasti (dřív do aktuálního roku).
+- **Skrýt v žebříčku:** nový sloupec na konci listu Členové (zaškrtávátko). Skrytý člověk má body, odznaky, úroveň, svůj profil i místo v losování; jeho jméno se neukáže v žebříčku, u výběhu, v partě ostatních, u fotek ani u výherce losování („vylosovaný člen“). Do klubových čísel se počítá.
+- **Km 1–30:** ruční zadání km bere meze z Nastavení (`km_min` nový, výchozí 1; `km_max` 30). Import ze Stravy má dál vlastní meze 0,5–60 km.
+- **Odměny na webu:** u filtru Nováčci se ukáže Objev sezóny; když je `losovani_cena` prázdná, žebříček o losování píše „O co se losuje, oznámíme“. Vzorové odměny v Nastavení se na webu ukazují – kdo je nechce jmenovat, vymaže je.
+
+### Nasazení
+
+1. Tabulka: **#BehyLudgery → Zálohovat teď**.
+2. Apps Script: nahraď **Schema, Setup, Api, Kilometry, Statistiky, Odznaky, Profil, FotkyClenu, Losovani** → uložit.
+3. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
+4. Tabulka F5 → **#BehyLudgery → Založit / opravit strukturu** (sloupec Skrýt v žebříčku, Nastavení `body_parta_prvni` a `km_min`).
+5. V listu Odznaky odškrtni **Aktivní** u `ucast-beh-1` a `ucast-nw-1`.
+6. Nahrát web (sloučení do `main`): nová `jak-to-funguje/index.html`, mění se `index.html`, `profil/index.html`, `soukromi/index.html`, `sw.js`.
+
 ## Zálohy a návrat zpět („Když se něco pokazí“)
 
 Systém má tři části a každá se vrací zpět jinak.
@@ -382,9 +400,9 @@ Sloupec *Počet celkem* ve Výbězích je pro roky 2024–2026 prázdný. Lidi n
 
 Všechno je v tabulce, čísla jsou návrh k úpravě:
 
-- **Body**: 10 za účast, 1 za km, bonus 5 za každou další středu v sérii od 4. v řadě, 20 za přivedeného parťáka (jakmile má 3 účasti), bonusy za odznaky.
-- **Úrovně** podle bodů: Nováček → Středeční pravidelník → Ludgeřovická stálice → Vytrvalec → Železná středa → Legenda #BehyLudgery.
-- **Odznaky**: účasti (1, 10, 25, 50, 100, 150, 200, 300), km (50 … 2000), série (4, 8, 12, 26 středí v řadě) a speciální: Zimní drsňák, Celý měsíc, Jubilejní výběh, Parťák (25 různých lidí), Přiveď parťáka, Obojživelník (běh i NW), Fotograf, Návrat, Pamětník (10 historických fotek).
+- **Body**: 10 za účast, 1 za km, bonus 5 za každou další středu v sérii od 4. v řadě, za přivedeného parťáka 5 po jeho první účasti a 20, jakmile má 3 účasti, bonusy za odznaky.
+- **Úrovně** podle bodů: Nováček → Středeční pravidelník → Ludgeřovická stálice → Vytrvalec → Železná středa → Legenda #BehyLudgery → Nesmrtelný středař → Ludgeřovická ikona → Strážce středy.
+- **Odznaky**: první výběh, účasti (10, 25, 50, 100, 150, 200, 300), km (50 … 2000), série (4, 8, 12, 26 středí v řadě) a speciální: Zimní drsňák, Celý měsíc, Jubilejní výběh, Parťák (25 různých lidí), Přiveď parťáka, Obojživelník (běh i NW), Fotograf, Návrat, Pamětník (10 historických fotek), Ani pes by nevyšel (bronz, stříbro, zlato). Pravidla pro členy: stránka `jak-to-funguje/`.
 - **Sezónní odměny** zvlášť pro běh a NW: nejvíc účastí, nejvíc km, nejdelší série, objev sezóny a **losování** mezi všemi s aspoň 20 účastmi – šanci má každý, kdo chodí, ne jen nejrychlejší.
 - **Klubová výzva**: společný cíl km na sezónu s ukazatelem na webu.
 

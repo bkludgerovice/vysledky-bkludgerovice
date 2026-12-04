@@ -110,7 +110,7 @@ function prehledVybehu_(ted) {
 function detailVybehu_(cislo, ted, p) {
   var d = nacistData_(ted), v = d.vybehy[cislo];
   if (!v) return { ok: false, kod: 'neznamy_vybeh', zprava: 'Takový výběh nemáme.' };
-  var lide = v.ucasti.filter(function (x) { return verejny_(d.clenove[x.clen]); }).map(function (x) {
+  var lide = v.ucasti.filter(function (x) { return viditelny_(d.clenove[x.clen]); }).map(function (x) {
     var c = d.clenove[x.clen];
     return { id: c.id, j: c.jmeno, a: c.avatar || '', akt: x.aktivita, z: x.zdroj, f: x.fotograf ? 1 : 0 };
   }).sort(function (a, b) { return a.j.localeCompare(b.j, 'cs'); });

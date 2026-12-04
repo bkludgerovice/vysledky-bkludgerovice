@@ -27,14 +27,14 @@ function vybratVyherce_(kandidati, nahoda) {
   return kandidati[Math.min(kandidati.length - 1, Math.floor(r * kandidati.length))];
 }
 
-/** Vylosovaní výherci pro žebříček: {rok: {j: jméno}} – jen veřejní lidé. */
+/** Vylosovaní výherci pro žebříček: {rok: {j: jméno}} – jen veřejní lidé, skrytý jako „vylosovaný člen“. */
 function vylosovani_(d) {
   var o = {}, vse = PropertiesService.getScriptProperties().getProperties();
   Object.keys(vse).forEach(function (k) {
     var m = k.match(/^losovani_(\d{4})$/); if (!m) return;
     try {
       var x = JSON.parse(vse[k]), c = d.cil(x.id);
-      if (c && verejny_(c)) o[m[1]] = { j: c.jmeno, n: x.pocet };
+      if (c && verejny_(c)) o[m[1]] = { j: c.skryt ? 'vylosovaný člen' : c.jmeno, n: x.pocet };   // skrytý vyhrát může, jméno se neukáže
     } catch (e) {}
   });
   return o;
