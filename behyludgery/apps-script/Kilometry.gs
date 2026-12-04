@@ -38,6 +38,12 @@ function idStejnehoClena_(clen) {
   return ids;
 }
 
+/** Meze ručního zadání km z Nastavení (km_min, km_max), výchozí 1–30. Import ze Stravy má vlastní KM_MIN/KM_MAX. */
+function mezeKm_(nast) {
+  var min = num_(nast.km_min, 1), max = num_(nast.km_max, 30);
+  return min > 0 && max > min ? { min: min, max: max } : { min: 1, max: 30 };
+}
+
 function lzeUpravitKm_(cisloVybehu, ted, nast) {
   var rozdil = denniIndex_(ted) - denniIndex_(datumVybehu(cisloVybehu, nast));
   return rozdil >= 0 && rozdil <= KM_DNU_NA_UPRAVU;
@@ -80,9 +86,9 @@ function mojeUcasti_(clenId, ted) {
 
 /** POST {akce:'km', clen, ucast, km} – zapíše skutečné km (na důvěru). */
 function ulozitKm_(p, test) {
-  var km = +String(p.km === undefined ? '' : p.km).replace(',', '.').trim();
-  if (!(km >= KM_MIN && km <= KM_MAX)) {
-    return { ok: false, kod: 'km', zprava: 'Zadej kilometry jako číslo mezi ' + KM_MIN.toString().replace('.', ',') + ' a ' + KM_MAX + ' (např. 8,5).' };
+  var km = +String(p.km === undefined ? '' : p.km).replace(',', '.').trim(), meze = mezeKm_(nacistNastaveni());
+  if (!(km >= meze.min && km <= meze.max)) {
+    return { ok: false, kod: 'km', zprava: 'Zadej kilometry jako číslo mezi ' + String(meze.min).replace('.', ',') + ' a ' + String(meze.max).replace('.', ',') + ' (např. 8,5).' };
   }
   km = Math.round(km * 100) / 100;
   var clen = najitClena_(String(p.clen || '').trim());

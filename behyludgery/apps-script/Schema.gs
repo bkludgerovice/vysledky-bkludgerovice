@@ -28,11 +28,12 @@ var SCHEMA = {
       { klic: 'fotka_skryta',     nazev: 'Fotka skrytá',       sirka: 90,  zaskrtavatko: true, popis: 'Admin skryje nevhodnou fotku.' },
       { klic: 'pozval',           nazev: 'Pozval (ID)',        sirka: 90,  popis: 'Kdo nového člověka přivedl. Pro odznak „Přiveď parťáka“.' },
       { klic: 'pridano',          nazev: 'Přidáno',            sirka: 130, format: 'd.m.yyyy H:mm' },
-      { klic: 'poznamka',         nazev: 'Poznámka',           sirka: 200 }
+      { klic: 'poznamka',         nazev: 'Poznámka',           sirka: 200 },
+      { klic: 'skryt',            nazev: 'Skrýt v žebříčku',   sirka: 90,  zaskrtavatko: true, popis: 'Člověk si nepřeje být veřejně vidět. Body, odznaky i losování se mu počítají dál, jen jeho jméno se neukáže v žebříčku, u výběhů ani u ostatních.' }
     ],
     ukazka: [
-      ['M001', 'Jan Ukázka', 'Honza', 'běh', 'člen', '', true, '', '', '', false, '', '', 'UKÁZKOVÝ ŘÁDEK – smaž'],
-      ['M002', 'Eva Příkladová', '', 'NW', 'člen', '', true, '', '', '', false, 'M001', '', 'UKÁZKOVÝ ŘÁDEK – smaž']
+      ['M001', 'Jan Ukázka', 'Honza', 'běh', 'člen', '', true, '', '', '', false, '', '', 'UKÁZKOVÝ ŘÁDEK – smaž', false],
+      ['M002', 'Eva Příkladová', '', 'NW', 'člen', '', true, '', '', '', false, 'M001', '', 'UKÁZKOVÝ ŘÁDEK – smaž', false]
     ]
   },
 

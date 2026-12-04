@@ -30,6 +30,9 @@ assert(g('Členové',4,2).v==='Petr Novák','jméno očištěno od mezer');
 assert(g('Členové',4,7).v===true && g('Členové',4,5).v==='člen','doplněn stav a Aktivní');
 assert(/duplicita/.test(out) && /není celé jméno/.test(out) && /chybí výchozí aktivita/.test(out),'kontrola hlásí duplicitu, neúplné jméno a chybějící aktivitu');
 // cizí hlavička se nepřepíše
+// nový sloupec na konci Členů (Skrýt v žebříčku) se do staré hlavičky doplní, data zůstanou
+{ const sl=run('SCHEMA.clenove.sloupce.length'); cl.getRange(1,sl,1,1).setValues([['']]);
+  const t2=run('zalozitStrukturu()'); assert(g('Členové',1,sl).v==='Skrýt v žebříčku' && /doplněny nové sloupce: Skrýt v žebříčku/.test(t2),'chybějící sloupec na konci Členů se doplní'); }
 const x=ss.getSheetByName('Fotky'); x.getRange(1,1).setValues([['Moje']]); const t=run('zalozitStrukturu()');
 assert(/POZOR: list Fotky/.test(t) && g('Fotky',1,1).v==='Moje','odlišná hlavička se nepřepíše a nahlásí');
 

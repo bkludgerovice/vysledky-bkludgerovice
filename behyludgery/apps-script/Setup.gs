@@ -96,9 +96,14 @@ function zalozitHlavicku_(list, def) {
   var prazdna = stavajici.every(function (v) { return v === ''; });
   var shodna = stavajici.every(function (v, i) { return v === nazvy[i]; });
   var hlaseni = '';
+  // Nový sloupec na konci listu bez vzorců (např. „Skrýt v žebříčku“ u Členů): začátek sedí, zbytek je prázdný → doplnit.
+  var prvniPrazdny = stavajici.indexOf('');
+  var doplnit = !prazdna && !shodna && !vzorce.length && prvniPrazdny > 0 &&
+    stavajici.every(function (v, i) { return i < prvniPrazdny ? v === nazvy[i] : v === ''; });
 
-  if (prazdna) {
+  if (prazdna || doplnit) {
     list.getRange(1, 1, 1, nazvy.length).setValues([nazvy]);
+    if (doplnit) hlaseni = 'Na listu ' + def.nazev + ' doplněny nové sloupce: ' + nazvy.filter(function (n, i) { return stavajici[i] === ''; }).join(', ') + '.';
   } else if (!shodna) {
     return 'POZOR: list ' + def.nazev + ' má jinou hlavičku, než skript čeká. Nic jsem neměnil, zkontroluj ji ručně.\n' +
       '  Čekám: ' + nazvy.join(' | ');
@@ -199,6 +204,7 @@ function vychoziNastaveni() {
 
     ['Kilometry', 'km_beh_vychozi', '', 'Typická délka běhu v km. Předvyplní se, když u výběhu není zadáno jinak.'],
     ['Kilometry', 'km_nw_vychozi', '', 'Typická délka NW v km.'],
+    ['Kilometry', 'km_min', '1', 'Dolní hranice pro ruční zadání km.'],
     ['Kilometry', 'km_max', '30', 'Horní hranice pro ruční zadání (ochrana proti překlepu 70 místo 7).'],
     ['Kilometry', 'pripominka_cas', '20:00', 'Kdy ve středu večer odejde připomínka kilometrů.'],
     ['Kilometry', 'pripominka_zapnuta', 'ano', 'ano / ne'],
@@ -218,6 +224,7 @@ function vychoziNastaveni() {
     ['Body', 'body_serie_od', '4', 'Od kolikáté středy v řadě se přidává bonus za sérii.'],
     ['Body', 'body_serie_bonus', '5', 'Bonus za každou další středu v sérii.'],
     ['Body', 'body_parta', '20', 'Bonus za přivedeného parťáka, jakmile má 3 účasti.'],
+    ['Body', 'body_parta_prvni', '5', 'Bonus za přivedeného člověka hned po jeho první účasti.'],
 
     ['Úrovně', 'Nováček', '0', 'Úroveň podle celkových bodů (za celou historii). Název = klíč, hodnota = potřebné body.'],
     ['Úrovně', 'Středeční pravidelník', '150', 'PŘÍKLAD – uprav podle chuti.'],
@@ -269,12 +276,11 @@ function doplnitNastaveni_(list) {
 function vychoziOdznaky() {
   var o = [];
   // kód, název, typ, aktivita, hodnota, bonus bodů, ikona, popis
-  [1, 10, 25, 50, 100, 150, 200, 300].forEach(function (n) {
+  // Za první účast je jen jeden uvítací odznak (🌱 První výběh níže), proto účasti až od 10.
+  [10, 25, 50, 100, 150, 200, 300].forEach(function (n) {
     ['běh', 'NW'].forEach(function (a) {
-      o.push(['ucast-' + (a === 'běh' ? 'beh' : 'nw') + '-' + n,
-        n === 1 ? 'První středa' : n + '. účast',
-        'účasti', a, n, n >= 50 ? 50 : 10, n === 1 ? '👟' : '🏅',
-        n === 1 ? 'Přišel jsi poprvé. Vítej!' : n + ' účastí na #BehyLudgery (' + a + ').']);
+      o.push(['ucast-' + (a === 'běh' ? 'beh' : 'nw') + '-' + n, n + '. účast',
+        'účasti', a, n, n >= 50 ? 50 : 10, '🏅', n + ' účastí na #BehyLudgery (' + a + ').']);
     });
   });
   [50, 100, 250, 500, 1000, 2000].forEach(function (n) {

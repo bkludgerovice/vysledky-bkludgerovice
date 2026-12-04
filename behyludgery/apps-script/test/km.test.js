@@ -48,6 +48,9 @@ assert(get({ akce: 'km', clen: 'M001', ucast: u1, km: '9,4', cas: '2026-12-09T20
 casNa('2026-12-09T20:00');
 assert(post({ akce: 'km', clen: 'M001', ucast: u1, km: 'hodně' }).kod === 'km', 'km: nečíslo odmítne');
 assert(post({ akce: 'km', clen: 'M001', ucast: u1, km: 150 }).kod === 'km', 'km: 150 odmítne');
+assert(post({ akce: 'km', clen: 'M001', ucast: u1, km: 31 }).kod === 'km', 'km: nad km_max (30) odmítne');
+assert(post({ akce: 'km', clen: 'M001', ucast: u1, km: '0,8' }).kod === 'km', 'km: pod km_min (1) odmítne');
+assert(/mezi 1 a 30/.test(post({ akce: 'km', clen: 'M001', ucast: u1, km: 31 }).zprava), 'km: hláška podle Nastavení');
 assert(post({ akce: 'km', clen: 'M002', ucast: u1, km: 9 }).kod === 'ucast', 'km: cizí účast odmítne');
 r = post({ akce: 'km', clen: 'M001', ucast: u1, km: '9,4' });
 assert(r.ok && g('Účasti', 2, 5).v === 9.4 && g('Účasti', 2, 6).v === false, 'km uloženo, už není odhad: ' + r.zprava);

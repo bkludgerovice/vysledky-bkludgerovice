@@ -1,8 +1,8 @@
 /* #BehyLudgery – service worker. Platí jen pro /behyludgery/, zbytek webu neovlivní.
    Stránky: nejdřív síť, bez signálu poslední uložená verze. Styly, skripty, ikony: z mezipaměti a na pozadí obnovit.
    API (script.google.com) se neukládá nikdy – zápis musí vždy jít na server. */
-var VERZE = 'behy-v5';
-var ZAKLAD = ['./', './zapis/', './profil/', './fotky/', './spolecne.css', './spolecne.js', './config.js', './ikona-192.png', '../logo.png'];
+var VERZE = 'behy-v6';
+var ZAKLAD = ['./', './zapis/', './profil/', './fotky/', './jak-to-funguje/', './spolecne.css', './spolecne.js', './config.js', './ikona-192.png', '../logo.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERZE).then(function (c) { return c.addAll(ZAKLAD).catch(function () {}); }).then(function () { return self.skipWaiting(); }));
