@@ -21,6 +21,7 @@ function onOpen() {
     .addSeparator()
     .addItem('Vygenerovat výběhy do dneška', 'vygenerovatVybehy')
     .addItem('Doplnit odkazy na fotky z Google Drive', 'doplnitFotkyZDrive')
+    .addItem('Stáhnout počasí k výběhům (i historii)', 'stahnoutPocasiMenu')
     .addItem('Nahrát data za rok 2023', 'nahratRok2023')
     .addSeparator()
     .addItem('Přepočítat účasti a počty', 'prepocitatUcastiMenu')
@@ -224,6 +225,9 @@ function vychoziNastaveni() {
     ['Úrovně', 'Vytrvalec', '800', 'PŘÍKLAD'],
     ['Úrovně', 'Železná středa', '1500', 'PŘÍKLAD'],
     ['Úrovně', 'Legenda #BehyLudgery', '2500', 'PŘÍKLAD'],
+    ['Úrovně', 'Nesmrtelný středař', '4000', 'PŘÍKLAD'],
+    ['Úrovně', 'Ludgeřovická ikona', '6500', 'PŘÍKLAD'],
+    ['Úrovně', 'Strážce středy', '10000', 'PŘÍKLAD'],
 
     ['Odměny', 'kral_ucasti', 'startovné zdarma', 'Nejvíc účastí v sezóně – zvlášť běh a NW. PŘÍKLAD odměny.'],
     ['Odměny', 'kral_km', 'startovné zdarma', 'Nejvíc km v sezóně – zvlášť běh a NW.'],
@@ -234,7 +238,15 @@ function vychoziNastaveni() {
     ['Odměny', 'klubova_vyzva_km', '5000', 'Společný cíl klubu na sezónu v km (ukazatel na webu). PŘÍKLAD.'],
     ['Odměny', 'klubova_vyzva_nazev', 'Společně kolem republiky', 'Název klubové výzvy. PŘÍKLAD.'],
     ['Odměny', 'klubova_cesta', 'maratony', 'Virtuální cesta klubu po mapě: maratony = po maratonských městech až do Athén (7 126 km), evropa = okruh Evropou (7 053 km), afrika = na Kilimandžáro (8 053 km). Prázdné = jen ukazatel podle klubova_vyzva_km.'],
-    ['Odměny', 'klubova_cesta_od', '2027', 'Od které sezóny se cesta počítá. Dřív web ukáže jen mapu se startem.']
+    ['Odměny', 'klubova_cesta_od', '2027', 'Od které sezóny se cesta počítá. Dřív web ukáže jen mapu se startem.'],
+
+    ['Počasí', 'pocasi_zapnuto', 'ano', 'ano / ne. Večerní přepočet stáhne z Open-Meteo (zdarma, bez registrace) počasí během výběhu do listu Počasí.'],
+    ['Počasí', 'pocasi_od', '17:00', 'Začátek výběhu pro počasí (HH:MM).'],
+    ['Počasí', 'pocasi_do', '18:30', 'Konec výběhu pro počasí (HH:MM).'],
+    ['Počasí', 'pocasi_srazky_mm', '0.5', 'Nepříznivý výběh: aspoň tolik mm srážek (déšť nebo sníh) během výběhu.'],
+    ['Počasí', 'pocasi_teplota_pod', '0', 'Nepříznivý výběh: teplota pod touto hranicí (°C).'],
+    ['Počasí', 'pocasi_sirka', '49.89', 'Zeměpisná šířka místa výběhů (Ludgeřovice).'],
+    ['Počasí', 'pocasi_delka', '18.24', 'Zeměpisná délka místa výběhů (Ludgeřovice).']
   ];
 }
 
@@ -285,6 +297,10 @@ function vychoziOdznaky() {
   o.push(['fotograf', 'Fotograf', 'speciální', 'celkem', 1, 10, '📸', 'Admin schválil tvou fotku z výběhu.']);
   o.push(['pametnik', 'Pamětník', 'speciální', 'celkem', 10, 20, '🗂️', 'Našel/našla ses na 10 historických fotkách (Najdi se na fotce).']);
   o.push(['navrat', 'Návrat', 'speciální', 'celkem', 8, 10, '↩️', 'Vrátil/a ses po pauze delší než 8 týdnů.']);
+  [[1, 'bronz', 10], [5, 'stříbro', 25], [10, 'zlato', 50]].forEach(function (x) {
+    o.push(['pes-' + x[0], 'Ani pes by nevyšel – ' + x[1], 'speciální', 'celkem', x[0], x[2], '🐕',
+      x[0] === 1 ? 'Přišel/přišla jsi na výběh v dešti, sněhu nebo mrazu.' : x[0] + ' výběhů v dešti, sněhu nebo mrazu.']);
+  });
   return o.map(function (r) { return r.concat([true]); });
 }
 

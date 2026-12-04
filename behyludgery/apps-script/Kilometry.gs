@@ -126,9 +126,14 @@ function prepocitatUcasti() {
   try { if (typeof doplnitFotkyZDrive_ === 'function') fotky = doplnitFotkyZDrive_(true); }
   catch (e) { fotky = 'Fotky z Drivu se nepodařilo projít: ' + e.message; }
   if (fotky) Logger.log(fotky);
+  // Počasí k výběhům z Open-Meteo (Pocasi.gs) – chyba sítě přepočet nezastaví.
+  var pocasi = '';
+  try { if (typeof aktualizovatPocasi_ === 'function') pocasi = aktualizovatPocasi_(new Date()); }
+  catch (e) { pocasi = 'Počasí se nepodařilo stáhnout: ' + e.message; }
+  if (pocasi) Logger.log(pocasi);
   var zamek = LockService.getScriptLock();
   zamek.waitLock(30000);   // ať se nepotká se zápisem nebo uložením km
-  try { return prepocitatUcasti_() + (fotky ? '\n' + fotky : ''); } finally { zamek.releaseLock(); }
+  try { return prepocitatUcasti_() + (fotky ? '\n' + fotky : '') + (pocasi ? '\n' + pocasi : ''); } finally { zamek.releaseLock(); }
 }
 
 function prepocitatUcasti_() {

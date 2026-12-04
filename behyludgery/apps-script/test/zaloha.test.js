@@ -1,7 +1,7 @@
 // Test záloh a obnovy (Zaloha.gs) bez Googlu.
 // Spuštění z kořene repozitáře: TZ=Europe/Prague node behyludgery/apps-script/test/zaloha.test.js
 const nacist = require('./mock.js');
-const M = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs', 'FotkyClenu.gs', 'Losovani.gs', 'Zaloha.gs']);
+const M = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs', 'FotkyClenu.gs', 'Losovani.gs', 'Pocasi.gs', 'Zaloha.gs']);
 const { ss, run, g, props } = M;
 const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1; } else console.log('ok  ', m); };
 

@@ -27,6 +27,12 @@
   B.fmt = function (x, des) { return (Math.round((+x || 0) * 10) / 10).toLocaleString('cs-CZ', { maximumFractionDigits: des === undefined ? 1 : des }); };
   B.slovo = function (n, jedna, dve, pet) { n = Math.abs(n); return n === 1 ? jedna : n >= 2 && n <= 4 ? dve : pet; };
   B.podleRodu = function (rod, m, z) { return rod === 'z' ? z : rod === 'm' ? m : m + '/a'; };
+  /* počasí výběhu z API: [ikona, teplota °C nebo null, nepříznivý 1/0] nebo 0 → „🌧️ 3 °C“ */
+  B.pocasiText = function (p) {
+    if (!p || !p[0]) return '';
+    return p[0] + (p[1] === null || p[1] === undefined ? '' : ' ' + String(p[1]).replace('-', '−') + ' °C') + (p[2] ? ' 🐕' : '');
+  };
+  B.pocasiPopis = function (p) { return p && p[2] ? 'Ani pes by nevyšel – počítá se do odznaku 🐕' : 'Počasí během výběhu'; };
   B.bezDiakritiky = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); };
 
   /* ---------- avatary ---------- */

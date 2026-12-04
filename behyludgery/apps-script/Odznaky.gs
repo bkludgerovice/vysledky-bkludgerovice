@@ -56,7 +56,7 @@ function spocitatHodnoceni_(d) {
   var stav = {}, poradi = 0, posledniPoradi = {};
   var st = function (id) {
     return stav[id] || (stav[id] = { n: { 'běh': 0, NW: 0 }, km: { 'běh': 0, NW: 0 }, serie: 0, serieMax: 0, lide: {}, zimy: {},
-      mesice: {}, fotka: 0, posledniCislo: 0, navrat: 0, jubilejni: 0, body: 0, roky: {}, ziskane: {}, prvni: 0 });
+      mesice: {}, fotka: 0, pes: 0, posledniCislo: 0, navrat: 0, jubilejni: 0, body: 0, roky: {}, ziskane: {}, prvni: 0 });
   };
   var pridatBody = function (s, rok, b) { s.body += b; s.roky[rok] = (s.roky[rok] || 0) + b; };
 
@@ -79,6 +79,7 @@ function spocitatHodnoceni_(d) {
       if (zima !== null) s.zimy[zima] = (s.zimy[zima] || 0) + 1;
       (s.mesice[mes] = s.mesice[mes] || {})[cislo] = true;
       if (x.zdroj === 'fotka') s.fotka++;
+      if (v.nepriznivy) s.pes++;
       s.posledniCislo = cislo;
       pridatBody(s, v.rok, B.ucast + x.km * B.km + (s.serie >= B.serieOd ? B.serieBonus : 0));
 
@@ -96,6 +97,7 @@ function spocitatHodnoceni_(d) {
         else if (o.kod === 'obojzivelnik') ok = s.n['běh'] >= (h || 5) && s.n.NW >= (h || 5);
         else if (o.kod === 'pametnik') ok = s.fotka >= (h || 10);
         else if (o.kod === 'navrat') ok = s.navrat === cislo;
+        else if (/^pes-\d+$/.test(o.kod)) ok = v.nepriznivy && s.pes >= (h || 1);   // Ani pes by nevyšel (bronz/stříbro/zlato)
         else if (o.kod === 'cely-mesic') {
           var vsechny = mesice[mes] || [];
           ok = mes < dnesMesic && vsechny.length >= 4 && vsechny[vsechny.length - 1] === cislo &&
@@ -131,9 +133,9 @@ function spocitatHodnoceni_(d) {
     var s = stav[id], body = Math.round(s.body), u = urovenPodleBodu_(urovne, body);
     var roky = {}; Object.keys(s.roky).forEach(function (r) { roky[r] = Math.round(s.roky[r]); });
     // nejbližší další odznaky (počet / km / série) – motivace „ještě 3 účasti“
-    var blizko = odznaky.filter(function (o) { return !s.ziskane[o.kod] && (o.typ === 'účasti' || o.typ === 'km' || o.typ === 'série'); })
+    var blizko = odznaky.filter(function (o) { return !s.ziskane[o.kod] && (o.typ === 'účasti' || o.typ === 'km' || o.typ === 'série' || /^pes-\d+$/.test(o.kod)); })
       .map(function (o) {
-        var ma = o.typ === 'série' ? s.serie : o.typ === 'km' ? (o.aktivita === 'celkem' ? s.km['běh'] + s.km.NW : s.km[o.aktivita] || 0)
+        var ma = /^pes-\d+$/.test(o.kod) ? s.pes : o.typ === 'série' ? s.serie : o.typ === 'km' ? (o.aktivita === 'celkem' ? s.km['běh'] + s.km.NW : s.km[o.aktivita] || 0)
           : (o.aktivita === 'celkem' ? s.n['běh'] + s.n.NW : s.n[o.aktivita] || 0);
         return { kod: o.kod, ma: Math.round(ma * 10) / 10, cil: +o.hodnota || 0 };
       })

@@ -25,6 +25,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 12d | Fotky od členů (nahrání, schválení trenérem, galerie) | ✅ nasazeno |
 | 12e | Stránka Soukromí + losování o sezónní cenu | ✅ nasazeno |
 | 12f | Automatické zálohy tabulky + obnova, postup „Když se něco pokazí“ | ✅ nasazeno 4. 12. 2026 |
+| 12g | Počasí k výběhům (Open-Meteo), odznak „Ani pes by nevyšel“, úrovně nad Legendou | ⏳ připraveno, nasazení po pilotu |
 | 13 | Sdílení obrázků | ✅ nasazeno |
 | 14 | PWA (přidat na plochu, ikona) | ✅ nasazeno |
 | 15 | Strava | ⏸ odloženo – API Stravy je jen pro předplatitele (rozepsáno v `Strava.gs`, nezapojeno) |
@@ -307,6 +308,35 @@ Admin může na stránce „Najdi se na fotce“ připsat k výběhu kohokoli (t
 ### Nasazení
 1. Apps Script: nahraď **Setup**, **Statistiky**, přidej nový soubor **Losovani** → uložit → **Nová verze**.
 2. Nahrát web.
+
+## Fáze 12g – počasí, „Ani pes by nevyšel“, úrovně nad Legendou
+
+### Počasí (`Pocasi.gs`, list **Počasí**)
+
+- Večerní přepočet (21:00 a 2:00) stáhne z **Open-Meteo** (zdarma, bez registrace a klíče) počasí v Ludgeřovicích během výběhu (Nastavení `pocasi_od`–`pocasi_do`, výchozí 17:00–18:30): nejnižší teplotu, srážky (déšť i sníh v mm vody), kód počasí a ikonu.
+- Ukládá se do vlastního listu **Počasí** (jeden řádek na výběh). Do listu Výběhy se sloupce nepřidávaly, aby se nerozbily dopočítávané sloupce na jeho konci ani obnova ze starších záloh.
+- **Nepříznivý výběh** = srážky aspoň `pocasi_srazky_mm` (výchozí 0,5 mm) **nebo** teplota pod `pocasi_teplota_pod` (výchozí 0 °C). Hranice jsou v Nastavení (sekce Počasí), vypnout jde `pocasi_zapnuto = ne`.
+- **Ruční přepis:** sloupec **Nepřízeň – trenér** = `ano` / `ne` (prázdné = platí automatika). Skript ho nikdy nepřepíše. Ikonu jde taky přepsat ručně.
+- Výběh z posledního týdne se stáhne z předpovědního modelu (zdroj *předpověď*), po týdnu se sám nahradí přesnějším archivem (*archiv*). Poprvé se jedním dotazem stáhne celá historie od roku 2023. Zrušené výběhy se přeskočí.
+- Výpadek Open-Meteo přepočet nezastaví, počasí se doplní příště. Ručně: menu **Stáhnout počasí k výběhům (i historii)**.
+- Web: u výběhu malá ikonka a teplota („🌧️ 3 °C“, u nepříznivého navíc 🐕) – Najdi se na fotce (mřížka i detail) a seznam účastí v profilu.
+
+### Odznak „Ani pes by nevyšel“ 🐕
+
+Tři stupně v listu Odznaky: `pes-1` bronz (1 nepříznivý výběh, 10 bodů), `pes-5` stříbro (5, 25 bodů), `pes-10` zlato (10, 50 bodů). Počítá se zpětně z celé historie a ukazuje se i v „Na dosah“. Na webu je vidět jen nejvyšší získaný stupeň. Odznak přijde až po večerním stažení počasí (ne hned po zápisu přes QR).
+
+### Úrovně nad Legendou
+
+Do Nastavení (Úrovně) přibudou **Nesmrtelný středař 4000**, **Ludgeřovická ikona 6500**, **Strážce středy 10000**. Do existující tabulky je doplní menu **Založit / opravit strukturu** (jen chybějící řádky, upravené hodnoty se nemění). Web bere úrovně z tabulky, takže ukazatel „Do úrovně … chybí …“ funguje i nad Legendou.
+
+### Nasazení
+
+1. Tabulka: **#BehyLudgery → Zálohovat teď**.
+2. Apps Script: nahraď **Schema, Setup, Kilometry, Statistiky, Odznaky, Profil, Zaloha**, přidej nový soubor **Pocasi** → uložit.
+3. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
+4. Tabulka F5 → **#BehyLudgery → Založit / opravit strukturu** (list Počasí, Nastavení Počasí + 3 úrovně, 3 odznaky).
+5. **#BehyLudgery → Stáhnout počasí k výběhům (i historii)** → „Počasí: zapsáno … výběhů“. Oprávnění k externí službě skript má od Fáze 11.
+6. Nahrát web (sloučení do `main`): mění se `spolecne.js`, `fotky/index.html`, `profil/index.html`.
 
 ## Zálohy a návrat zpět („Když se něco pokazí“)
 

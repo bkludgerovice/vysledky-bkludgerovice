@@ -95,6 +95,7 @@ function nacistZalohu_(z) {
   var o = { listy: {}, vlastnosti: [] };
   PORADI_LISTU.forEach(function (klic) {
     var def = SCHEMA[klic], list = z.getSheetByName(def.nazev), n = def.sloupce.length;
+    if (!list && def.volitelnyVZaloze) return;   // starší záloha bez listu (např. Počasí) – ten list se při obnově nechá být
     if (!list) throw new Error('V záloze chybí list ' + def.nazev + '.');
     var hlavicka = list.getRange(1, 1, 1, n).getValues()[0];
     def.sloupce.forEach(function (s, i) {
@@ -114,7 +115,9 @@ function nacistZalohu_(z) {
 /** Přepíše data listů a výsledky losování stavem ze zálohy. Dopočítávané sloupce (vzorce) nechá být. */
 function zapsatData_(ss, data) {
   PORADI_LISTU.forEach(function (klic) {
+    if (!data.listy[klic] && SCHEMA[klic].volitelnyVZaloze) return;   // záloha list neměla → nechat současný stav
     var def = SCHEMA[klic], list = ss.getSheetByName(def.nazev), n = def.sloupce.length, radky = data.listy[klic] || [];
+    if (!list) return;
     var posl = list.getLastRow();
     if (posl > 1) list.getRange(2, 1, posl - 1, n).clearContent();
     if (radky.length) list.getRange(2, 1, radky.length, n).setValues(radky);
@@ -136,7 +139,7 @@ function obnovitZeZalohy() {
   var i = +(a.getResponseText().trim() || 1) - 1, z = zalohy[i];
   if (!z) return ui.alert('Záloha č. ' + a.getResponseText() + ' v seznamu není.');
 
-  var otazka = 'Všechna data (Členové, Výběhy, Účasti, Odznaky, Nastavení, Fotky a výsledky losování) se nahradí stavem ze zálohy:\n\n' +
+  var otazka = 'Všechna data (Členové, Výběhy, Účasti, Odznaky, Nastavení, Fotky, Počasí a výsledky losování) se nahradí stavem ze zálohy:\n\n' +
     z.nazev.replace(ZALOHA_PREDPONA, '') + '\n\nCo se od té doby zapsalo, zmizí. Současný stav se ale nejdřív uloží jako záloha „před obnovou“, takže jde vrátit. Pokračovat?';
   if (ui.alert('Opravdu obnovit?', otazka, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
 
