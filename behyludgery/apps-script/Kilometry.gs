@@ -11,6 +11,15 @@ var KM_DNU_NA_UPRAVU = 7;
 var KM_MIN = 0.5;
 var KM_MAX = 60;
 var MOJE_POSLEDNICH = 8;
+var KM_MIN_ZADANI = 3;          // kolik skutečných km stačí na osobní odhad / odhad podle výběhu
+var KM_OSOBNI_POSLEDNICH = 10;  // z kolika posledních zadání se počítá osobní odhad
+
+/** Medián (prostřední hodnota) – jeden extrém odhad neposune. */
+function median_(a) {
+  var s = a.slice().sort(function (x, y) { return x - y; }), n = s.length;
+  if (!n) return 0;
+  return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+}
 
 function nacistUcasti_() {
   var list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SCHEMA.ucasti.nazev);
@@ -106,7 +115,8 @@ function ulozitKm_(p, test) {
 /**
  * Večerní přepočet (menu i časovač):
  * 1. Účasti přidané ručně: doplní ID (U#####), zdroj „admin“, aktivitu podle člena a km z výběhu.
- * 2. Účasti s odhadem km: km podle aktuální hodnoty u výběhu (změníš-li trasu, přepočítá se).
+ * 2. Účasti s odhadem km: osobní medián člověka → medián skutečných km na výběhu → trasa → Nastavení
+ *    (vždy aspoň 3 zadání; přepočítá se i historie).
  * 3. Výběhy: počty lidí (celkem, běh, NW) z Účastí – jen zvyšuje, vyšší číslo z fotky nepřepíše.
  * Předtím doplní odkazy na nové fotky z Google Drivu (FotkyDrive.gs).
  */
@@ -138,6 +148,31 @@ function prepocitatUcasti_() {
 
   var clenove = {};
   nacistCleny_().forEach(function (m) { clenove[m.id] = m; });
+  var cilId = function (id) {
+    return clenove[id] && clenove[id].stav === 'sloučen' ? (najitClena_(id) || {}).id || id : id;
+  };
+
+  // Odhad km (rozhodnutí 4. 12. 2026), v tomto pořadí:
+  // 1. osobní: medián posledních KM_OSOBNI_POSLEDNICH skutečných km člověka (stejná aktivita), má-li jich aspoň KM_MIN_ZADANI,
+  // 2. výběh: medián skutečných km ostatních na tomtéž výběhu (stejná aktivita), zadalo-li je aspoň KM_MIN_ZADANI lidí,
+  // 3. trasa u výběhu, 4. výchozí hodnota z Nastavení.
+  var osobniKm = {}, vybehKm = {};
+  u.data.forEach(function (r) {
+    var km = +r[c.km], vybeh = +r[c.vybeh], id = String(r[c.clen] || '').trim();
+    if (!(vybeh > 0) || !id || r[c.km_odhad] === true || r[c.km] === '' || r[c.km] === null || !(km > 0)) return;
+    var akt = r[c.aktivita] === 'NW' ? 'NW' : 'běh';
+    (osobniKm[cilId(id) + '|' + akt] = osobniKm[cilId(id) + '|' + akt] || []).push({ v: vybeh, km: km });
+    (vybehKm[vybeh + '|' + akt] = vybehKm[vybeh + '|' + akt] || []).push(km);
+  });
+  var odhadKm = function (id, vybeh, akt) {
+    akt = akt === 'NW' ? 'NW' : 'běh';
+    var o = (osobniKm[cilId(id) + '|' + akt] || []).slice().sort(function (a, b) { return b.v - a.v; }).slice(0, KM_OSOBNI_POSLEDNICH);
+    if (o.length >= KM_MIN_ZADANI) return km1_(median_(o.map(function (x) { return x.km; })));
+    var vk = vybehKm[vybeh + '|' + akt] || [];
+    if (vk.length >= KM_MIN_ZADANI) return km1_(median_(vk));
+    return kmVybehu(vybeh, akt);
+  };
+
   var max = 0;
   u.data.forEach(function (r) { var m = String(r[c.id]).match(/^U(\d+)$/); if (m) max = Math.max(max, +m[1]); });
 
@@ -150,11 +185,11 @@ function prepocitatUcasti_() {
     if (!r[c.zdroj]) r[c.zdroj] = 'admin';
     if (!r[c.aktivita]) r[c.aktivita] = (clenove[clenId] && clenove[clenId].aktivita) || 'běh';
     if (r[c.km] === '' || r[c.km] === null) { r[c.km_odhad] = true; }
-    if (r[c.km_odhad] === true) { var k = kmVybehu(vybeh, r[c.aktivita]); if (k !== '') r[c.km] = k; }
+    if (r[c.km_odhad] === true) { var k = odhadKm(clenId, vybeh, r[c.aktivita]); if (k !== '') r[c.km] = k; }
     if (r.join('\u0001') !== puvodni) zmenUcasti++;
 
     // počty: každý člověk na výběhu jednou (sloučené ID → cílové)
-    var cil = clenove[clenId] && clenove[clenId].stav === 'sloučen' ? (najitClena_(clenId) || {}).id || clenId : clenId;
+    var cil = cilId(clenId);
     var p = pocty[vybeh] || (pocty[vybeh] = { lide: {}, beh: 0, nw: 0 });
     if (p.lide[cil]) return;
     p.lide[cil] = true;

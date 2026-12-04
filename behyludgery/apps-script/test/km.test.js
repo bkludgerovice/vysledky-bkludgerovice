@@ -73,3 +73,41 @@ assert(g('Výběhy', vr, 6).v === 3 && g('Výběhy', vr, 7).v === 2 && g('Výbě
 assert(g('Výběhy', vybehRadek(205), 6).v === 30 && g('Výběhy', vybehRadek(205), 8).v === 1, 'výběh 205: počet z fotky 30 zůstal, NW 1');
 z = run('prepocitatUcasti()');
 assert(/Účastí upraveno: 0/.test(z) && /počtem lidí: 0/.test(z), 'druhý přepočet nic nemění');
+
+// Odhad km (4. 12. 2026): osobní medián → medián výběhu → trasa → Nastavení; přepočítá i historii.
+{
+  const N = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs', 'FotkyClenu.gs', 'Losovani.gs']);
+  const nast2 = (k, v) => { for (let r = 2; r < 80; r++) if (N.g('Nastavení', r, 2) && N.g('Nastavení', r, 2).v === k) { N.g('Nastavení', r, 3).v = v; return; } throw k; };
+  N.run('zalozitStrukturu()'); nast2('km_beh_vychozi', '8'); nast2('km_nw_vychozi', '10');
+  N.run('vygenerovatVybehy("2026-12-09")');
+  [['M001', 'Jana Zkušební', '', 'běh', 'člen', '', true], ['M002', 'Petr Pokusný', '', 'běh', 'člen', '', true],
+   ['M003', 'Eva Nová', '', 'běh', 'člen', '', true], ['M004', 'Karel Rychlý', '', 'běh', 'člen', '', true],
+   ['M005', 'Iva Chodící', '', 'NW', 'člen', '', true], ['H001', 'Jana Host', '', 'běh', 'sloučen', 'M001', true]]
+    .forEach((r, i) => N.ss.getSheetByName('Členové').getRange(2 + i, 1, 1, 7).setValues([r]));
+  const rows = [
+    // Jana: skutečné 6, 6, 6.5 → osobní medián 6 (jedno přes sloučeného hosta H001)
+    [201, 'M001', 'běh', 6, false], [202, 'M001', 'běh', 6.5, false], [203, 'H001', 'běh', 6, false],
+    [150, 'M001', 'běh', '', true],                                     // historie s odhadem → 6
+    // výběh 204: tři lidé zadali 10, 11, 25 → medián 11 pro ty bez osobního odhadu
+    [204, 'M002', 'běh', 10, false], [204, 'M004', 'běh', 11, false], [204, 'M005', 'běh', 25, false],
+    [204, 'M003', 'běh', 8, true],                                      // Eva: nemá osobní → 11 z výběhu
+    [205, 'M003', 'běh', 8, true],                                      // na 205 nikdo nic → trasa/výchozí 8
+    // Petr: jen 2 skutečná → osobní ne; na 205 → výchozí 8
+    [203, 'M002', 'běh', 9, false], [205, 'M002', 'běh', '', true],
+    [205, 'M005', 'NW', '', true],                                      // NW výchozí 10 (25 km bylo jako běh)
+    [204, 'M001', 'běh', 8, true],                                      // Jana: osobní 6 má přednost před výběhem 11
+  ];
+  rows.forEach((r, i) => N.ss.getSheetByName('Účasti').getRange(2 + i, 1, 1, 7).setValues([['', r[0], r[1], r[2], r[3], r[4], 'QR']]));
+  N.run('prepocitatUcasti()');
+  const km = i => N.g('Účasti', 2 + i, 5).v, odh = i => N.g('Účasti', 2 + i, 6).v;
+  assert(km(3) === 6 && odh(3) === true, 'historie: osobní medián 6 (i přes sloučeného hosta), pořád odhad');
+  assert(km(7) === 11, 'bez osobního odhadu: medián skutečných km na výběhu (11, extrém 25 nevadí)');
+  assert(km(8) === 8, 'nikdo na výběhu nic nezadal → výchozí 8');
+  assert(km(10) === 8, 'jen 2 vlastní zadání → osobní odhad ještě ne');
+  assert(km(11) === 10, 'NW má vlastní výchozí 10');
+  assert(km(12) === 6, 'osobní odhad má přednost před výběhem');
+  assert(km(0) === 6 && odh(0) === false, 'skutečné km se nemění');
+  const v204 = N.run('kmVybehuKlub_({ucasti:[{aktivita:"běh",km:10,odhad:false},{aktivita:"běh",km:11,odhad:false},{aktivita:"běh",km:25,odhad:false}],pocet:5,pocetNw:0,pocetBeh:"",kmBeh:"",kmNw:""}, {km_beh_vychozi:"8",km_nw_vychozi:"10"})');
+  assert(v204.km === 10 + 11 + 25 + 2 * 11, 'klubová km: 2 nepojmenovaní z fotky po mediánu 11: ' + v204.km);
+  assert(N.run('median_([1,2,3,4])') === 2.5 && N.run('median_([5])') === 5, 'medián');
+}

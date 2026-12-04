@@ -36,7 +36,7 @@ function textPripominky_(x, cislo) {
   var nw = x.aktivita === 'NW', jm = osloveni_(x.jmeno) || x.jmeno;
   var sloveso = nw ? podleRodu_(x.jmeno, 'ušel', 'ušla') : podleRodu_(x.jmeno, 'uběhl', 'uběhla');
   var zapsal = podleRodu_(x.jmeno, 'zapsal', 'zapsala');
-  var odhad = x.km !== '' && x.km !== null ? 'Zatím máš zapsaný odhad ' + String(x.km).replace('.', ',') + ' km podle trasy.' : 'Kilometry zatím zapsané nemáš.';
+  var odhad = x.km !== '' && x.km !== null ? 'Zatím máš zapsaný odhad ' + String(x.km).replace('.', ',') + ' km.' : 'Kilometry zatím zapsané nemáš.';
   var predmet = 'Kolik jsi dnes ' + sloveso + '? 🏃 #BehyLudgery';
   var text = 'Ahoj ' + jm + ',\n\ndíky za dnešní výběh č. ' + cislo + '! ' + odhad + '\n' +
     'Kolik to bylo doopravdy? Doplň to z hodinek nebo aplikace, klidně do 7 dní:\n\n' + PRIPOMINKA_ODKAZ + '\n\n' +

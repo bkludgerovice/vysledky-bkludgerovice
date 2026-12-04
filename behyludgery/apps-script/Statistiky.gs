@@ -55,14 +55,20 @@ function nacistData_(ted) {
 function verejny_(c) { return c && (c.stav === 'člen' || c.stav === 'host_schválen' || !c.stav); }
 function km1_(x) { return Math.round(x * 10) / 10; }
 
-/** Klubové km výběhu: skutečné km pojmenovaných + odhad za nepojmenované podle počtu z fotky. */
+/** Klubové km výběhu: km pojmenovaných + odhad za nepojmenované podle počtu z fotky.
+ *  Nepojmenovaní dostanou medián skutečných km z toho výběhu (zadali-li je aspoň 3), jinak trasu / Nastavení. */
 function kmVybehuKlub_(v, nast) {
-  var nb = 0, nn = 0, kb = 0, kn = 0;
-  v.ucasti.forEach(function (x) { if (x.aktivita === 'NW') { nn++; kn += x.km; } else { nb++; kb += x.km; } });
+  var nb = 0, nn = 0, kb = 0, kn = 0, skB = [], skN = [];
+  v.ucasti.forEach(function (x) {
+    if (x.aktivita === 'NW') { nn++; kn += x.km; if (!x.odhad && x.km > 0) skN.push(x.km); }
+    else { nb++; kb += x.km; if (!x.odhad && x.km > 0) skB.push(x.km); }
+  });
   // počty z tabulky, ale nikdy méně než pojmenovaných; zbytek do počtu celkem = běh
   var pn = Math.max(v.pocetNw, nn);
   var pb = Math.max(v.pocetBeh !== '' && v.pocetBeh !== null ? +v.pocetBeh || 0 : 0, nb, v.pocet - pn);
   var kmB = v.kmBeh !== '' ? v.kmBeh : +nast.km_beh_vychozi || 0, kmN = v.kmNw !== '' ? v.kmNw : +nast.km_nw_vychozi || 0;
+  if (skB.length >= 3) kmB = median_(skB);
+  if (skN.length >= 3) kmN = median_(skN);
   return { km: kb + Math.max(0, pb - nb) * kmB + kn + Math.max(0, pn - nn) * kmN, lidi: Math.max(v.pocet, nb + nn) };
 }
 

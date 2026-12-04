@@ -178,6 +178,14 @@ Rozhodnutí (3. 12. 2026): km se zadávají **na důvěru**, zapomenutý zápis 
 
 Přepočet běží automaticky každý den kolem **21:00 a 2:00** (zapíná se jednou v menu), ručně přes **#BehyLudgery → Přepočítat účasti a počty**.
 
+**Odhad km** (rozhodnutí 4. 12. 2026) – kdo nemá u účasti skutečné km, dostane odhad v tomto pořadí:
+
+1. **osobní** – medián jeho posledních 10 skutečných km (stejná aktivita), má-li jich aspoň 3,
+2. **podle výběhu** – medián skutečných km ostatních na tomtéž výběhu, zadali-li je aspoň 3 lidé,
+3. **trasa** u výběhu (Km běh / Km NW), 4. **výchozí** z Nastavení.
+
+Přepočítává se každou noc i pro historii. Lidé z fotky bez jména (Neidentifikovaných) se do klubových km počítají mediánem výběhu, jinak trasou. Medián = prostřední hodnota, jeden extrém (25 km) odhad neposune. Skutečné km z Garminu/Stravy doplní admin (zdroj admin, *Km je odhad* = FALSE) a odhady ostatních účastí toho člověka se samy zpřesní.
+
 **Fotky výběhů z Drivu se přiřazují samy** se stejným přepočtem (od 4. 12. 2026): nahraj fotku do složky z `fotky_slozka_id` (i do podsložky) a pojmenuj ji číslem výběhu – `206.jpg` je hlavní fotka, `206a.jpg`, `206b.jpg`… další do galerie. Ve 21:00 nebo 2:00 se zapíše do tabulky a ukáže na webu. Hned to jde přes menu **Doplnit odkazy na fotky z Google Drive**. Soubory bez čísla v názvu (IMG_1234.jpg) se přeskočí. Nasazení: nahradit v Apps Scriptu **FotkyDrive.gs** a **Kilometry.gs** a uložit (nová verze webové aplikace není potřeba).
 
 ### Nasazení
