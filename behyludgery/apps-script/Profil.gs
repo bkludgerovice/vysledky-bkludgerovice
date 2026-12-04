@@ -16,10 +16,13 @@
  */
 
 var AVATAR_PLATNY = /^a(0[1-9]|1[0-6])$/;
-var CACHE_VYBEHY = 'vybehy-v1';
+var CACHE_VYBEHY = 'vybehy-v2';
 var NAHLED_SIRKA = 1200;
 var NAHLED_CACHE_S = 21600;   // 6 h
 var NAHLED_KUS = 90000;       // mezipaměť bere max. 100 kB na klíč
+
+/** Počasí výběhu pro web (viz Pocasi.gs): [ikona, teplota °C nebo null, nepříznivý 1/0], nebo 0. */
+function pocasiProWeb_(p) { return p ? [p.i, p.t, p.n ? 1 : 0] : 0; }
 
 function datumText_(d) { return Utilities.formatDate(d, 'Europe/Prague', 'd. M. yyyy'); }
 
@@ -41,7 +44,7 @@ function profil_(clenId, ted) {
       r.n++; r.km += x.km; celkem.n++; celkem.km += x.km;
       if (x.odhad) { r.kmOdhad += x.km; celkem.kmOdhad += x.km; }
       ucasti.push({ cislo: cislo, datum: datumText_(v.datum), aktivita: x.aktivita, km: km1_(x.km), odhad: x.odhad,
-        zdroj: x.zdroj, foto: v.foto, lidi: Math.max(v.pocet, v.ucasti.length) });
+        zdroj: x.zdroj, foto: v.foto, lidi: Math.max(v.pocet, v.ucasti.length), pocasi: pocasiProWeb_(v.pocasi) });
     });
   });
   Object.keys(roky).forEach(function (r) { roky[r].km = km1_(roky[r].km); roky[r].kmOdhad = km1_(roky[r].kmOdhad); });
@@ -89,7 +92,7 @@ function smazatMezipameti_() {
 
 /* ---------- výběhy a fotky ---------- */
 
-/** Přehled konaných výběhů: [číslo, datum, lidí (z fotky nebo zápisů), pojmenovaných, má fotku 1/0]. */
+/** Přehled konaných výběhů: [číslo, datum, lidí (z fotky nebo zápisů), pojmenovaných, má fotku 1/0, počasí [ikona, °C, nepřízeň] nebo 0]. */
 function prehledVybehu_(ted) {
   var cache = CacheService.getScriptCache(), ulozeno = !ted && cache.get(CACHE_VYBEHY);
   if (ulozeno) return JSON.parse(ulozeno);
@@ -97,7 +100,7 @@ function prehledVybehu_(ted) {
   d.cisla.forEach(function (cislo) {
     var v = d.vybehy[cislo];
     if (!v.konalSe) return;
-    o.push([cislo, Utilities.formatDate(v.datum, 'Europe/Prague', 'yyyy-MM-dd'), Math.max(v.pocet, v.ucasti.length), v.ucasti.length, v.foto ? 1 : 0]);
+    o.push([cislo, Utilities.formatDate(v.datum, 'Europe/Prague', 'yyyy-MM-dd'), Math.max(v.pocet, v.ucasti.length), v.ucasti.length, v.foto ? 1 : 0, pocasiProWeb_(v.pocasi)]);
   });
   var vysledek = { ok: true, nwOd: +d.nast.nw_od_cisla || 0, vybehy: o.reverse() };
   if (!ted) try { cache.put(CACHE_VYBEHY, JSON.stringify(vysledek), 600); } catch (e) {}
@@ -113,7 +116,7 @@ function detailVybehu_(cislo, ted, p) {
   }).sort(function (a, b) { return a.j.localeCompare(b.j, 'cs'); });
   var f = fotkyVybehu_(cislo, d, p);
   return { ok: true, cislo: cislo, datum: datumText_(v.datum), konalSe: v.konalSe, foto: v.foto, fotky: f.fotky, cekaji: f.cekaji, mojeCekaji: f.mojeCekaji,
-    lidi: Math.max(v.pocet, v.ucasti.length), pojmenovano: v.ucasti.length, nw: jeNw_(cislo, d.nast), lide: lide };
+    lidi: Math.max(v.pocet, v.ucasti.length), pojmenovano: v.ucasti.length, nw: jeNw_(cislo, d.nast), lide: lide, pocasi: pocasiProWeb_(v.pocasi) };
 }
 
 /** Zmenšená fotka výběhu jako base64 (veřejně, jen fotky výběhů z listu Výběhy). */

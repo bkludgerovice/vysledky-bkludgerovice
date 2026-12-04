@@ -60,11 +60,14 @@ const ctx={ SpreadsheetApp:{ flush(){}, getActiveSpreadsheet:()=>ss, getUi(){thr
   LockService:{ getScriptLock:()=>({waitLock(){},releaseLock(){}}) },
   CacheService:{ getScriptCache:()=>({get:k=>cache.get(k)||null,put:(k,v)=>cache.set(k,v),remove:k=>cache.delete(k)}) },
   MailApp:{ sendEmail:(...a)=>maily.push(a) },
+  // Open-Meteo a jiné HTTP: test si nastaví ctx.odpovedUrl = url => ({kod, text}); jinak prázdná data.
+  UrlFetchApp:{ fetch(url){ fetche.push(url); const o=ctx.odpovedUrl?ctx.odpovedUrl(url):{kod:200,text:'{"hourly":{}}'};
+    return { getResponseCode:()=>o.kod, getContentText:()=>o.text }; } },
   ContentService:{ MimeType:{JSON:'json'}, createTextOutput:t=>({text:t,setMimeType(){return this}}) } };
-const cache=new Map(), maily=[];
+const cache=new Map(), maily=[], fetche=[];
 vm.createContext(ctx);
 for(const f of soubory) vm.runInContext(fs.readFileSync(path.join(dir,f),'utf8'),ctx,{filename:f});
 const run=c=>vm.runInContext(c,ctx);
   const lokalizace=cs=>{mockCarky=!cs};
-  return {ss,sheets,run,ctx,maily,cache,props,lokalizace,g:(n,r,c)=>ss.getSheetByName(n).cells.get(r+','+c)};
+  return {ss,sheets,run,ctx,maily,cache,props,lokalizace,fetche,g:(n,r,c)=>ss.getSheetByName(n).cells.get(r+','+c)};
 };

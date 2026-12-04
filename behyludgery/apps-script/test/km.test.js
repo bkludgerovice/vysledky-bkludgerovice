@@ -1,7 +1,7 @@
 // Test Fáze 8 (kilometry, dodatečný zápis, přepočet) bez Googlu.
 // Spuštění z kořene repozitáře: TZ=Europe/Prague node behyludgery/apps-script/test/km.test.js
 const nacist = require('./mock.js');
-const M = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs', 'FotkyClenu.gs', 'Losovani.gs', 'FotkyDrive.gs']);
+const M = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs', 'FotkyClenu.gs', 'Losovani.gs', 'Pocasi.gs', 'FotkyDrive.gs']);
 const { ss, run, g } = M;
 const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1; } else console.log('ok  ', m); };
 const get = p => JSON.parse(run('doGet(' + JSON.stringify({ parameter: p }) + ')').text);
@@ -76,7 +76,7 @@ assert(/Účastí upraveno: 0/.test(z) && /počtem lidí: 0/.test(z), 'druhý p�
 
 // Odhad km (4. 12. 2026): osobní medián → medián výběhu → trasa → Nastavení; přepočítá i historii.
 {
-  const N = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs', 'FotkyClenu.gs', 'Losovani.gs']);
+  const N = nacist(['Schema.gs', 'Setup.gs', 'Historie.gs', 'Api.gs', 'Kilometry.gs', 'Statistiky.gs', 'Odznaky.gs', 'FotkyPocet.gs', 'Profil.gs', 'FotkyClenu.gs', 'Losovani.gs', 'Pocasi.gs']);
   const nast2 = (k, v) => { for (let r = 2; r < 80; r++) if (N.g('Nastavení', r, 2) && N.g('Nastavení', r, 2).v === k) { N.g('Nastavení', r, 3).v = v; return; } throw k; };
   N.run('zalozitStrukturu()'); nast2('km_beh_vychozi', '8'); nast2('km_nw_vychozi', '10');
   N.run('vygenerovatVybehy("2026-12-09")');

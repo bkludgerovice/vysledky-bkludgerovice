@@ -26,6 +26,7 @@ function nacistData_(ted) {
 
   var lv = ss.getSheetByName(SCHEMA.vybehy.nazev), cv = sloupce_(SCHEMA.vybehy), nv = posledniRadek_(lv) - 1;
   var vybehy = {}, sFotkou = vybehySeSchvalenouFotkou_();
+  var pocasi = typeof nacistPocasi_ === 'function' ? nacistPocasi_() : {};
   (nv > 0 ? lv.getRange(2, 1, nv, SCHEMA.vybehy.sloupce.length).getValues() : []).forEach(function (r) {
     var cislo = +r[cv.cislo];
     if (!(cislo > 0)) return;
@@ -33,7 +34,8 @@ function nacistData_(ted) {
     if (denniIndex_(datum) > dnes) return;   // budoucí výběhy se nepočítají
     vybehy[cislo] = { cislo: cislo, datum: datum, rok: +Utilities.formatDate(datum, 'Europe/Prague', 'yyyy'),
       konalSe: r[cv.stav] !== 'zrušen', pocet: +r[cv.pocet] || 0, pocetBeh: r[cv.pocet_beh], pocetNw: +r[cv.pocet_nw] || 0,
-      kmBeh: cisloNeboPrazdne_(r[cv.km_beh]), kmNw: cisloNeboPrazdne_(r[cv.km_nw]), foto: !!idSouboruZOdkazu_(r[cv.foto]) || !!sFotkou[cislo], ucasti: [] };
+      kmBeh: cisloNeboPrazdne_(r[cv.km_beh]), kmNw: cisloNeboPrazdne_(r[cv.km_nw]), foto: !!idSouboruZOdkazu_(r[cv.foto]) || !!sFotkou[cislo], ucasti: [],
+      pocasi: pocasi[cislo] || null, nepriznivy: !!(pocasi[cislo] && pocasi[cislo].n) };
   });
 
   var u = nacistUcasti_(), c = u.c, videno = {};
