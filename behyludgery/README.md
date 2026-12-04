@@ -25,6 +25,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 13 | Sdílení obrázků | ✅ hotovo, čeká na nasazení |
 | 14 | PWA | ✅ hotovo, čeká na nasazení |
 | 12e | Stránka Soukromí + losování o sezónní cenu | ✅ hotovo, čeká na nasazení |
+| 12f | Automatické zálohy tabulky + obnova, postup „Když se něco pokazí“ | ✅ hotovo, čeká na nasazení |
 | 15 | Strava | ⏸ odloženo – API Stravy je jen pro předplatitele (rozepsáno v `Strava.gs`, nezapojeno) |
 | 16 | Spuštění pro všechny | |
 
@@ -285,6 +286,38 @@ Admin může na stránce „Najdi se na fotce“ připsat k výběhu kohokoli (t
 ### Nasazení
 1. Apps Script: nahraď **Setup**, **Statistiky**, přidej nový soubor **Losovani** → uložit → **Nová verze**.
 2. Nahrát web.
+
+## Zálohy a návrat zpět („Když se něco pokazí“)
+
+Systém má tři části a každá se vrací zpět jinak.
+
+### Data v tabulce – zálohy (`Zaloha.gs`)
+
+- **Automaticky každý čtvrtek kolem 3:00** (po středě a nočním přepočtu) vznikne kopie celé tabulky ve složce **„#BehyLudgery – zálohy“** na Drivu správce. Ponechá se posledních **12** (asi 3 měsíce), starší jdou do koše (tam vydrží 30 dní).
+- Do kopie se přidá list **„_Vlastnosti skriptu“** s výsledky losování (ty nejsou v listech tabulky). Tajné klíče (trenér, fotky, Strava) se do zálohy **nikdy** neukládají.
+- Kopie má v menu jen „#BehyLudgery – ZÁLOHA → Co je tahle tabulka?“. Needitovat, web s ní nepracuje.
+- **Před velkým zásahem** (import, hromadné úpravy, nová verze skriptu) dej **#BehyLudgery → Zálohovat teď**.
+- **Obnova:** **#BehyLudgery → Obnovit ze zálohy…** → napsat číslo zálohy (prázdné = nejnovější) → potvrdit. Přepíšou se listy Členové, Výběhy, Účasti, Odznaky, Nastavení, Fotky a výsledky losování. **Současný stav se předtím sám uloží jako záloha „před obnovou“**, takže i obnovu jde vrátit. Když je záloha vadná (jiná hlavička), nic se nezmění.
+- Navíc vždy funguje Google: **Soubor → Historie verzí** (celá tabulka k libovolnému okamžiku). Před zásahem jde verzi pojmenovat.
+- Když automatická záloha selže, Google pošle správci e-mail o chybě skriptu.
+
+Nasazení: do Apps Scriptu přidat soubor **`Zaloha.gs`**, nahradit **`Setup.gs`** → uložit → obnovit tabulku → **#BehyLudgery → Zapnout automatické zálohy (čtvrtek 3:00)**. Hned se udělá první záloha (Google se může zeptat na oprávnění). Nové nasazení webové aplikace není potřeba, web zálohy nepoužívá.
+
+### Apps Script – návrat na předchozí verzi
+
+**Nasadit → Spravovat nasazení → tužka → Verze: vybrat předchozí → Nasadit.** Adresa API zůstane stejná, web začne hned používat starou verzi. Do popisu nové verze piš, co obsahuje (např. „losování“), ať víš, kam se vracet. Kód každého souboru je také v GitHubu.
+
+Pozor: menu v tabulce běží vždy z kódu v editoru, ne z nasazené verze – u chyby v menu vrať v editoru soubor z GitHubu (Raw) a ulož.
+
+### Web – návrat na předchozí verzi
+
+Každá změna je commit v GitHubu. Návrat = `git revert` posledního sloučení v `main` → GitHub Actions za 1–2 minuty nahraje předchozí stav přes FTP (stejně jako každé nasazení). Stránky se v telefonech s PWA obnoví hned, styly a skripty nejpozději při druhém otevření. Stávající výsledky závodů se změn #BehyLudgery netýkají.
+
+### Prevence
+
+- do `main` nic bez souhlasu; před sloučením projdou testy (`test/*.test.js`) a kontrola v prohlížeči,
+- zápis jde vyzkoušet nanečisto (`test=1`, simulovaný čas `cas=…`) – viz Fáze 3,
+- před zásahem do dat „Zálohovat teď“.
 
 ## Počty lidí z fotek (2024–2026)
 

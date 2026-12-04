@@ -7,6 +7,11 @@
  */
 
 function onOpen() {
+  // Kopie-záloha (má list „_Vlastnosti skriptu“, viz Zaloha.gs) dostane jen vysvětlení, ať se v ní nic nespouští.
+  if (SpreadsheetApp.getActiveSpreadsheet().getSheetByName('_Vlastnosti skriptu')) {
+    SpreadsheetApp.getUi().createMenu('#BehyLudgery – ZÁLOHA').addItem('Co je tahle tabulka?', 'oZaloze').addToUi();
+    return;
+  }
   SpreadsheetApp.getUi()
     .createMenu('#BehyLudgery')
     .addItem('Založit / opravit strukturu', 'zalozitStrukturu')
@@ -30,6 +35,10 @@ function onOpen() {
     .addItem('Vylosovat výherce sezóny', 'vylosovatVyherce')
     .addItem('Zapnout režim trenéra (nový klíč)', 'zapnoutRezimTrenera')
     .addItem('Vypnout režim trenéra', 'vypnoutRezimTrenera')
+    .addSeparator()
+    .addItem('Zálohovat teď', 'zalohovatTed')
+    .addItem('Zapnout automatické zálohy (čtvrtek 3:00)', 'zapnoutAutomatickeZalohy')
+    .addItem('Obnovit ze zálohy…', 'obnovitZeZalohy')
     .addToUi();
 }
 
