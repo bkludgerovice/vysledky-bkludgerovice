@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jak to funguje – #BehyLudgery – BK Ludgeřovice</title>
+<meta name="description" content="Pravidla #BehyLudgery: zápis, body, úrovně, odznaky, žebříčky, losování a klubová cesta.">
+<meta name="theme-color" content="#c71720">
+<link rel="icon" href="../../logo.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../ikona-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../spolecne.css">
+<style>
+.pravidla h2{margin:0 0 8px}
+.pravidla p,.pravidla li{font-size:16px}
+.pravidla ul{margin:0;padding-left:20px}
+.pravidla li{margin:5px 0}
+.motto{font-family:var(--display);font-size:26px;font-weight:800;margin:0 0 8px}
+.pravidla table{border-collapse:collapse;width:100%;font-size:16px;margin:6px 0 10px}
+.pravidla td{padding:7px 4px;border-bottom:1px solid var(--line,#e6dede);vertical-align:top}
+.pravidla td.num{text-align:right;white-space:nowrap;font-weight:600}
+.odznak{margin:0 0 12px}
+.odznak b{font-weight:700}
+.odznak .bonus{color:var(--muted);font-size:15px;white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="shield">
+  <div class="in">
+    <a href="../../" aria-label="Výsledky BK Ludgeřovice"><img src="../../logo.png" alt="BK Ludgeřovice" width="58" height="58"></a>
+    <div>
+      <p class="club"><a href="../">BK Ludgeřovice</a></p>
+      <h1>#BehyLudgery</h1>
+    </div>
+    <a class="zapis" href="../zapis/">Zapsat se</a>
+  </div>
+</header>
+
+<main class="pravidla">
+  <section class="card">
+    <p class="kicker">Jak to funguje</p>
+    <p class="motto">Nejde o rychlost, jde o to přijít.</p>
+    <p>Každou středu běháme a chodíme Nordic walking spolu. Aplikace #BehyLudgery hlídá tvoje účasti, kilometry, série a odznaky. Body dostaneš hlavně za to, že přijdeš. Tempo nikdo neměří.</p>
+  </section>
+
+  <section class="card" id="zapis">
+    <h2>1. Jak se zapíšeš</h2>
+    <ul>
+      <li><b>Kdy a kde:</b> každou středu. Nordic walking startuje v 17:00, běh v 17:30.</li>
+      <li><b>Zápis:</b> u klubového kontejneru s nástěnkou visí QR kód. Načti ho mobilem, vyber své jméno a aktivitu (běh nebo NW) a jsi zapsaný/á.</li>
+      <li><b>Okno zápisu:</b> zapsat se jde ve středu od 16:45 do 17:45. Když se výběh výjimečně posune nebo zruší, dozvíš se to v aplikaci.</li>
+      <li><b>Zapomněl/a ses zapsat?</b> Nevadí. Účast si doplníš sám/sama ještě ten den do půlnoci.</li>
+      <li><b>Poprvé u nás?</b> Napiš své celé jméno a vyber, jestli běžíš, nebo jdeš NW. Trenér tě pak schválí a objevíš se v žebříčku. Můžeš vybrat i toho, kdo tě k nám přivedl.</li>
+      <li><b>Kilometry:</b> po výběhu si zapiš, kolik jsi uběhl/a nebo ušel/ušla. Zadat jde <span data-n="kmMin">1</span> až <span data-n="kmMax">30</span> km a máš na to 7 dní. Zadáváš na důvěru. Ve středu večer ti může přijít připomínka e-mailem, jestli jsi km ještě nedoplnil/a.</li>
+      <li><b>Když km nezadáš:</b> aplikace je odhadne podle tvých předchozích zápisů nebo podle ostatních na stejném výběhu. Odhad je vidět šedě se znaménkem ≈.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="body">
+    <h2>2. Body a úrovně</h2>
+    <p><b>Za co dostaneš body:</b></p>
+    <table>
+      <tr><td>Každá účast</td><td class="num" data-n="ucast">10</td></tr>
+      <tr><td>Každý kilometr (i odhadnutý)</td><td class="num" data-n="km">1</td></tr>
+      <tr><td>Série: od <span data-n="serieOd">4</span>. středy v řadě za každou další</td><td class="num">+<span data-n="serieBonus">5</span></td></tr>
+      <tr><td>Přivedeš nového člověka (hned po jeho první účasti)</td><td class="num">+<span data-n="partaPrvni">5</span></td></tr>
+      <tr><td>Přivedený člověk má aspoň 3 účasti</td><td class="num">+<span data-n="parta">20</span></td></tr>
+      <tr><td>Každý odznak</td><td class="num">bonus podle odznaku</td></tr>
+    </table>
+    <p><b>Úrovně</b> se počítají ze všech bodů od začátku (od ledna 2023), takže se nikdy nesníží:</p>
+    <table id="urovne">
+      <tr><td>Nováček</td><td class="num">0</td></tr>
+      <tr><td>Středeční pravidelník</td><td class="num">150</td></tr>
+      <tr><td>Ludgeřovická stálice</td><td class="num">400</td></tr>
+      <tr><td>Vytrvalec</td><td class="num">800</td></tr>
+      <tr><td>Železná středa</td><td class="num">1 500</td></tr>
+      <tr><td>Legenda #BehyLudgery</td><td class="num">2 500</td></tr>
+      <tr><td>Nesmrtelný středař</td><td class="num">4 000</td></tr>
+      <tr><td>Ludgeřovická ikona</td><td class="num">6 500</td></tr>
+      <tr><td>Strážce středy</td><td class="num">10 000</td></tr>
+    </table>
+    <p>Počítají se i tvoje starší středy z historie (podle fotek), takže nezačínáš od nuly.</p>
+  </section>
+
+  <section class="card" id="odznaky">
+    <h2>3. Odznaky</h2>
+    <p>Každý odznak získáš jen jednou. Ke každému patří bonusové body. Odznaky za účasti a kilometry se vedou zvlášť pro běh a zvlášť pro NW.</p>
+    <p class="odznak" data-kody="ucast-beh-10"><b>🏅 Účasti</b> – za počet středečních účastí (zvlášť běh, zvlášť NW). Počítá se 10, 25, 50, 100, 150, 200 a 300 účastí. Bonus 10 bodů, od 50 účastí 50 bodů.</p>
+    <p class="odznak" data-kody="km-beh-50"><b>🛣️ Kilometry</b> – za součet km na středečních výbězích (zvlášť běh, zvlášť NW). Počítá se 50, 100, 250, 500, 1 000 a 2 000 km. Bonus 20 bodů, od 500 km 50 bodů.</p>
+    <p class="odznak" data-kody="serie-4"><b>🔥 Série</b> – za konané středy v řadě bez vynechání. Zrušená středa sérii nepřeruší. 4 středy v řadě (20 b.) · 8 střed (40 b.) · 12 střed (60 b.) · 26 střed (130 b.).</p>
+    <p class="odznak" data-kody="prvni"><b>🌱 První výběh</b> – Vítej! Tvoje první středa s námi. <span class="bonus" data-body="prvni">5 bodů</span></p>
+    <p class="odznak" data-kody="zimni"><b>❄️ Zimní drsňák</b> – aspoň 8 účastí v jedné zimě (prosinec až únor). <span class="bonus" data-body="zimni">30 bodů</span></p>
+    <p class="odznak" data-kody="cely-mesic"><b>📅 Celý měsíc</b> – byl/a jsi na všech konaných středách v jednom kalendářním měsíci (měsíc musí mít aspoň 4 výběhy). Připíše se, až měsíc skončí. <span class="bonus" data-body="cely-mesic">15 bodů</span></p>
+    <p class="odznak" data-kody="jubilejni"><b>🎉 Jubilejní výběh</b> – byl/a jsi na jubilejním výběhu, tedy každém 50. (příští je č. 250 ve středu 13. 10. 2027). <span class="bonus" data-body="jubilejni">10 bodů</span></p>
+    <p class="odznak" data-kody="partak"><b>🤝 Parťák</b> – běžel/a nebo šel/šla jsi aspoň s 25 různými lidmi. <span class="bonus" data-body="partak">20 bodů</span></p>
+    <p class="odznak" data-kody="privedl"><b>📣 Přiveď parťáka</b> – přivedl/a jsi nového člověka a ten už má aspoň 3 účasti. Nový člověk tě vybere při prvním zápisu. Za každého nového člověka, kterého přivedeš, dostaneš <span data-n="partaPrvni">5</span> bodů hned po jeho první účasti a dalších <span data-n="parta">20</span> bodů, jakmile má 3 účasti.</p>
+    <p class="odznak" data-kody="obojzivelnik"><b>🔁 Obojživelník</b> – aspoň 5× běh a 5× Nordic walking. <span class="bonus" data-body="obojzivelnik">20 bodů</span></p>
+    <p class="odznak" data-kody="fotograf"><b>📸 Fotograf</b> – trenér schválil tvou fotku z výběhu. <span class="bonus" data-body="fotograf">10 bodů</span></p>
+    <p class="odznak" data-kody="pametnik"><b>🗂️ Pamětník</b> – našel/našla ses na 10 historických fotkách přes <a href="../fotky/">„Najdi se na fotce“</a> (tlačítko „Byl/a jsem tam“). <span class="bonus" data-body="pametnik">20 bodů</span></p>
+    <p class="odznak" data-kody="navrat"><b>↩️ Návrat</b> – vrátil/a ses po pauze delší než 8 týdnů. Vítej zpátky! <span class="bonus" data-body="navrat">10 bodů</span></p>
+    <p class="odznak" data-kody="pes-1"><b>🐕 Ani pes by nevyšel</b> – za výběh v nepříznivém počasí. Počítá se, když v době výběhu (17:00–18:30) v Ludgeřovicích pršelo nebo sněžilo aspoň 0,5 mm, nebo byla teplota pod nulou. Počasí bereme automaticky z Open-Meteo, trenér ho může opravit. 🥉 1 (10 b.) · 🥈 5 (25 b.) · 🥇 10 (50 b.). Připíše se po večerním přepočtu.</p>
+    <p>Ve svém <a href="../profil/">profilu</a> vidíš, ke kterým odznakům máš nejblíž (třeba „ještě 3 účasti“).</p>
+  </section>
+
+  <section class="card" id="zebricky">
+    <h2>4. Žebříčky</h2>
+    <ul>
+      <li><a href="../">Žebříček</a> si můžeš zobrazit za jednu sezónu (kalendářní rok) nebo za celou dobu od roku 2023.</li>
+      <li>Filtruješ podle aktivity (vše, běh, NW) a řadíš podle <b>účastí, kilometrů, série nebo bodů</b>.</li>
+      <li>Tlačítko <b>🌱 Nováčci</b> ukáže jen ty, kdo v dané sezóně přišli poprvé.</li>
+      <li><b>Sezónní odměny:</b> na konci sezóny odměníme nejvíc účastí a nejvíc kilometrů (zvlášť běh a NW) a nejdelší sérii. Myslíme i na nováčky: odměníme také Objev sezóny, tedy toho, kdo v sezóně přišel poprvé a má nejvíc účastí. Konkrétní odměny oznámíme.</li>
+      <li>Kromě žebříčku uvidíš i klubová čísla: kolik nás bylo, kolik jsme spolu naběhali a jak si letos vedeme proti minulým rokům.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="losovani">
+    <h2>5. Losování</h2>
+    <p>Šanci má každý, ne jen ti nejrychlejší. Kdo má v sezóně aspoň <b><span data-n="losovaniMin">20</span> účastí</b>, je v osudí (v žebříčku u tebe svítí štítek 🎟 losování). Po skončení sezóny vylosujeme jednoho výherce a ukážeme ho v žebříčku u dané sezóny. O co se losuje, oznámíme.</p>
+  </section>
+
+  <section class="card" id="cesta">
+    <h2>6. Klubová cesta</h2>
+    <ul>
+      <li><b>Společná cesta klubu:</b> všechny středeční kilometry v sezóně sčítáme a putujeme po mapě po maratonských městech z Ludgeřovic až do Athén (7 126 km): Košice, Budapešť, Vídeň, Praha, Berlín, Kodaň, Amsterdam, Londýn, Paříž, Madrid, Sevilla, Valencie, Barcelona, Řím, Marathón a Athény. Vyrážíme první středu sezóny 2027. Počítají se km všech na výbězích, i těch, kdo se nezapsali (podle počtu lidí na fotce).</li>
+      <li><b>Moje cesta:</b> ve svém profilu máš vlastní cestu po republice ze všech svých km od začátku. Když ji obejdeš, jdeš další kolo. Můžeš ji i sdílet.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="soukromi">
+    <h2>7. Kdy se co přepočítá a soukromí</h2>
+    <ul>
+      <li>Body, odznaky a počasí se přepočítávají automaticky každý den kolem 21:00 a 2:00. Novinky ze středy tedy uvidíš ještě týž večer.</li>
+      <li>Veřejně ukazujeme jen jméno, počet účastí, kilometry a sérii. Kdo se v žebříčku nechce objevit, řekne trenérovi. Body, odznaky i místo v losování mu zůstanou, jen jeho jméno nebude veřejně vidět. Víc v <a href="../soukromi/">Soukromí</a>.</li>
+      <li>Našel/našla jsi chybu? Řekni trenérovi, v tabulce se dá všechno opravit.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <a href="../">Žebříček #BehyLudgery</a> · <a href="../zapis/">Zapsat se</a> · <a href="../soukromi/">Soukromí</a> · <a href="../../">Výsledky závodů BK Ludgeřovice</a>
+</footer>
+<script src="../config.js"></script>
+<script src="../spolecne.js"></script>
+<script>
+(function () {
+  'use strict';
+  // Text je napsaný s výchozími čísly; když se načte žebříček, čísla z tabulky (Nastavení, Odznaky) je přepíšou.
+  var B = window.BEHY;
+  if (!B || !B.get) return;
+  var nastavit = function (klic, hodnota) {
+    if (hodnota === undefined || hodnota === null || hodnota === '') return;
+    document.querySelectorAll('[data-n="' + klic + '"]').forEach(function (e) { e.textContent = B.fmt(hodnota, 1); });
+  };
+  B.get('zebricek').then(function (D) {
+    if (!D || !D.ok) return;
+    var p = D.pravidla || {};
+    ['ucast', 'km', 'serieOd', 'serieBonus', 'parta', 'partaPrvni'].forEach(function (k) { nastavit(k, p[k]); });
+    if (D.losovaniMin) nastavit('losovaniMin', D.losovaniMin);
+    if (D.urovne && D.urovne.length) {
+      var t = document.getElementById('urovne'); t.innerHTML = '';
+      D.urovne.forEach(function (u) {
+        var tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td');
+        a.textContent = u.nazev; b.className = 'num'; b.textContent = B.fmt(u.body, 0);
+        tr.appendChild(a); tr.appendChild(b); t.appendChild(tr);
+      });
+    }
+    var kat = D.odznaky || {};
+    if (Object.keys(kat).length) {
+      document.querySelectorAll('[data-kody]').forEach(function (e) {   // vypnutý odznak se nepopisuje
+        e.hidden = !e.getAttribute('data-kody').split(' ').some(function (k) { return kat[k]; });
+      });
+      document.querySelectorAll('[data-body]').forEach(function (e) {
+        var o = kat[e.getAttribute('data-body')];
+        if (o && o[3] !== undefined) e.textContent = B.fmt(o[3], 0) + ' ' + B.slovo(o[3], 'bod', 'body', 'bodů');
+      });
+    }
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

@@ -43,7 +43,7 @@ function urovenPodleBodu_(urovne, body) {
 function spocitatHodnoceni_(d) {
   var nast = d.nast, odznaky = nacistOdznaky_(), urovne = nacistUrovne_();
   var B = { ucast: num_(nast.body_ucast, 10), km: num_(nast.body_km, 1), serieOd: num_(nast.body_serie_od, 4),
-    serieBonus: num_(nast.body_serie_bonus, 5), parta: num_(nast.body_parta, 20) };
+    serieBonus: num_(nast.body_serie_bonus, 5), parta: num_(nast.body_parta, 20), partaPrvni: num_(nast.body_parta_prvni, 5) };
 
   // konané výběhy po měsících (pro „Celý měsíc“) – jen uzavřené měsíce
   var dnesMesic = Utilities.formatDate(new Date(), 'Europe/Prague', 'yyyy-MM'), mesice = {};
@@ -56,7 +56,7 @@ function spocitatHodnoceni_(d) {
   var stav = {}, poradi = 0, posledniPoradi = {};
   var st = function (id) {
     return stav[id] || (stav[id] = { n: { 'běh': 0, NW: 0 }, km: { 'běh': 0, NW: 0 }, serie: 0, serieMax: 0, lide: {}, zimy: {},
-      mesice: {}, fotka: 0, posledniCislo: 0, navrat: 0, jubilejni: 0, body: 0, roky: {}, ziskane: {}, prvni: 0 });
+      mesice: {}, fotka: 0, pes: 0, posledniCislo: 0, navrat: 0, jubilejni: 0, body: 0, roky: {}, ziskane: {}, prvni: 0, treti: 0 });
   };
   var pridatBody = function (s, rok, b) { s.body += b; s.roky[rok] = (s.roky[rok] || 0) + b; };
 
@@ -75,10 +75,12 @@ function spocitatHodnoceni_(d) {
       s.serieMax = Math.max(s.serieMax, s.serie);
       posledniPoradi[x.clen] = poradi;
       s.n[x.aktivita]++; s.km[x.aktivita] += x.km;
+      if (!s.treti && s.n['běh'] + s.n.NW === 3) s.treti = cislo;
       pritomni.forEach(function (y) { if (y.clen !== x.clen) s.lide[y.clen] = true; });
       if (zima !== null) s.zimy[zima] = (s.zimy[zima] || 0) + 1;
       (s.mesice[mes] = s.mesice[mes] || {})[cislo] = true;
       if (x.zdroj === 'fotka') s.fotka++;
+      if (v.nepriznivy) s.pes++;
       s.posledniCislo = cislo;
       pridatBody(s, v.rok, B.ucast + x.km * B.km + (s.serie >= B.serieOd ? B.serieBonus : 0));
 
@@ -96,6 +98,7 @@ function spocitatHodnoceni_(d) {
         else if (o.kod === 'obojzivelnik') ok = s.n['běh'] >= (h || 5) && s.n.NW >= (h || 5);
         else if (o.kod === 'pametnik') ok = s.fotka >= (h || 10);
         else if (o.kod === 'navrat') ok = s.navrat === cislo;
+        else if (/^pes-\d+$/.test(o.kod)) ok = v.nepriznivy && s.pes >= (h || 1);   // Ani pes by nevyšel (bronz/stříbro/zlato)
         else if (o.kod === 'cely-mesic') {
           var vsechny = mesice[mes] || [];
           ok = mes < dnesMesic && vsechny.length >= 4 && vsechny[vsechny.length - 1] === cislo &&
@@ -113,8 +116,10 @@ function spocitatHodnoceni_(d) {
     var s = stav[cil.id]; if (!s) return;
     pozvani[kdo].forEach(function (novy) {
       var t = stav[(d.cil(novy) || {}).id];
-      if (t && t.n['běh'] + t.n.NW >= 3) {
-        pridatBody(s, +Utilities.formatDate(new Date(), 'Europe/Prague', 'yyyy'), B.parta);
+      if (!t) return;
+      pridatBody(s, d.vybehy[t.prvni].rok, B.partaPrvni);   // hned po první účasti přivedeného
+      if (t.treti) {
+        pridatBody(s, d.vybehy[t.treti].rok, B.parta);      // a víc, až má 3 účasti (body do sezóny té 3. účasti)
         var o = odznaky.filter(function (x) { return x.kod === 'privedl'; })[0];
         if (o && !s.ziskane.privedl) { s.ziskane.privedl = s.posledniCislo; pridatBody(s, d.vybehy[s.posledniCislo].rok, o.body); }
       }
@@ -131,9 +136,9 @@ function spocitatHodnoceni_(d) {
     var s = stav[id], body = Math.round(s.body), u = urovenPodleBodu_(urovne, body);
     var roky = {}; Object.keys(s.roky).forEach(function (r) { roky[r] = Math.round(s.roky[r]); });
     // nejbližší další odznaky (počet / km / série) – motivace „ještě 3 účasti“
-    var blizko = odznaky.filter(function (o) { return !s.ziskane[o.kod] && (o.typ === 'účasti' || o.typ === 'km' || o.typ === 'série'); })
+    var blizko = odznaky.filter(function (o) { return !s.ziskane[o.kod] && (o.typ === 'účasti' || o.typ === 'km' || o.typ === 'série' || /^pes-\d+$/.test(o.kod)); })
       .map(function (o) {
-        var ma = o.typ === 'série' ? s.serie : o.typ === 'km' ? (o.aktivita === 'celkem' ? s.km['běh'] + s.km.NW : s.km[o.aktivita] || 0)
+        var ma = /^pes-\d+$/.test(o.kod) ? s.pes : o.typ === 'série' ? s.serie : o.typ === 'km' ? (o.aktivita === 'celkem' ? s.km['běh'] + s.km.NW : s.km[o.aktivita] || 0)
           : (o.aktivita === 'celkem' ? s.n['běh'] + s.n.NW : s.n[o.aktivita] || 0);
         return { kod: o.kod, ma: Math.round(ma * 10) / 10, cil: +o.hodnota || 0 };
       })
@@ -143,7 +148,7 @@ function spocitatHodnoceni_(d) {
       odznaky: Object.keys(s.ziskane).map(function (k) { return { kod: k, cislo: s.ziskane[k] }; }).sort(function (a, b) { return a.cislo - b.cislo; }),
       blizko: blizko };
   });
-  return { lide: vysledek, odznaky: odznaky, urovne: urovne };
+  return { lide: vysledek, odznaky: odznaky, urovne: urovne, pravidla: B };
 }
 
 function num_(v, vychozi) { var x = +String(v === undefined ? '' : v).replace(',', '.'); return v === '' || v === undefined || isNaN(x) ? vychozi : x; }
@@ -169,9 +174,9 @@ function nacistAutoryFotek_() {
   return o;
 }
 
-/** Katalog odznaků pro web: kód → [název, ikona, popis]. */
+/** Katalog odznaků pro web: kód → [název, ikona, popis, bonus bodů, hodnota]. */
 function katalogOdznaku_(odznaky) {
   var k = {};
-  odznaky.forEach(function (o) { k[o.kod] = [o.nazev, o.ikona, o.popis]; });
+  odznaky.forEach(function (o) { k[o.kod] = [o.nazev, o.ikona, o.popis, o.body, o.hodnota]; });
   return k;
 }

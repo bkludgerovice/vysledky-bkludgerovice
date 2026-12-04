@@ -28,11 +28,12 @@ var SCHEMA = {
       { klic: 'fotka_skryta',     nazev: 'Fotka skrytá',       sirka: 90,  zaskrtavatko: true, popis: 'Admin skryje nevhodnou fotku.' },
       { klic: 'pozval',           nazev: 'Pozval (ID)',        sirka: 90,  popis: 'Kdo nového člověka přivedl. Pro odznak „Přiveď parťáka“.' },
       { klic: 'pridano',          nazev: 'Přidáno',            sirka: 130, format: 'd.m.yyyy H:mm' },
-      { klic: 'poznamka',         nazev: 'Poznámka',           sirka: 200 }
+      { klic: 'poznamka',         nazev: 'Poznámka',           sirka: 200 },
+      { klic: 'skryt',            nazev: 'Skrýt v žebříčku',   sirka: 90,  zaskrtavatko: true, popis: 'Člověk si nepřeje být veřejně vidět. Body, odznaky i losování se mu počítají dál, jen jeho jméno se neukáže v žebříčku, u výběhů ani u ostatních.' }
     ],
     ukazka: [
-      ['M001', 'Jan Ukázka', 'Honza', 'běh', 'člen', '', true, '', '', '', false, '', '', 'UKÁZKOVÝ ŘÁDEK – smaž'],
-      ['M002', 'Eva Příkladová', '', 'NW', 'člen', '', true, '', '', '', false, 'M001', '', 'UKÁZKOVÝ ŘÁDEK – smaž']
+      ['M001', 'Jan Ukázka', 'Honza', 'běh', 'člen', '', true, '', '', '', false, '', '', 'UKÁZKOVÝ ŘÁDEK – smaž', false],
+      ['M002', 'Eva Příkladová', '', 'NW', 'člen', '', true, '', '', '', false, 'M001', '', 'UKÁZKOVÝ ŘÁDEK – smaž', false]
     ]
   },
 
@@ -133,8 +134,30 @@ var SCHEMA = {
       { klic: 'poznamka', nazev: 'Poznámka',     sirka: 180 }
     ],
     ukazka: []
+  },
+
+  // Počasí k výběhům (Pocasi.gs). Vlastní list, aby se do Výběhů nemusely vkládat sloupce
+  // před dopočítávané vzorce. Plní ho večerní přepočet z Open-Meteo, trenér jen přepisuje „Nepřízeň – trenér“.
+  pocasi: {
+    nazev: 'Počasí',
+    barva: '#3f6e8c',
+    volitelnyVZaloze: true,   // starší zálohy tenhle list nemají
+    sloupce: [
+      { klic: 'cislo',    nazev: 'Číslo výběhu',      sirka: 80,  format: '0' },
+      { klic: 'datum',    nazev: 'Datum',             sirka: 95,  format: 'd.m.yyyy' },
+      { klic: 'teplota',  nazev: 'Teplota °C',        sirka: 85,  format: '0.0', popis: 'Nejnižší teplota během výběhu (Open-Meteo).' },
+      { klic: 'srazky',   nazev: 'Srážky mm',         sirka: 80,  format: '0.0', popis: 'Déšť a sníh během výběhu (Open-Meteo, v mm vody).' },
+      { klic: 'kod',      nazev: 'Kód počasí',        sirka: 80,  format: '0', popis: 'Kód WMO od Open-Meteo (0 jasno … 61 déšť … 71 sníh … 95 bouřka).' },
+      { klic: 'ikona',    nazev: 'Ikona',             sirka: 60,  popis: 'Ukáže se u výběhu na webu. Můžeš přepsat.' },
+      { klic: 'auto',     nazev: 'Nepřízeň (automaticky)', sirka: 110, zaskrtavatko: true, popis: 'Spočítá skript podle hranic v Nastavení (sekce Počasí). Nepřepisovat – použij sloupec vedle.' },
+      { klic: 'rucne',    nazev: 'Nepřízeň – trenér', sirka: 110, volby: ['ano', 'ne'], popis: 'Ruční přepis: ano / ne. Prázdné = platí automatický výpočet. Skript tenhle sloupec nikdy nemění.' },
+      { klic: 'zdroj',    nazev: 'Zdroj',             sirka: 90,  popis: 'předpověď = první odhad večer po výběhu, archiv = přesnější data (stáhne se zhruba po týdnu samo).' },
+      { klic: 'stazeno',  nazev: 'Staženo',           sirka: 130, format: 'd.m.yyyy H:mm' },
+      { klic: 'poznamka', nazev: 'Poznámka',          sirka: 200 }
+    ],
+    ukazka: []
   }
 };
 
 /** Pořadí listů v sešitu. */
-var PORADI_LISTU = ['clenove', 'vybehy', 'ucasti', 'odznaky', 'nastaveni', 'fotky'];
+var PORADI_LISTU = ['clenove', 'vybehy', 'ucasti', 'odznaky', 'nastaveni', 'fotky', 'pocasi'];

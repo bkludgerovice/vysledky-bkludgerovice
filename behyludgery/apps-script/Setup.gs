@@ -21,6 +21,7 @@ function onOpen() {
     .addSeparator()
     .addItem('Vygenerovat výběhy do dneška', 'vygenerovatVybehy')
     .addItem('Doplnit odkazy na fotky z Google Drive', 'doplnitFotkyZDrive')
+    .addItem('Stáhnout počasí k výběhům (i historii)', 'stahnoutPocasiMenu')
     .addItem('Nahrát data za rok 2023', 'nahratRok2023')
     .addSeparator()
     .addItem('Přepočítat účasti a počty', 'prepocitatUcastiMenu')
@@ -95,9 +96,14 @@ function zalozitHlavicku_(list, def) {
   var prazdna = stavajici.every(function (v) { return v === ''; });
   var shodna = stavajici.every(function (v, i) { return v === nazvy[i]; });
   var hlaseni = '';
+  // Nový sloupec na konci listu bez vzorců (např. „Skrýt v žebříčku“ u Členů): začátek sedí, zbytek je prázdný → doplnit.
+  var prvniPrazdny = stavajici.indexOf('');
+  var doplnit = !prazdna && !shodna && !vzorce.length && prvniPrazdny > 0 &&
+    stavajici.every(function (v, i) { return i < prvniPrazdny ? v === nazvy[i] : v === ''; });
 
-  if (prazdna) {
+  if (prazdna || doplnit) {
     list.getRange(1, 1, 1, nazvy.length).setValues([nazvy]);
+    if (doplnit) hlaseni = 'Na listu ' + def.nazev + ' doplněny nové sloupce: ' + nazvy.filter(function (n, i) { return stavajici[i] === ''; }).join(', ') + '.';
   } else if (!shodna) {
     return 'POZOR: list ' + def.nazev + ' má jinou hlavičku, než skript čeká. Nic jsem neměnil, zkontroluj ji ručně.\n' +
       '  Čekám: ' + nazvy.join(' | ');
@@ -107,8 +113,12 @@ function zalozitHlavicku_(list, def) {
   vzorce.forEach(function (v, j) {
     var bunka = list.getRange(1, nazvy.length + 1 + j);
     var vzorec = '={"' + v.nazev + '";' + v.vzorec.substring(1) + '}';
-    if (bunka.getFormula() !== vzorec) {
+    // Funkční vzorec ukazuje v záhlaví svůj název – pak se nesahá. Jinak zapsat; když tabulka v české
+    // lokalizaci čárky nebere (#ERROR!), zapsat variantu se středníky.
+    if (bunka.getDisplayValue() !== v.nazev) {
       bunka.setFormula(vzorec);
+      SpreadsheetApp.flush();
+      if (bunka.getDisplayValue() !== v.nazev) bunka.setFormula(vzorecSeStredniky_(vzorec));
       hlaseni = 'Na listu ' + def.nazev + ' nastaveny dopočítávané sloupce.';
     }
   });
@@ -194,6 +204,7 @@ function vychoziNastaveni() {
 
     ['Kilometry', 'km_beh_vychozi', '', 'Typická délka běhu v km. Předvyplní se, když u výběhu není zadáno jinak.'],
     ['Kilometry', 'km_nw_vychozi', '', 'Typická délka NW v km.'],
+    ['Kilometry', 'km_min', '1', 'Dolní hranice pro ruční zadání km.'],
     ['Kilometry', 'km_max', '30', 'Horní hranice pro ruční zadání (ochrana proti překlepu 70 místo 7).'],
     ['Kilometry', 'pripominka_cas', '20:00', 'Kdy ve středu večer odejde připomínka kilometrů.'],
     ['Kilometry', 'pripominka_zapnuta', 'ano', 'ano / ne'],
@@ -213,6 +224,7 @@ function vychoziNastaveni() {
     ['Body', 'body_serie_od', '4', 'Od kolikáté středy v řadě se přidává bonus za sérii.'],
     ['Body', 'body_serie_bonus', '5', 'Bonus za každou další středu v sérii.'],
     ['Body', 'body_parta', '20', 'Bonus za přivedeného parťáka, jakmile má 3 účasti.'],
+    ['Body', 'body_parta_prvni', '5', 'Bonus za přivedeného člověka hned po jeho první účasti.'],
 
     ['Úrovně', 'Nováček', '0', 'Úroveň podle celkových bodů (za celou historii). Název = klíč, hodnota = potřebné body.'],
     ['Úrovně', 'Středeční pravidelník', '150', 'PŘÍKLAD – uprav podle chuti.'],
@@ -220,6 +232,9 @@ function vychoziNastaveni() {
     ['Úrovně', 'Vytrvalec', '800', 'PŘÍKLAD'],
     ['Úrovně', 'Železná středa', '1500', 'PŘÍKLAD'],
     ['Úrovně', 'Legenda #BehyLudgery', '2500', 'PŘÍKLAD'],
+    ['Úrovně', 'Nesmrtelný středař', '4000', 'PŘÍKLAD'],
+    ['Úrovně', 'Ludgeřovická ikona', '6500', 'PŘÍKLAD'],
+    ['Úrovně', 'Strážce středy', '10000', 'PŘÍKLAD'],
 
     ['Odměny', 'kral_ucasti', 'startovné zdarma', 'Nejvíc účastí v sezóně – zvlášť běh a NW. PŘÍKLAD odměny.'],
     ['Odměny', 'kral_km', 'startovné zdarma', 'Nejvíc km v sezóně – zvlášť běh a NW.'],
@@ -230,7 +245,15 @@ function vychoziNastaveni() {
     ['Odměny', 'klubova_vyzva_km', '5000', 'Společný cíl klubu na sezónu v km (ukazatel na webu). PŘÍKLAD.'],
     ['Odměny', 'klubova_vyzva_nazev', 'Společně kolem republiky', 'Název klubové výzvy. PŘÍKLAD.'],
     ['Odměny', 'klubova_cesta', 'maratony', 'Virtuální cesta klubu po mapě: maratony = po maratonských městech až do Athén (7 126 km), evropa = okruh Evropou (7 053 km), afrika = na Kilimandžáro (8 053 km). Prázdné = jen ukazatel podle klubova_vyzva_km.'],
-    ['Odměny', 'klubova_cesta_od', '2027', 'Od které sezóny se cesta počítá. Dřív web ukáže jen mapu se startem.']
+    ['Odměny', 'klubova_cesta_od', '2027', 'Od které sezóny se cesta počítá. Dřív web ukáže jen mapu se startem.'],
+
+    ['Počasí', 'pocasi_zapnuto', 'ano', 'ano / ne. Večerní přepočet stáhne z Open-Meteo (zdarma, bez registrace) počasí během výběhu do listu Počasí.'],
+    ['Počasí', 'pocasi_od', '17:00', 'Začátek výběhu pro počasí (HH:MM).'],
+    ['Počasí', 'pocasi_do', '18:30', 'Konec výběhu pro počasí (HH:MM).'],
+    ['Počasí', 'pocasi_srazky_mm', '0.5', 'Nepříznivý výběh: aspoň tolik mm srážek (déšť nebo sníh) během výběhu.'],
+    ['Počasí', 'pocasi_teplota_pod', '0', 'Nepříznivý výběh: teplota pod touto hranicí (°C).'],
+    ['Počasí', 'pocasi_sirka', '49.89', 'Zeměpisná šířka místa výběhů (Ludgeřovice).'],
+    ['Počasí', 'pocasi_delka', '18.24', 'Zeměpisná délka místa výběhů (Ludgeřovice).']
   ];
 }
 
@@ -253,12 +276,11 @@ function doplnitNastaveni_(list) {
 function vychoziOdznaky() {
   var o = [];
   // kód, název, typ, aktivita, hodnota, bonus bodů, ikona, popis
-  [1, 10, 25, 50, 100, 150, 200, 300].forEach(function (n) {
+  // Za první účast je jen jeden uvítací odznak (🌱 První výběh níže), proto účasti až od 10.
+  [10, 25, 50, 100, 150, 200, 300].forEach(function (n) {
     ['běh', 'NW'].forEach(function (a) {
-      o.push(['ucast-' + (a === 'běh' ? 'beh' : 'nw') + '-' + n,
-        n === 1 ? 'První středa' : n + '. účast',
-        'účasti', a, n, n >= 50 ? 50 : 10, n === 1 ? '👟' : '🏅',
-        n === 1 ? 'Přišel jsi poprvé. Vítej!' : n + ' účastí na #BehyLudgery (' + a + ').']);
+      o.push(['ucast-' + (a === 'běh' ? 'beh' : 'nw') + '-' + n, n + '. účast',
+        'účasti', a, n, n >= 50 ? 50 : 10, '🏅', n + ' účastí na #BehyLudgery (' + a + ').']);
     });
   });
   [50, 100, 250, 500, 1000, 2000].forEach(function (n) {
@@ -281,6 +303,10 @@ function vychoziOdznaky() {
   o.push(['fotograf', 'Fotograf', 'speciální', 'celkem', 1, 10, '📸', 'Admin schválil tvou fotku z výběhu.']);
   o.push(['pametnik', 'Pamětník', 'speciální', 'celkem', 10, 20, '🗂️', 'Našel/našla ses na 10 historických fotkách (Najdi se na fotce).']);
   o.push(['navrat', 'Návrat', 'speciální', 'celkem', 8, 10, '↩️', 'Vrátil/a ses po pauze delší než 8 týdnů.']);
+  [[1, 'bronz', 10], [5, 'stříbro', 25], [10, 'zlato', 50]].forEach(function (x) {
+    o.push(['pes-' + x[0], 'Ani pes by nevyšel – ' + x[1], 'speciální', 'celkem', x[0], x[2], '🐕',
+      x[0] === 1 ? 'Přišel/přišla jsi na výběh v dešti, sněhu nebo mrazu.' : x[0] + ' výběhů v dešti, sněhu nebo mrazu.']);
+  });
   return o.map(function (r) { return r.concat([true]); });
 }
 
@@ -390,6 +416,11 @@ function posledniRadek_(list) {
     if (hodnoty[i][0] !== '' || hodnoty[i][1] !== '') return i + 1;
   }
   return 0;
+}
+
+/** Čárky mezi argumenty → středníky (lokalizace s desetinnou čárkou). Text v uvozovkách nemění. */
+function vzorecSeStredniky_(vzorec) {
+  return vzorec.split('"').map(function (kus, i) { return i % 2 ? kus : kus.replace(/,/g, ';'); }).join('"');
 }
 
 function sloupce_(def) {

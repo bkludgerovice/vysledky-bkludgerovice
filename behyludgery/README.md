@@ -25,6 +25,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 12d | Fotky od členů (nahrání, schválení trenérem, galerie) | ✅ nasazeno |
 | 12e | Stránka Soukromí + losování o sezónní cenu | ✅ nasazeno |
 | 12f | Automatické zálohy tabulky + obnova, postup „Když se něco pokazí“ | ✅ nasazeno 4. 12. 2026 |
+| 12g | Počasí k výběhům (Open-Meteo), odznak „Ani pes by nevyšel“, úrovně nad Legendou | ⏳ připraveno, nasazení po pilotu |
 | 13 | Sdílení obrázků | ✅ nasazeno |
 | 14 | PWA (přidat na plochu, ikona) | ✅ nasazeno |
 | 15 | Strava | ⏸ odloženo – API Stravy je jen pro předplatitele (rozepsáno v `Strava.gs`, nezapojeno) |
@@ -178,6 +179,16 @@ Rozhodnutí (3. 12. 2026): km se zadávají **na důvěru**, zapomenutý zápis 
 
 Přepočet běží automaticky každý den kolem **21:00 a 2:00** (zapíná se jednou v menu), ručně přes **#BehyLudgery → Přepočítat účasti a počty**.
 
+**Odhad km** (rozhodnutí 4. 12. 2026) – kdo nemá u účasti skutečné km, dostane odhad v tomto pořadí:
+
+1. **osobní** – medián jeho posledních 10 skutečných km (stejná aktivita), má-li jich aspoň 3,
+2. **podle výběhu** – medián skutečných km ostatních na tomtéž výběhu, zadali-li je aspoň 3 lidé,
+3. **trasa** u výběhu (Km běh / Km NW), 4. **výchozí** z Nastavení.
+
+Přepočítává se každou noc i pro historii. Lidé z fotky bez jména (Neidentifikovaných) se do klubových km počítají mediánem výběhu, jinak trasou. Medián = prostřední hodnota, jeden extrém (25 km) odhad neposune. Skutečné km z Garminu/Stravy doplní admin (zdroj admin, *Km je odhad* = FALSE) a odhady ostatních účastí toho člověka se samy zpřesní.
+
+**Fotky výběhů z Drivu se přiřazují samy** se stejným přepočtem (od 4. 12. 2026): nahraj fotku do složky z `fotky_slozka_id` (i do podsložky) a pojmenuj ji číslem výběhu – `206.jpg` je hlavní fotka, `206a.jpg`, `206b.jpg`… další do galerie. Ve 21:00 nebo 2:00 se zapíše do tabulky a ukáže na webu. Hned to jde přes menu **Doplnit odkazy na fotky z Google Drive**. Soubory bez čísla v názvu (IMG_1234.jpg) se přeskočí. Nasazení: nahradit v Apps Scriptu **FotkyDrive.gs** a **Kilometry.gs** a uložit (nová verze webové aplikace není potřeba).
+
 ### Nasazení
 
 1. **Rozšíření → Apps Script**: nahraď obsah souborů **Api** a **Setup** novými verzemi, přidej soubor **Kilometry** (+ → Skript) s obsahem [`apps-script/Kilometry.gs`](apps-script/Kilometry.gs). Uložit.
@@ -298,6 +309,53 @@ Admin může na stránce „Najdi se na fotce“ připsat k výběhu kohokoli (t
 1. Apps Script: nahraď **Setup**, **Statistiky**, přidej nový soubor **Losovani** → uložit → **Nová verze**.
 2. Nahrát web.
 
+## Fáze 12g – počasí, „Ani pes by nevyšel“, úrovně nad Legendou
+
+### Počasí (`Pocasi.gs`, list **Počasí**)
+
+- Večerní přepočet (21:00 a 2:00) stáhne z **Open-Meteo** (zdarma, bez registrace a klíče) počasí v Ludgeřovicích během výběhu (Nastavení `pocasi_od`–`pocasi_do`, výchozí 17:00–18:30): nejnižší teplotu, srážky (déšť i sníh v mm vody), kód počasí a ikonu.
+- Ukládá se do vlastního listu **Počasí** (jeden řádek na výběh). Do listu Výběhy se sloupce nepřidávaly, aby se nerozbily dopočítávané sloupce na jeho konci ani obnova ze starších záloh.
+- **Nepříznivý výběh** = srážky aspoň `pocasi_srazky_mm` (výchozí 0,5 mm) **nebo** teplota pod `pocasi_teplota_pod` (výchozí 0 °C). Hranice jsou v Nastavení (sekce Počasí), vypnout jde `pocasi_zapnuto = ne`.
+- **Ruční přepis:** sloupec **Nepřízeň – trenér** = `ano` / `ne` (prázdné = platí automatika). Skript ho nikdy nepřepíše. Ikonu jde taky přepsat ručně.
+- Výběh z posledního týdne se stáhne z předpovědního modelu (zdroj *předpověď*), po týdnu se sám nahradí přesnějším archivem (*archiv*). Poprvé se jedním dotazem stáhne celá historie od roku 2023. Zrušené výběhy se přeskočí.
+- Výpadek Open-Meteo přepočet nezastaví, počasí se doplní příště. Ručně: menu **Stáhnout počasí k výběhům (i historii)**.
+- Web: u výběhu malá ikonka a teplota („🌧️ 3 °C“, u nepříznivého navíc 🐕) – Najdi se na fotce (mřížka i detail) a seznam účastí v profilu.
+
+### Odznak „Ani pes by nevyšel“ 🐕
+
+Tři stupně v listu Odznaky: `pes-1` bronz (1 nepříznivý výběh, 10 bodů), `pes-5` stříbro (5, 25 bodů), `pes-10` zlato (10, 50 bodů). Počítá se zpětně z celé historie a ukazuje se i v „Na dosah“. Na webu je vidět jen nejvyšší získaný stupeň. Odznak přijde až po večerním stažení počasí (ne hned po zápisu přes QR).
+
+### Úrovně nad Legendou
+
+Do Nastavení (Úrovně) přibudou **Nesmrtelný středař 4000**, **Ludgeřovická ikona 6500**, **Strážce středy 10000**. Do existující tabulky je doplní menu **Založit / opravit strukturu** (jen chybějící řádky, upravené hodnoty se nemění). Web bere úrovně z tabulky, takže ukazatel „Do úrovně … chybí …“ funguje i nad Legendou.
+
+### Nasazení
+
+1. Tabulka: **#BehyLudgery → Zálohovat teď**.
+2. Apps Script: nahraď **Schema, Setup, Kilometry, Statistiky, Odznaky, Profil, Zaloha**, přidej nový soubor **Pocasi** → uložit.
+3. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
+4. Tabulka F5 → **#BehyLudgery → Založit / opravit strukturu** (list Počasí, Nastavení Počasí + 3 úrovně, 3 odznaky).
+5. **#BehyLudgery → Stáhnout počasí k výběhům (i historii)** → „Počasí: zapsáno … výběhů“. Oprávnění k externí službě skript má od Fáze 11.
+6. Nahrát web (sloučení do `main`): mění se `spolecne.js`, `fotky/index.html`, `profil/index.html`.
+
+## Fáze 12h – stránka „Jak to funguje“, skrytí ze žebříčku, parťák +5, km 1–30
+
+- **Stránka `jak-to-funguje/`** s pravidly pro členy (text schválil David 4. 12. 2026). Je napsaná s výchozími čísly; body, úrovně, hranici losování, bonusy odznaků a meze km po načtení přepíše podle tabulky (`?akce=zebricek` vrací nově `pravidla` a katalog odznaků má i bonus a hodnotu). Vypnutý odznak se na ní nepopisuje. Odkazy ze žebříčku, profilu a Soukromí.
+- **Jeden uvítací odznak:** za první účast jen 🌱 První výběh. Nová tabulka už nezaloží `ucast-beh-1` / `ucast-nw-1`; v existující je vypni v listu Odznaky (odškrtni Aktivní).
+- **Přiveď parťáka:** nově `body_parta_prvni` (výchozí 5) hned po první účasti přivedeného, 20 bodů (`body_parta`) při 3 účastech zůstává. Body se připíšou do sezóny té 1. / 3. účasti (dřív do aktuálního roku).
+- **Skrýt v žebříčku:** nový sloupec na konci listu Členové (zaškrtávátko). Skrytý člověk má body, odznaky, úroveň, svůj profil i místo v losování; jeho jméno se neukáže v žebříčku, u výběhu, v partě ostatních, u fotek ani u výherce losování („vylosovaný člen“). Do klubových čísel se počítá.
+- **Km 1–30:** ruční zadání km bere meze z Nastavení (`km_min` nový, výchozí 1; `km_max` 30). Import ze Stravy má dál vlastní meze 0,5–60 km.
+- **Odměny na webu:** u filtru Nováčci se ukáže Objev sezóny; když je `losovani_cena` prázdná, žebříček o losování píše „O co se losuje, oznámíme“. Vzorové odměny v Nastavení se na webu ukazují – kdo je nechce jmenovat, vymaže je.
+
+### Nasazení
+
+1. Tabulka: **#BehyLudgery → Zálohovat teď**.
+2. Apps Script: nahraď **Schema, Setup, Api, Kilometry, Statistiky, Odznaky, Profil, FotkyClenu, Losovani** → uložit.
+3. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
+4. Tabulka F5 → **#BehyLudgery → Založit / opravit strukturu** (sloupec Skrýt v žebříčku, Nastavení `body_parta_prvni` a `km_min`).
+5. V listu Odznaky odškrtni **Aktivní** u `ucast-beh-1` a `ucast-nw-1`.
+6. Nahrát web (sloučení do `main`): nová `jak-to-funguje/index.html`, mění se `index.html`, `profil/index.html`, `soukromi/index.html`, `sw.js`.
+
 ## Zálohy a návrat zpět („Když se něco pokazí“)
 
 Systém má tři části a každá se vrací zpět jinak.
@@ -342,9 +400,9 @@ Sloupec *Počet celkem* ve Výbězích je pro roky 2024–2026 prázdný. Lidi n
 
 Všechno je v tabulce, čísla jsou návrh k úpravě:
 
-- **Body**: 10 za účast, 1 za km, bonus 5 za každou další středu v sérii od 4. v řadě, 20 za přivedeného parťáka (jakmile má 3 účasti), bonusy za odznaky.
-- **Úrovně** podle bodů: Nováček → Středeční pravidelník → Ludgeřovická stálice → Vytrvalec → Železná středa → Legenda #BehyLudgery.
-- **Odznaky**: účasti (1, 10, 25, 50, 100, 150, 200, 300), km (50 … 2000), série (4, 8, 12, 26 středí v řadě) a speciální: Zimní drsňák, Celý měsíc, Jubilejní výběh, Parťák (25 různých lidí), Přiveď parťáka, Obojživelník (běh i NW), Fotograf, Návrat, Pamětník (10 historických fotek).
+- **Body**: 10 za účast, 1 za km, bonus 5 za každou další středu v sérii od 4. v řadě, za přivedeného parťáka 5 po jeho první účasti a 20, jakmile má 3 účasti, bonusy za odznaky.
+- **Úrovně** podle bodů: Nováček → Středeční pravidelník → Ludgeřovická stálice → Vytrvalec → Železná středa → Legenda #BehyLudgery → Nesmrtelný středař → Ludgeřovická ikona → Strážce středy.
+- **Odznaky**: první výběh, účasti (10, 25, 50, 100, 150, 200, 300), km (50 … 2000), série (4, 8, 12, 26 středí v řadě) a speciální: Zimní drsňák, Celý měsíc, Jubilejní výběh, Parťák (25 různých lidí), Přiveď parťáka, Obojživelník (běh i NW), Fotograf, Návrat, Pamětník (10 historických fotek), Ani pes by nevyšel (bronz, stříbro, zlato). Pravidla pro členy: stránka `jak-to-funguje/`.
 - **Sezónní odměny** zvlášť pro běh a NW: nejvíc účastí, nejvíc km, nejdelší série, objev sezóny a **losování** mezi všemi s aspoň 20 účastmi – šanci má každý, kdo chodí, ne jen nejrychlejší.
 - **Klubová výzva**: společný cíl km na sezónu s ukazatelem na webu.
 

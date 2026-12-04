@@ -205,7 +205,10 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
       b.appendChild(f);
       var t = el('div', 'txt');
       t.appendChild(el('b', '', 'Výběh č. ' + v[0]));
-      t.appendChild(el('small', '', datum(v[1]) + ' · ' + v[2] + ' ' + B.slovo(v[2], 'člověk', 'lidé', 'lidí') + ' · jmen: ' + v[3]));
+      var pc = B.pocasiText ? B.pocasiText(v[5]) : '';
+      var sm = el('small', '', datum(v[1]) + (pc ? ' · ' + pc : '') + ' · ' + v[2] + ' ' + B.slovo(v[2], 'člověk', 'lidé', 'lidí') + ' · jmen: ' + v[3]);
+      if (pc) sm.title = B.pocasiPopis(v[5]);
+      t.appendChild(sm);
       if (moje[v[0]]) t.appendChild(el('span', 'stitek ok', '✓ byl/a jsi tam'));
       else if (v[2] > v[3]) t.appendChild(el('span', 'stitek', 'chybí ' + (v[2] - v[3]) + ' ' + B.slovo(v[2] - v[3], 'jméno', 'jména', 'jmen')));
       b.appendChild(t);
@@ -223,7 +226,9 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
   function otevrit(v) {
     otevreny = v;
     var d = $('detail');
-    $('dNadpis').textContent = 'Výběh č. ' + v[0] + ' · ' + datum(v[1]);
+    var pc = B.pocasiText ? B.pocasiText(v[5]) : '';
+    $('dNadpis').textContent = 'Výběh č. ' + v[0] + ' · ' + datum(v[1]) + (pc ? ' · ' + pc : '');
+    $('dNadpis').title = pc ? B.pocasiPopis(v[5]) : '';
     pocetText(v);
     $('dJmena').innerHTML = ''; $('dHlaska').hidden = true;
     var foto = $('dFoto'); foto.innerHTML = '<span class="nacitani"></span>';

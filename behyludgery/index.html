@@ -238,7 +238,7 @@ footer a{color:inherit}
     <section class="card" id="sekceOdznaky" hidden>
       <p class="kicker">Odznaky</p>
       <h2>Co se dá získat</h2>
-      <p class="muted" style="font-size:15px">Číslo u odznaku = kolik lidí ho už má. Za každý odznak jsou bonusové body.</p>
+      <p class="muted" style="font-size:15px">Číslo u odznaku = kolik lidí ho už má. Za každý odznak jsou bonusové body. Podmínky všech odznaků najdeš v <a href="jak-to-funguje/#odznaky">Jak to funguje</a>.</p>
       <div class="odznaky" id="odznaky"></div>
       <div class="vice" id="odznakyViceBox"><button type="button" id="odznakyVic" hidden></button></div>
     </section>
@@ -246,7 +246,7 @@ footer a{color:inherit}
     <section class="card" id="sekceUrovne" hidden>
       <p class="kicker">Úrovně</p>
       <h2>Body a úrovně</h2>
-      <p class="muted" style="font-size:15px" id="pravidlaBodu">Body za každou účast, za kilometry a za sérii. Úroveň podle všech bodů od začátku.</p>
+      <p class="muted" style="font-size:15px" id="pravidlaBodu">Body za každou účast, za kilometry a za sérii. Úroveň podle všech bodů od začátku. <a href="jak-to-funguje/">Jak to funguje</a></p>
       <ol class="urovne" id="urovne"></ol>
     </section>
 
@@ -267,7 +267,7 @@ footer a{color:inherit}
 
 <footer>
   <p>Veřejně ukazujeme jen jméno, počet účastí, kilometry a sérii. Šedé ≈ jsou km odhadnuté podle trasy. Kdo se v žebříčku nechce objevit, řekne trenérovi.</p>
-  <p><a href="zapis/">Zapsat se na výběh</a> · <a href="soukromi/">Soukromí</a> · <a href="../">Výsledky závodů BK Ludgeřovice</a></p>
+  <p><a href="zapis/">Zapsat se na výběh</a> · <a href="jak-to-funguje/">Jak to funguje</a> · <a href="soukromi/">Soukromí</a> · <a href="../">Výsledky závodů BK Ludgeřovice</a></p>
 </footer>
 
 <script>
@@ -358,10 +358,12 @@ footer a{color:inherit}
 
     var od = D.odmeny || {}, text = '';
     if (rok === D.rok) {
-      if (klic === 'n' && od.kral_ucasti) text = '🏆 Nejvíc účastí v sezóně (zvlášť běh a NW): ' + od.kral_ucasti + '.';
-      if (klic === 'km' && od.kral_km) text = '🏆 Nejvíc km v sezóně (zvlášť běh a NW): ' + od.kral_km + '.';
-      if (klic === 's' && od.nejdelsi_serie) text = '🏆 Nejdelší série v sezóně: ' + od.nejdelsi_serie + '.';
-      if (D.losovaniMin && !(D.losovani || {})[rok] && od.losovani_cena) text += (text ? ' ' : '') + '🎟 Kdo má aspoň ' + D.losovaniMin + ' účastí, je v losování o ' + od.losovani_cena + '.';
+      if (filtr.nov) text = '🌱 Objev sezóny: nováček s nejvíc účastmi ' + (od.objev_sezony ? 'vyhrává ' + od.objev_sezony + '.' : 'dostane odměnu. Jakou, oznámíme.');
+      else if (klic === 'n' && od.kral_ucasti) text = '🏆 Nejvíc účastí v sezóně (zvlášť běh a NW): ' + od.kral_ucasti + '.';
+      else if (klic === 'km' && od.kral_km) text = '🏆 Nejvíc km v sezóně (zvlášť běh a NW): ' + od.kral_km + '.';
+      else if (klic === 's' && od.nejdelsi_serie) text = '🏆 Nejdelší série v sezóně: ' + od.nejdelsi_serie + '.';
+      if (D.losovaniMin && !(D.losovani || {})[rok]) text += (text ? ' ' : '') + '🎟 Kdo má aspoň ' + D.losovaniMin + ' účastí, je v losování' +
+        (od.losovani_cena ? ' o ' + od.losovani_cena + '.' : '. O co se losuje, oznámíme.');
     }
     var vyherce = rok !== 'vse' && (D.losovani || {})[rok];
     if (vyherce) text += (text ? ' ' : '') + '🎉 Vylosováno' + (od.losovani_cena && rok === D.rok ? ' o ' + od.losovani_cena : '') + ': ' + vyherce.j + ' (losovalo se ze ' + vyherce.n + ' lidí). Gratulujeme!';

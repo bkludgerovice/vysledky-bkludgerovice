@@ -8,7 +8,7 @@ const {ss,sheets,run}=M;
 const assert=(c,m)=>{ if(!c){console.error('FAIL',m);process.exitCode=1} else console.log('ok  ',m) };
 
 run('zalozitStrukturu()');
-assert(sheets.map(s=>s.name).join()==='Členové,Výběhy,Účasti,Odznaky,Nastavení,Fotky','listy ve správném pořadí, List 1 smazán: '+sheets.map(s=>s.name));
+assert(sheets.map(s=>s.name).join()==='Členové,Výběhy,Účasti,Odznaky,Nastavení,Fotky,Počasí','listy ve správném pořadí, List 1 smazán: '+sheets.map(s=>s.name));
 const g=(n,r,c)=>ss.getSheetByName(n).cells.get(r+','+c);
 assert(g('Členové',1,2).v==='Celé jméno','hlavička Členové');
 assert(g('Výběhy',1,14).f.startsWith('={"Pojmenovaných";ARRAYFORMULA('),'vzorec v hlavičce Výběhy: '+g('Výběhy',1,14).f);
@@ -30,6 +30,9 @@ assert(g('Členové',4,2).v==='Petr Novák','jméno očištěno od mezer');
 assert(g('Členové',4,7).v===true && g('Členové',4,5).v==='člen','doplněn stav a Aktivní');
 assert(/duplicita/.test(out) && /není celé jméno/.test(out) && /chybí výchozí aktivita/.test(out),'kontrola hlásí duplicitu, neúplné jméno a chybějící aktivitu');
 // cizí hlavička se nepřepíše
+// nový sloupec na konci Členů (Skrýt v žebříčku) se do staré hlavičky doplní, data zůstanou
+{ const sl=run('SCHEMA.clenove.sloupce.length'); cl.getRange(1,sl,1,1).setValues([['']]);
+  const t2=run('zalozitStrukturu()'); assert(g('Členové',1,sl).v==='Skrýt v žebříčku' && /doplněny nové sloupce: Skrýt v žebříčku/.test(t2),'chybějící sloupec na konci Členů se doplní'); }
 const x=ss.getSheetByName('Fotky'); x.getRange(1,1).setValues([['Moje']]); const t=run('zalozitStrukturu()');
 assert(/POZOR: list Fotky/.test(t) && g('Fotky',1,1).v==='Moje','odlišná hlavička se nepřepíše a nahlásí');
 
@@ -83,3 +86,17 @@ assert(g('Výběhy',2,12).v.includes('/d/a1/') && g('Výběhy',97,12).v.includes
 assert(/Dalších fotek do listu Fotky: 2/.test(t2) && /IMG_1.jpg/.test(t2),'96b a druhá 200 do Fotek, IMG vypsán');
 const t3=run('doplnitFotkyZDrive()');
 assert(/hlavních fotek do listu Výběhy: 0/.test(t3) && /Fotky: 0/.test(t3),'opakované spuštění nic nezdvojí');
+const t4=run('doplnitFotkyZDrive_(true)');
+assert(t4==='Fotky z Drivu: hlavních 0, dalších 0, bez čísla v názvu 2.','krátké hlášení pro noční přepočet: '+t4);
+
+// Česká lokalizace: vzorce s čárkami dají #ERROR! → skript zapíše variantu se středníky a příště na ni nesahá.
+{
+  const C = nacist(['Schema.gs','Setup.gs','Historie.gs'],dir);
+  C.lokalizace(true);
+  C.run('zalozitStrukturu()');
+  const f = C.g('Výběhy',1,14).f, fu = C.g('Účasti',1,10).f;
+  assert(f && f.startsWith('={"Pojmenovaných";') && !f.includes(',') && f.includes("COUNTIF('Účasti'!B2:B;A2:A)"), 'cs: vzorec Výběhů se středníky');
+  assert(fu && !fu.includes(',') && fu.includes('"? neznámé ID"'), 'cs: vzorec Účastí se středníky, text v uvozovkách beze změny');
+  assert(/v pořádku/.test(C.run('zalozitStrukturu()')), 'cs: opakované spuštění funkční vzorce nepřepíše');
+  assert(C.run(`vzorecSeStredniky_('=IF(A1="a,b",1,2)')`) === '=IF(A1="a,b";1;2)', 'čárka v textu zůstane');
+}

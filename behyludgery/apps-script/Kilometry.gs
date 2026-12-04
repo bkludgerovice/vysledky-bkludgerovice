@@ -11,6 +11,15 @@ var KM_DNU_NA_UPRAVU = 7;
 var KM_MIN = 0.5;
 var KM_MAX = 60;
 var MOJE_POSLEDNICH = 8;
+var KM_MIN_ZADANI = 3;          // kolik skutečných km stačí na osobní odhad / odhad podle výběhu
+var KM_OSOBNI_POSLEDNICH = 10;  // z kolika posledních zadání se počítá osobní odhad
+
+/** Medián (prostřední hodnota) – jeden extrém odhad neposune. */
+function median_(a) {
+  var s = a.slice().sort(function (x, y) { return x - y; }), n = s.length;
+  if (!n) return 0;
+  return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+}
 
 function nacistUcasti_() {
   var list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SCHEMA.ucasti.nazev);
@@ -27,6 +36,12 @@ function idStejnehoClena_(clen) {
     if (c.stav === 'sloučen') { var cil = najitClena_(c.id); if (cil && cil.id === clen.id) ids[c.id] = true; }
   });
   return ids;
+}
+
+/** Meze ručního zadání km z Nastavení (km_min, km_max), výchozí 1–30. Import ze Stravy má vlastní KM_MIN/KM_MAX. */
+function mezeKm_(nast) {
+  var min = num_(nast.km_min, 1), max = num_(nast.km_max, 30);
+  return min > 0 && max > min ? { min: min, max: max } : { min: 1, max: 30 };
 }
 
 function lzeUpravitKm_(cisloVybehu, ted, nast) {
@@ -71,9 +86,9 @@ function mojeUcasti_(clenId, ted) {
 
 /** POST {akce:'km', clen, ucast, km} – zapíše skutečné km (na důvěru). */
 function ulozitKm_(p, test) {
-  var km = +String(p.km === undefined ? '' : p.km).replace(',', '.').trim();
-  if (!(km >= KM_MIN && km <= KM_MAX)) {
-    return { ok: false, kod: 'km', zprava: 'Zadej kilometry jako číslo mezi ' + KM_MIN.toString().replace('.', ',') + ' a ' + KM_MAX + ' (např. 8,5).' };
+  var km = +String(p.km === undefined ? '' : p.km).replace(',', '.').trim(), meze = mezeKm_(nacistNastaveni());
+  if (!(km >= meze.min && km <= meze.max)) {
+    return { ok: false, kod: 'km', zprava: 'Zadej kilometry jako číslo mezi ' + String(meze.min).replace('.', ',') + ' a ' + String(meze.max).replace('.', ',') + ' (např. 8,5).' };
   }
   km = Math.round(km * 100) / 100;
   var clen = najitClena_(String(p.clen || '').trim());
@@ -106,13 +121,25 @@ function ulozitKm_(p, test) {
 /**
  * Večerní přepočet (menu i časovač):
  * 1. Účasti přidané ručně: doplní ID (U#####), zdroj „admin“, aktivitu podle člena a km z výběhu.
- * 2. Účasti s odhadem km: km podle aktuální hodnoty u výběhu (změníš-li trasu, přepočítá se).
+ * 2. Účasti s odhadem km: osobní medián člověka → medián skutečných km na výběhu → trasa → Nastavení
+ *    (vždy aspoň 3 zadání; přepočítá se i historie).
  * 3. Výběhy: počty lidí (celkem, běh, NW) z Účastí – jen zvyšuje, vyšší číslo z fotky nepřepíše.
+ * Předtím doplní odkazy na nové fotky z Google Drivu (FotkyDrive.gs).
  */
 function prepocitatUcasti() {
+  // Nejdřív nové fotky z Drivu (206.jpg…), ať je přepočet a smazání mezipaměti hned ukážou na webu.
+  var fotky = '';
+  try { if (typeof doplnitFotkyZDrive_ === 'function') fotky = doplnitFotkyZDrive_(true); }
+  catch (e) { fotky = 'Fotky z Drivu se nepodařilo projít: ' + e.message; }
+  if (fotky) Logger.log(fotky);
+  // Počasí k výběhům z Open-Meteo (Pocasi.gs) – chyba sítě přepočet nezastaví.
+  var pocasi = '';
+  try { if (typeof aktualizovatPocasi_ === 'function') pocasi = aktualizovatPocasi_(new Date()); }
+  catch (e) { pocasi = 'Počasí se nepodařilo stáhnout: ' + e.message; }
+  if (pocasi) Logger.log(pocasi);
   var zamek = LockService.getScriptLock();
   zamek.waitLock(30000);   // ať se nepotká se zápisem nebo uložením km
-  try { return prepocitatUcasti_(); } finally { zamek.releaseLock(); }
+  try { return prepocitatUcasti_() + (fotky ? '\n' + fotky : '') + (pocasi ? '\n' + pocasi : ''); } finally { zamek.releaseLock(); }
 }
 
 function prepocitatUcasti_() {
@@ -132,6 +159,31 @@ function prepocitatUcasti_() {
 
   var clenove = {};
   nacistCleny_().forEach(function (m) { clenove[m.id] = m; });
+  var cilId = function (id) {
+    return clenove[id] && clenove[id].stav === 'sloučen' ? (najitClena_(id) || {}).id || id : id;
+  };
+
+  // Odhad km (rozhodnutí 4. 12. 2026), v tomto pořadí:
+  // 1. osobní: medián posledních KM_OSOBNI_POSLEDNICH skutečných km člověka (stejná aktivita), má-li jich aspoň KM_MIN_ZADANI,
+  // 2. výběh: medián skutečných km ostatních na tomtéž výběhu (stejná aktivita), zadalo-li je aspoň KM_MIN_ZADANI lidí,
+  // 3. trasa u výběhu, 4. výchozí hodnota z Nastavení.
+  var osobniKm = {}, vybehKm = {};
+  u.data.forEach(function (r) {
+    var km = +r[c.km], vybeh = +r[c.vybeh], id = String(r[c.clen] || '').trim();
+    if (!(vybeh > 0) || !id || r[c.km_odhad] === true || r[c.km] === '' || r[c.km] === null || !(km > 0)) return;
+    var akt = r[c.aktivita] === 'NW' ? 'NW' : 'běh';
+    (osobniKm[cilId(id) + '|' + akt] = osobniKm[cilId(id) + '|' + akt] || []).push({ v: vybeh, km: km });
+    (vybehKm[vybeh + '|' + akt] = vybehKm[vybeh + '|' + akt] || []).push(km);
+  });
+  var odhadKm = function (id, vybeh, akt) {
+    akt = akt === 'NW' ? 'NW' : 'běh';
+    var o = (osobniKm[cilId(id) + '|' + akt] || []).slice().sort(function (a, b) { return b.v - a.v; }).slice(0, KM_OSOBNI_POSLEDNICH);
+    if (o.length >= KM_MIN_ZADANI) return km1_(median_(o.map(function (x) { return x.km; })));
+    var vk = vybehKm[vybeh + '|' + akt] || [];
+    if (vk.length >= KM_MIN_ZADANI) return km1_(median_(vk));
+    return kmVybehu(vybeh, akt);
+  };
+
   var max = 0;
   u.data.forEach(function (r) { var m = String(r[c.id]).match(/^U(\d+)$/); if (m) max = Math.max(max, +m[1]); });
 
@@ -144,11 +196,11 @@ function prepocitatUcasti_() {
     if (!r[c.zdroj]) r[c.zdroj] = 'admin';
     if (!r[c.aktivita]) r[c.aktivita] = (clenove[clenId] && clenove[clenId].aktivita) || 'běh';
     if (r[c.km] === '' || r[c.km] === null) { r[c.km_odhad] = true; }
-    if (r[c.km_odhad] === true) { var k = kmVybehu(vybeh, r[c.aktivita]); if (k !== '') r[c.km] = k; }
+    if (r[c.km_odhad] === true) { var k = odhadKm(clenId, vybeh, r[c.aktivita]); if (k !== '') r[c.km] = k; }
     if (r.join('\u0001') !== puvodni) zmenUcasti++;
 
     // počty: každý člověk na výběhu jednou (sloučené ID → cílové)
-    var cil = clenove[clenId] && clenove[clenId].stav === 'sloučen' ? (najitClena_(clenId) || {}).id || clenId : clenId;
+    var cil = cilId(clenId);
     var p = pocty[vybeh] || (pocty[vybeh] = { lide: {}, beh: 0, nw: 0 });
     if (p.lide[cil]) return;
     p.lide[cil] = true;

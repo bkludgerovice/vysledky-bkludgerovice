@@ -161,7 +161,7 @@ td.r,th.r{text-align:right}
 </main>
 <footer>
   Veřejně je jen jméno, avatar, účasti, kilometry a odznaky – nikdy e-mail ani kontakt. ≈ = kilometry odhadem podle trasy.<br>
-  <a href="../">Žebříček #BehyLudgery</a> · <a href="../fotky/">Najdi se na fotce</a> · <a href="../soukromi/">Soukromí</a> · <a href="../../">Výsledky závodů BK Ludgeřovice</a>
+  <a href="../">Žebříček #BehyLudgery</a> · <a href="../fotky/">Najdi se na fotce</a> · <a href="../jak-to-funguje/">Jak to funguje</a> · <a href="../soukromi/">Soukromí</a> · <a href="../../">Výsledky závodů BK Ludgeřovice</a>
 </footer>
 
 <script>
@@ -287,7 +287,9 @@ td.r,th.r{text-align:right}
     seznam.forEach(function (u) {
       var li = el('li'), r = el('div', 'radek'), co = el('div', 'co');
       co.appendChild(el('b', '', 'Výběh č. ' + u.cislo));
-      co.appendChild(el('small', '', u.datum + ' · ' + (u.aktivita === 'NW' ? 'Nordic walking' : 'běh') + (u.zdroj === 'fotka' ? ' · 📷 z fotky' : '') + (u.lidi ? ' · ' + u.lidi + ' ' + B.slovo(u.lidi, 'člověk', 'lidé', 'lidí') : '')));
+      var pc = B.pocasiText ? B.pocasiText(u.pocasi) : '';
+      var sm = co.appendChild(el('small', '', u.datum + (pc ? ' · ' + pc : '') + ' · ' + (u.aktivita === 'NW' ? 'Nordic walking' : 'běh') + (u.zdroj === 'fotka' ? ' · 📷 z fotky' : '') + (u.lidi ? ' · ' + u.lidi + ' ' + B.slovo(u.lidi, 'člověk', 'lidé', 'lidí') : '')));
+      if (pc) sm.title = B.pocasiPopis(u.pocasi);
       r.appendChild(co);
       r.appendChild(el('span', 'km num' + (u.odhad ? ' odhad' : ''), (u.odhad ? '≈ ' : '') + B.fmt(u.km) + ' km'));
       li.appendChild(r);
