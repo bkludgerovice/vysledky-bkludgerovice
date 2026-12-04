@@ -6,27 +6,29 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 
 | Fáze | Co | Stav |
 |---|---|---|
-| 1 | Google Sheet – struktura a zakládací skript | ✅ hotovo a vyzkoušeno |
-| 2 | Historie – kostra výběhů (č. 1 = 4. 1. 2023), počty a fotky | ✅ kostra 205 výběhů vygenerována; počty a fotky doplňuje admin |
-| 3 | Apps Script API – odpípnutí | ✅ nasazeno a vyzkoušeno |
-| 4 | Stránka zápisu | ✅ hotovo, vyzkoušeno ve zkušebním režimu |
-| 5 | Testovací nasazení, kontrola stávajícího webu, QR kód | ✅ nasazeno 3. 12. 2026, web zkontrolován, QR ověřen |
-| 6 | Pilot 1–2 středy | |
-| 7 | Hosté – upozornění, schválení, sloučení, „kdo tě přivedl“, odznak První výběh, žebříček nováčků | ✅ hotovo, čeká na nasazení |
-| 8 | Kilometry – připomínka a formulář, zapomenutý zápis, večerní přepočet | ✅ nasazeno 3. 12. 2026 |
-| 9 | Žebříčky a statistiky | ✅ nasazeno 3. 12. 2026 |
-| 10 | Body, úrovně, odznaky | ✅ nasazeno 3. 12. 2026 (počty z fotek 2024–2026 doplněny) |
-| 11 | Profil a avatar | ✅ hotovo, čeká na nasazení |
-| 12 | Fotky z výběhů | ✅ náhledy u účastí a v galerii (nahrávání vlastních fotek členy zatím ne) |
-| 12a | „Najdi se na fotce“ – členové si doplní historické účasti | ✅ hotovo, čeká na nasazení |
-| 12b | Režim trenéra – admin připíše/odebere kohokoli u fotky, i fotografa (+1) | ✅ hotovo, čeká na nasazení |
+| 1 | Google Sheet – struktura a zakládací skript | ✅ nasazeno |
+| 2 | Historie – kostra výběhů (č. 1 = 4. 1. 2023), počty a fotky | ✅ 205 výběhů, počty z fotek 2023–2026 doplněny |
+| 3 | Apps Script API – odpípnutí | ✅ nasazeno |
+| 4 | Stránka zápisu | ✅ nasazeno |
+| 5 | Nasazení na web, kontrola stávajícího webu, QR kód a plakát | ✅ nasazeno 3. 12. 2026 |
+| 6 | **Pilot – středa 9. 12. 2026 (výběh č. 206)** | ⏳ připraveno, viz `docs/behyludgery-tahak-streda.pdf` |
+| 7 | Hosté – upozornění, schválení, sloučení, „kdo tě přivedl“, žebříček nováčků | ✅ nasazeno |
+| 8 | Kilometry – karta na stránce zápisu, zapomenutý zápis, večerní přepočet | ✅ nasazeno |
+| 8a | Připomínka km e-mailem ve středu večer | ✅ hotovo 4. 12. 2026, zapíná se v menu |
+| 9 | Žebříčky a statistiky | ✅ nasazeno |
+| 10 | Body, úrovně, odznaky | ✅ nasazeno |
+| 11 | Profil a avatar | ✅ nasazeno |
+| 12 | Fotky z výběhů (náhledy, galerie) | ✅ nasazeno |
+| 12a | „Najdi se na fotce“ – členové si doplní historické účasti | ✅ nasazeno |
+| 12b | Režim trenéra – admin připíše/odebere kohokoli u fotky, i fotografa (+1) | ✅ nasazeno |
 | 12c | Virtuální cesta klubu (mapa, zastávky, oslava) + graf km letos vs. minulé roky | ✅ nasazeno |
-| 12d | Fotky od členů (nahrání, schválení trenérem, galerie) | ✅ hotovo, čeká na nasazení |
-| 13 | Sdílení obrázků | ✅ hotovo, čeká na nasazení |
-| 14 | PWA | ✅ hotovo, čeká na nasazení |
-| 12e | Stránka Soukromí + losování o sezónní cenu | ✅ hotovo, čeká na nasazení |
+| 12d | Fotky od členů (nahrání, schválení trenérem, galerie) | ✅ nasazeno |
+| 12e | Stránka Soukromí + losování o sezónní cenu | ✅ nasazeno |
+| 12f | Automatické zálohy tabulky + obnova, postup „Když se něco pokazí“ | ✅ nasazeno 4. 12. 2026 |
+| 13 | Sdílení obrázků | ✅ nasazeno |
+| 14 | PWA (přidat na plochu, ikona) | ✅ nasazeno |
 | 15 | Strava | ⏸ odloženo – API Stravy je jen pro předplatitele (rozepsáno v `Strava.gs`, nezapojeno) |
-| 16 | Spuštění pro všechny | |
+| 16 | Spuštění pro všechny – středa 6. 1. 2027; záložka #BehyLudgery na hlavní stránce výsledků | |
 
 ## Fáze 1 – založení Google Sheetu
 
@@ -157,7 +159,7 @@ QR vede na `https://vysledky.bkludgerovice.cz/behyludgery/zapis/` a má nejvyš�
 
 ## Fáze 8 – kilometry, zapomenutý zápis, přepočet
 
-Rozhodnutí (3. 12. 2026): připomínka **jen na stránce** (žádné e-maily), km se zadávají **na důvěru**, zapomenutý zápis jde doplnit **týž den do půlnoci**.
+Rozhodnutí (3. 12. 2026): km se zadávají **na důvěru**, zapomenutý zápis jde doplnit **týž den do půlnoci**. Připomínka byla původně jen na stránce; **od 4. 12. 2026 navíc e-mailem** (viz Fáze 8a).
 
 ### Pro členy (stránka zápisu)
 
@@ -184,6 +186,16 @@ Přepočet běží automaticky každý den kolem **21:00 a 2:00** (zapíná se j
 4. Pak se nahraje nová stránka na web (sloučení do `main`).
 
 Zkouška bez zápisu: `…/behyludgery/zapis/?test=1&cas=2026-12-09T20:00` (večer – karta km), `cas=2026-12-09T19:00` (dodatečný zápis).
+
+## Fáze 8a – připomínka km e-mailem (`Pripominky.gs`)
+
+- Každou středu kolem **20:00** (Nastavení `pripominka_cas`) dostane e-mail každý, kdo se na dnešní výběh zapsal, má v listu Členové **E-mail** a ještě nedoplnil skutečné km (má jen odhad). Kdo km doplnil, nic nedostane. Hosté bez e-mailu taky ne.
+- E-mail: „Kolik jsi dnes uběhl/a?“, odhad km, červené tlačítko **Doplnit kilometry** (stránka zápisu). Odesílá se z účtu, pod kterým běží skript, jako „BK Ludgeřovice – #BehyLudgery“; odpověď jde na `admin_email`.
+- Každý výběh se připomíná **jen jednou**. Zrušený výběh se nepřipomíná.
+- **Vypnout:** Nastavení `pripominka_zapnuta = ne`. Kdo připomínky nechce, odpoví na e-mail → admin mu smaže e-mail v listu Členové.
+- Limit Googlu: 100 e-mailů denně (běžný Gmail) / 1 500 (Google Workspace).
+
+Nasazení: do Apps Scriptu přidat soubor **`Pripominky.gs`**, nahradit **`Setup.gs`** → uložit → obnovit tabulku → **#BehyLudgery → Zapnout připomínky km e-mailem (středa večer)** → pro kontrolu **Poslat mi ukázku připomínky km** (přijde na `admin_email`). Nové nasazení webové aplikace není potřeba.
 
 ## Fáze 9 – žebříčky a statistiky
 
@@ -285,6 +297,38 @@ Admin může na stránce „Najdi se na fotce“ připsat k výběhu kohokoli (t
 ### Nasazení
 1. Apps Script: nahraď **Setup**, **Statistiky**, přidej nový soubor **Losovani** → uložit → **Nová verze**.
 2. Nahrát web.
+
+## Zálohy a návrat zpět („Když se něco pokazí“)
+
+Systém má tři části a každá se vrací zpět jinak.
+
+### Data v tabulce – zálohy (`Zaloha.gs`)
+
+- **Automaticky každý čtvrtek kolem 3:00** (po středě a nočním přepočtu) vznikne kopie celé tabulky ve složce **„#BehyLudgery – zálohy“** na Drivu správce. Ponechá se posledních **12** (asi 3 měsíce), starší jdou do koše (tam vydrží 30 dní).
+- Do kopie se přidá list **„_Vlastnosti skriptu“** s výsledky losování (ty nejsou v listech tabulky). Tajné klíče (trenér, fotky, Strava) se do zálohy **nikdy** neukládají.
+- Kopie má v menu jen „#BehyLudgery – ZÁLOHA → Co je tahle tabulka?“. Needitovat, web s ní nepracuje.
+- **Před velkým zásahem** (import, hromadné úpravy, nová verze skriptu) dej **#BehyLudgery → Zálohovat teď**.
+- **Obnova:** **#BehyLudgery → Obnovit ze zálohy…** → napsat číslo zálohy (prázdné = nejnovější) → potvrdit. Přepíšou se listy Členové, Výběhy, Účasti, Odznaky, Nastavení, Fotky a výsledky losování. **Současný stav se předtím sám uloží jako záloha „před obnovou“**, takže i obnovu jde vrátit. Když je záloha vadná (jiná hlavička), nic se nezmění.
+- Navíc vždy funguje Google: **Soubor → Historie verzí** (celá tabulka k libovolnému okamžiku). Před zásahem jde verzi pojmenovat.
+- Když automatická záloha selže, Google pošle správci e-mail o chybě skriptu.
+
+Nasazení: do Apps Scriptu přidat soubor **`Zaloha.gs`**, nahradit **`Setup.gs`** → uložit → obnovit tabulku → **#BehyLudgery → Zapnout automatické zálohy (čtvrtek 3:00)**. Hned se udělá první záloha (Google se může zeptat na oprávnění). Nové nasazení webové aplikace není potřeba, web zálohy nepoužívá.
+
+### Apps Script – návrat na předchozí verzi
+
+**Nasadit → Spravovat nasazení → tužka → Verze: vybrat předchozí → Nasadit.** Adresa API zůstane stejná, web začne hned používat starou verzi. Do popisu nové verze piš, co obsahuje (např. „losování“), ať víš, kam se vracet. Kód každého souboru je také v GitHubu.
+
+Pozor: menu v tabulce běží vždy z kódu v editoru, ne z nasazené verze – u chyby v menu vrať v editoru soubor z GitHubu (Raw) a ulož.
+
+### Web – návrat na předchozí verzi
+
+Každá změna je commit v GitHubu. Návrat = `git revert` posledního sloučení v `main` → GitHub Actions za 1–2 minuty nahraje předchozí stav přes FTP (stejně jako každé nasazení). Stránky se v telefonech s PWA obnoví hned, styly a skripty nejpozději při druhém otevření. Stávající výsledky závodů se změn #BehyLudgery netýkají.
+
+### Prevence
+
+- do `main` nic bez souhlasu; před sloučením projdou testy (`test/*.test.js`) a kontrola v prohlížeči,
+- zápis jde vyzkoušet nanečisto (`test=1`, simulovaný čas `cas=…`) – viz Fáze 3,
+- před zásahem do dat „Zálohovat teď“.
 
 ## Počty lidí z fotek (2024–2026)
 
