@@ -25,6 +25,8 @@ function onOpen() {
     .addSeparator()
     .addItem('Přepočítat účasti a počty', 'prepocitatUcastiMenu')
     .addItem('Zapnout automatický přepočet (21:00 a 2:00)', 'zapnoutAutomatickyPrepocet')
+    .addItem('Zapnout připomínky km e-mailem (středa večer)', 'zapnoutPripominkyKm')
+    .addItem('Poslat mi ukázku připomínky km', 'ukazkaPripominkyKm')
     .addSeparator()
     .addItem('Povolit Claudovi stáhnout fotky (3 hodiny)', 'povolitStazeniFotek')
     .addItem('Zrušit klíč pro fotky', 'zrusitKlicFotek')

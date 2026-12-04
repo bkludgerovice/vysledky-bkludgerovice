@@ -6,28 +6,29 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 
 | Fáze | Co | Stav |
 |---|---|---|
-| 1 | Google Sheet – struktura a zakládací skript | ✅ hotovo a vyzkoušeno |
-| 2 | Historie – kostra výběhů (č. 1 = 4. 1. 2023), počty a fotky | ✅ kostra 205 výběhů vygenerována; počty a fotky doplňuje admin |
-| 3 | Apps Script API – odpípnutí | ✅ nasazeno a vyzkoušeno |
-| 4 | Stránka zápisu | ✅ hotovo, vyzkoušeno ve zkušebním režimu |
-| 5 | Testovací nasazení, kontrola stávajícího webu, QR kód | ✅ nasazeno 3. 12. 2026, web zkontrolován, QR ověřen |
-| 6 | Pilot 1–2 středy | |
-| 7 | Hosté – upozornění, schválení, sloučení, „kdo tě přivedl“, odznak První výběh, žebříček nováčků | ✅ hotovo, čeká na nasazení |
-| 8 | Kilometry – připomínka a formulář, zapomenutý zápis, večerní přepočet | ✅ nasazeno 3. 12. 2026 |
-| 9 | Žebříčky a statistiky | ✅ nasazeno 3. 12. 2026 |
-| 10 | Body, úrovně, odznaky | ✅ nasazeno 3. 12. 2026 (počty z fotek 2024–2026 doplněny) |
-| 11 | Profil a avatar | ✅ hotovo, čeká na nasazení |
-| 12 | Fotky z výběhů | ✅ náhledy u účastí a v galerii (nahrávání vlastních fotek členy zatím ne) |
-| 12a | „Najdi se na fotce“ – členové si doplní historické účasti | ✅ hotovo, čeká na nasazení |
-| 12b | Režim trenéra – admin připíše/odebere kohokoli u fotky, i fotografa (+1) | ✅ hotovo, čeká na nasazení |
+| 1 | Google Sheet – struktura a zakládací skript | ✅ nasazeno |
+| 2 | Historie – kostra výběhů (č. 1 = 4. 1. 2023), počty a fotky | ✅ 205 výběhů, počty z fotek 2023–2026 doplněny |
+| 3 | Apps Script API – odpípnutí | ✅ nasazeno |
+| 4 | Stránka zápisu | ✅ nasazeno |
+| 5 | Nasazení na web, kontrola stávajícího webu, QR kód a plakát | ✅ nasazeno 3. 12. 2026 |
+| 6 | **Pilot – středa 9. 12. 2026 (výběh č. 206)** | ⏳ připraveno, viz `docs/behyludgery-tahak-streda.pdf` |
+| 7 | Hosté – upozornění, schválení, sloučení, „kdo tě přivedl“, žebříček nováčků | ✅ nasazeno |
+| 8 | Kilometry – karta na stránce zápisu, zapomenutý zápis, večerní přepočet | ✅ nasazeno |
+| 8a | Připomínka km e-mailem ve středu večer | ✅ hotovo 4. 12. 2026, zapíná se v menu |
+| 9 | Žebříčky a statistiky | ✅ nasazeno |
+| 10 | Body, úrovně, odznaky | ✅ nasazeno |
+| 11 | Profil a avatar | ✅ nasazeno |
+| 12 | Fotky z výběhů (náhledy, galerie) | ✅ nasazeno |
+| 12a | „Najdi se na fotce“ – členové si doplní historické účasti | ✅ nasazeno |
+| 12b | Režim trenéra – admin připíše/odebere kohokoli u fotky, i fotografa (+1) | ✅ nasazeno |
 | 12c | Virtuální cesta klubu (mapa, zastávky, oslava) + graf km letos vs. minulé roky | ✅ nasazeno |
-| 12d | Fotky od členů (nahrání, schválení trenérem, galerie) | ✅ hotovo, čeká na nasazení |
-| 13 | Sdílení obrázků | ✅ hotovo, čeká na nasazení |
-| 14 | PWA | ✅ hotovo, čeká na nasazení |
-| 12e | Stránka Soukromí + losování o sezónní cenu | ✅ hotovo, čeká na nasazení |
-| 12f | Automatické zálohy tabulky + obnova, postup „Když se něco pokazí“ | ✅ hotovo, čeká na nasazení |
+| 12d | Fotky od členů (nahrání, schválení trenérem, galerie) | ✅ nasazeno |
+| 12e | Stránka Soukromí + losování o sezónní cenu | ✅ nasazeno |
+| 12f | Automatické zálohy tabulky + obnova, postup „Když se něco pokazí“ | ✅ nasazeno 4. 12. 2026 |
+| 13 | Sdílení obrázků | ✅ nasazeno |
+| 14 | PWA (přidat na plochu, ikona) | ✅ nasazeno |
 | 15 | Strava | ⏸ odloženo – API Stravy je jen pro předplatitele (rozepsáno v `Strava.gs`, nezapojeno) |
-| 16 | Spuštění pro všechny | |
+| 16 | Spuštění pro všechny – středa 6. 1. 2027; záložka #BehyLudgery na hlavní stránce výsledků | |
 
 ## Fáze 1 – založení Google Sheetu
 
@@ -158,7 +159,7 @@ QR vede na `https://vysledky.bkludgerovice.cz/behyludgery/zapis/` a má nejvyš�
 
 ## Fáze 8 – kilometry, zapomenutý zápis, přepočet
 
-Rozhodnutí (3. 12. 2026): připomínka **jen na stránce** (žádné e-maily), km se zadávají **na důvěru**, zapomenutý zápis jde doplnit **týž den do půlnoci**.
+Rozhodnutí (3. 12. 2026): km se zadávají **na důvěru**, zapomenutý zápis jde doplnit **týž den do půlnoci**. Připomínka byla původně jen na stránce; **od 4. 12. 2026 navíc e-mailem** (viz Fáze 8a).
 
 ### Pro členy (stránka zápisu)
 
@@ -185,6 +186,16 @@ Přepočet běží automaticky každý den kolem **21:00 a 2:00** (zapíná se j
 4. Pak se nahraje nová stránka na web (sloučení do `main`).
 
 Zkouška bez zápisu: `…/behyludgery/zapis/?test=1&cas=2026-12-09T20:00` (večer – karta km), `cas=2026-12-09T19:00` (dodatečný zápis).
+
+## Fáze 8a – připomínka km e-mailem (`Pripominky.gs`)
+
+- Každou středu kolem **20:00** (Nastavení `pripominka_cas`) dostane e-mail každý, kdo se na dnešní výběh zapsal, má v listu Členové **E-mail** a ještě nedoplnil skutečné km (má jen odhad). Kdo km doplnil, nic nedostane. Hosté bez e-mailu taky ne.
+- E-mail: „Kolik jsi dnes uběhl/a?“, odhad km, červené tlačítko **Doplnit kilometry** (stránka zápisu). Odesílá se z účtu, pod kterým běží skript, jako „BK Ludgeřovice – #BehyLudgery“; odpověď jde na `admin_email`.
+- Každý výběh se připomíná **jen jednou**. Zrušený výběh se nepřipomíná.
+- **Vypnout:** Nastavení `pripominka_zapnuta = ne`. Kdo připomínky nechce, odpoví na e-mail → admin mu smaže e-mail v listu Členové.
+- Limit Googlu: 100 e-mailů denně (běžný Gmail) / 1 500 (Google Workspace).
+
+Nasazení: do Apps Scriptu přidat soubor **`Pripominky.gs`**, nahradit **`Setup.gs`** → uložit → obnovit tabulku → **#BehyLudgery → Zapnout připomínky km e-mailem (středa večer)** → pro kontrolu **Poslat mi ukázku připomínky km** (přijde na `admin_email`). Nové nasazení webové aplikace není potřeba.
 
 ## Fáze 9 – žebříčky a statistiky
 

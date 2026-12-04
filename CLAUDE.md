@@ -16,7 +16,7 @@ Repozitář je **veřejný**: žádné e-maily, hesla, FTP údaje ani osobní ú
 - Frontend je čisté HTML/CSS/JS bez build kroku (jako `fotky.html`), žádné Astro ani npm závislosti.
 - Vše nové patří do složky `behyludgery/` – vlastní stránky, styly a skripty. Klubový design (barvy, fonty Barlow / Barlow Condensed, logo) se přebírá, sdílené soubory se nepřepisují.
 - Backend: Google Apps Script v `behyludgery/apps-script/` (nenahrává se na FTP). Struktura tabulky je jen v `Schema.gs`.
-- Testy skriptů: `TZ=Europe/Prague node behyludgery/apps-script/test/setup.test.js`, `api.test.js`, `km.test.js`, `statistiky.test.js`, `odznaky.test.js`, `profil.test.js` a `zaloha.test.js` (sdílená napodobenina Googlu v `test/mock.js`; každý test načítá i `FotkyClenu.gs` a `Losovani.gs`).
+- Testy skriptů: `TZ=Europe/Prague node behyludgery/apps-script/test/setup.test.js`, `api.test.js`, `km.test.js`, `statistiky.test.js`, `odznaky.test.js`, `profil.test.js`, `zaloha.test.js` a `pripominky.test.js` (sdílená napodobenina Googlu v `test/mock.js`; každý test načítá i `FotkyClenu.gs` a `Losovani.gs`).
 - API (`Api.gs`) je webová aplikace Apps Scriptu: GET jen čtení a zkoušky, skutečný zápis jen POST v časovém okně; nikdy nevracet e-maily.
 - Číslo výběhu se vždy dopočítá z data (každá středa od 4. 1. 2023 = č. 1) – funkce `cisloVybehuProDatum` / `datumVybehu` v `Historie.gs`.
 - Nové stránky sdílí `behyludgery/spolecne.css` a `spolecne.js` (API, avatary, sdílené obrázky, náhledy fotek, registrace PWA). Service worker `behyludgery/sw.js` smí obsluhovat jen `/behyludgery/` a nikdy neukládat API.
