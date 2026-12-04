@@ -85,3 +85,15 @@ const t3=run('doplnitFotkyZDrive()');
 assert(/hlavních fotek do listu Výběhy: 0/.test(t3) && /Fotky: 0/.test(t3),'opakované spuštění nic nezdvojí');
 const t4=run('doplnitFotkyZDrive_(true)');
 assert(t4==='Fotky z Drivu: hlavních 0, dalších 0, bez čísla v názvu 2.','krátké hlášení pro noční přepočet: '+t4);
+
+// Česká lokalizace: vzorce s čárkami dají #ERROR! → skript zapíše variantu se středníky a příště na ni nesahá.
+{
+  const C = nacist(['Schema.gs','Setup.gs','Historie.gs'],dir);
+  C.lokalizace(true);
+  C.run('zalozitStrukturu()');
+  const f = C.g('Výběhy',1,14).f, fu = C.g('Účasti',1,10).f;
+  assert(f && f.startsWith('={"Pojmenovaných";') && !f.includes(',') && f.includes("COUNTIF('Účasti'!B2:B;A2:A)"), 'cs: vzorec Výběhů se středníky');
+  assert(fu && !fu.includes(',') && fu.includes('"? neznámé ID"'), 'cs: vzorec Účastí se středníky, text v uvozovkách beze změny');
+  assert(/v pořádku/.test(C.run('zalozitStrukturu()')), 'cs: opakované spuštění funkční vzorce nepřepíše');
+  assert(C.run(`vzorecSeStredniky_('=IF(A1="a,b",1,2)')`) === '=IF(A1="a,b";1;2)', 'čárka v textu zůstane');
+}

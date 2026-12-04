@@ -19,6 +19,7 @@ function makeSheet(name){
         getValue(){return cell(0,0).v}, setValue(v){ each(x=>{x.v=v; delete x.f}); return rg},
         setValues(v){ if(v.length!==nr||v[0].length!==nc) throw new Error(`setValues size ${v.length}x${v[0].length} vs ${nr}x${nc}`); each((x,i,j)=>{x.v=v[i][j]; delete x.f}); return rg},
         clearContent(){ each(x=>{x.v=''; delete x.f}); return rg},
+        getDisplayValue(){const x=cell(0,0); if(!x.f) return String(x.v); const m=x.f.match(/^=\{"([^"]*)";/); return m&&mockCarky?m[1]:m&&!x.f.includes(',')?m[1]:(m?'#ERROR!':'')},
         getFormula(){return cell(0,0).f||''}, setFormula(f){cell(0,0).f=f; return rg},
         getNote(){return cell(0,0).note||''}, setNote(n){cell(0,0).note=n; return rg},
         sort(o){ const rows=rg.getValues(); const k=o.column-c; rows.sort((a,b)=>(a[k]>b[k])-(a[k]<b[k])); each((x,i,j)=>{x.v=rows[i][j]}); return rg },
@@ -40,7 +41,8 @@ const mockSlozka=slozka([soubor('a1','1.JPG'),soubor('x','PF2025 BKL.png')],
    slozka([soubor('a200','200.JPG')]), slozka([soubor('a200b','200.JPG')])]);
 function builder(){const b={checkbox:false, requireValueInList(){return b}, setAllowInvalid(){return b}, requireCheckbox(){b.checkbox=true;return b}, build(){return b}}; return b}
 const props=new Map();
-const ctx={ SpreadsheetApp:{ getActiveSpreadsheet:()=>ss, getUi(){throw new Error('no ui')}, newDataValidation:builder },
+let mockCarky=true;
+const ctx={ SpreadsheetApp:{ flush(){}, getActiveSpreadsheet:()=>ss, getUi(){throw new Error('no ui')}, newDataValidation:builder },
   Logger:{log:t=>console.log('[log]',t)}, console,
   DriveApp:{ getFolderById(id){ if(id!=='SLOZKA') throw new Error('nenalezeno'); return mockSlozka; } },
   Utilities:{ getUuid:()=>require('crypto').randomUUID(), formatDate(d,tz,f){ const p=n=>String(n).padStart(2,'0');
@@ -63,5 +65,6 @@ const cache=new Map(), maily=[];
 vm.createContext(ctx);
 for(const f of soubory) vm.runInContext(fs.readFileSync(path.join(dir,f),'utf8'),ctx,{filename:f});
 const run=c=>vm.runInContext(c,ctx);
-  return {ss,sheets,run,ctx,maily,cache,props,g:(n,r,c)=>ss.getSheetByName(n).cells.get(r+','+c)};
+  const lokalizace=cs=>{mockCarky=!cs};
+  return {ss,sheets,run,ctx,maily,cache,props,lokalizace,g:(n,r,c)=>ss.getSheetByName(n).cells.get(r+','+c)};
 };

@@ -107,8 +107,12 @@ function zalozitHlavicku_(list, def) {
   vzorce.forEach(function (v, j) {
     var bunka = list.getRange(1, nazvy.length + 1 + j);
     var vzorec = '={"' + v.nazev + '";' + v.vzorec.substring(1) + '}';
-    if (bunka.getFormula() !== vzorec) {
+    // Funkční vzorec ukazuje v záhlaví svůj název – pak se nesahá. Jinak zapsat; když tabulka v české
+    // lokalizaci čárky nebere (#ERROR!), zapsat variantu se středníky.
+    if (bunka.getDisplayValue() !== v.nazev) {
       bunka.setFormula(vzorec);
+      SpreadsheetApp.flush();
+      if (bunka.getDisplayValue() !== v.nazev) bunka.setFormula(vzorecSeStredniky_(vzorec));
       hlaseni = 'Na listu ' + def.nazev + ' nastaveny dopočítávané sloupce.';
     }
   });
@@ -390,6 +394,11 @@ function posledniRadek_(list) {
     if (hodnoty[i][0] !== '' || hodnoty[i][1] !== '') return i + 1;
   }
   return 0;
+}
+
+/** Čárky mezi argumenty → středníky (lokalizace s desetinnou čárkou). Text v uvozovkách nemění. */
+function vzorecSeStredniky_(vzorec) {
+  return vzorec.split('"').map(function (kus, i) { return i % 2 ? kus : kus.replace(/,/g, ';'); }).join('"');
 }
 
 function sloupce_(def) {
