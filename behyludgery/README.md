@@ -378,6 +378,23 @@ Do Nastavení (Úrovně) přibudou **Nesmrtelný středař 4000**, **Ludgeřovic
 6. Ověření u kontejneru: `…/behyludgery/zapis/?test=1&cas=2026-12-16T17:10` → „Jsem tady“ → zpráva ukáže vzdálenost od startu.
 7. Nahrát web (sloučení do `main`): mění se `zapis/index.html`, `index.html`, `profil/index.html`, `soukromi/index.html`, `spolecne.js`, `spolecne.css`, `sw.js`.
 
+## Fáze 12j – profil jen pro svého majitele (klíč zařízení)
+
+- **Klíč člena:** při prvním *vlastním* zápisu u kontejneru (ověřená poloha, ne „Zapsat někoho dalšího“) dostane telefon tajný klíč (`localStorage` `behy-klic`). V listu Členové je jen jeho otisk SHA-256 (nový sloupec na konci „Klíč zařízení (otisk)“). Další zápisy klíč nemění. Kdo je už zapsaný trenérem a naskenuje QR u kontejneru, klíč dostane taky.
+- **Server bez platného klíče odmítne** úpravy za konkrétního člena: avatar, km, „Najdi se na fotce“ / „nebyl jsem“, nahrání fotky. Zápis účasti dál hlídá GPS, režim trenéra se nemění. Klíč se posílá jako `klicClena` jen k vlastnímu ID; API ho ani otisk nikdy nevrací.
+- **Přechod:** `klic_povinny` v Nastavení (Správa). `ne` (výchozí) = kdo klíč ještě nemá, upravuje jako dřív; kdo ho má, už jen s ním. `ano` = bez klíče nic.
+- **Další zařízení:** na profilu v mobilu „Přidat zařízení“ → 6místný kód na 10 minut (jen jednou). Na počítači profil → „Jsi to ty?“ → „Mám kód z mobilu“. Po 30 špatných pokusech zámek na 10 minut.
+- **Admin (menu Servis):** „Vydat nový klíč členovi (kód pro telefon)…“ – starý klíč přestane platit, ukáže kód na 6 hodin. „Zneplatnit klíč členovi…“ – nový klíč dostane při příštím zápisu u kontejneru.
+- Texty: Jak to funguje (Tvůj profil je jen tvůj), Soukromí, patička zápisu. Test `klic.test.js`.
+
+### Nasazení
+
+1. Web (sloučení do `main`) může jít první – starý Apps Script nové údaje ignoruje.
+2. Tabulka: **#BehyLudgery → Zálohovat teď**.
+3. Apps Script: nahraď **Schema, Setup, Api, Profil, Kilometry, FotkyClenu** → uložit → **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit**.
+4. Tabulka F5 → **#BehyLudgery → Servis → Založit / opravit strukturu** (sloupec Klíč zařízení, Nastavení `klic_povinny`).
+5. Až budou mít klíč všichni aktivní (po pár středách), přepni `klic_povinny` na `ano`.
+
 ## Zálohy a návrat zpět („Když se něco pokazí“)
 
 Systém má tři části a každá se vrací zpět jinak.
