@@ -86,6 +86,12 @@ var SCHEMA = {
       { nazev: 'Datum (dopočet)', sirka: 100, format: 'd.m.yyyy', popis: 'Jen pro čitelnost, nepřepisovat.',
         vzorec: '=ARRAYFORMULA(IF(B2:B="",,IFERROR(VLOOKUP(B2:B,\'Výběhy\'!A2:B,2,FALSE),"? neznámý výběh")))' }
     ],
+    // Datové sloupce AŽ ZA vzorci (přidané později, aby se vzorce nemusely posouvat). Plní je jen zápis přes QR.
+    zaVzorci: [
+      { klic: 'poloha',     nazev: 'Poloha (GPS)',            sirka: 170, popis: 'Poloha telefonu při zápisu přes QR (šířka, délka). Neveřejné, jen pro kontrolu, že zápis proběhl u startu.' },
+      { klic: 'vzdalenost', nazev: 'Vzdálenost od startu (m)', sirka: 100, format: '0', popis: 'Jak daleko od kontejneru (Nastavení, sekce Poloha) byl telefon při zápisu.' },
+      { klic: 'presnost',   nazev: 'Přesnost GPS (m)',        sirka: 90,  format: '0', popis: 'Přesnost polohy, kterou hlásil telefon (±m).' }
+    ],
     ukazka: [
       ['U00001', 1, 'M001', 'běh', 7, true, 'fotka', '', 'UKÁZKOVÝ ŘÁDEK – smaž'],
       ['U00002', 1, 'M002', 'NW', 5, true, 'fotka', '', 'UKÁZKOVÝ ŘÁDEK – smaž']

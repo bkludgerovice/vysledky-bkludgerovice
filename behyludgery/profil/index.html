@@ -247,7 +247,7 @@ td.r,th.r{text-align:right}
     var box = $('odznaky'); box.innerHTML = '';
     odz.forEach(function (o) {
       var b = el('button', 'odznak'); b.type = 'button'; b.title = 'Sdílet: ' + o.nazev;
-      b.appendChild(el('span', 'ik', o.ikona)); b.appendChild(el('b', '', o.nazev));
+      b.appendChild(B.ikonaOdznaku(o.kod, o.ikona, 'ik')); b.appendChild(el('b', '', o.nazev + (B.milnik(o.kod) ? (/-nw-/.test(o.kod) ? ' (NW)' : ' (běh)') : '')));
       b.appendChild(el('small', '', o.cislo ? 'výběh č. ' + o.cislo : ''));
       b.addEventListener('click', function () { sdiletOdznak(o); });
       box.appendChild(b);

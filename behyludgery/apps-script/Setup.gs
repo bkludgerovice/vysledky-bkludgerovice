@@ -86,7 +86,8 @@ function zalozitStrukturu() {
 function zalozitHlavicku_(list, def) {
   var nazvy = def.sloupce.map(function (s) { return s.nazev; });
   var vzorce = def.vzorce || [];
-  var sirkaCelkem = nazvy.length + vzorce.length;
+  var za = def.zaVzorci || [];
+  var sirkaCelkem = nazvy.length + vzorce.length + za.length;
 
   if (list.getMaxColumns() < sirkaCelkem) {
     list.insertColumnsAfter(list.getMaxColumns(), sirkaCelkem - list.getMaxColumns());
@@ -120,6 +121,18 @@ function zalozitHlavicku_(list, def) {
       SpreadsheetApp.flush();
       if (bunka.getDisplayValue() !== v.nazev) bunka.setFormula(vzorecSeStredniky_(vzorec));
       hlaseni = 'Na listu ' + def.nazev + ' nastaveny dopočítávané sloupce.';
+    }
+  });
+
+  // Datové sloupce za vzorci (např. poloha u Účastí): prázdnou buňku hlavičky doplnit, cizí text nepřepsat.
+  za.forEach(function (s, j) {
+    var bunka = list.getRange(1, nazvy.length + vzorce.length + 1 + j), text = bunka.getValue();
+    if (text === '') {
+      bunka.setValue(s.nazev);
+      hlaseni = (hlaseni ? hlaseni + '\n' : '') + 'Na listu ' + def.nazev + ' doplněn sloupec ' + s.nazev + '.';
+    } else if (text !== s.nazev) {
+      hlaseni = (hlaseni ? hlaseni + '\n' : '') + 'POZOR: na listu ' + def.nazev + ' je ve sloupci ' + (nazvy.length + vzorce.length + 1 + j) +
+        ' „' + text + '“, čekám „' + s.nazev + '“. Nic jsem neměnil.';
     }
   });
 
@@ -157,6 +170,13 @@ function nastavitFormaty_(list, def) {
     list.setColumnWidth(sloupec, v.sirka || 100);
     if (v.format) list.getRange(2, sloupec, radku, 1).setNumberFormat(v.format);
     if (v.popis) list.getRange(1, sloupec).setNote(v.popis);
+  });
+  (def.zaVzorci || []).forEach(function (s, j) {
+    var sloupec = def.sloupce.length + (def.vzorce || []).length + 1 + j;
+    list.setColumnWidth(sloupec, s.sirka || 100);
+    if (s.format) list.getRange(2, sloupec, radku, 1).setNumberFormat(s.format);
+    var hlav = list.getRange(1, sloupec);
+    if (s.popis && hlav.getNote() !== s.popis) hlav.setNote(s.popis);
   });
 }
 
@@ -253,7 +273,13 @@ function vychoziNastaveni() {
     ['Počasí', 'pocasi_srazky_mm', '0.5', 'Nepříznivý výběh: aspoň tolik mm srážek (déšť nebo sníh) během výběhu.'],
     ['Počasí', 'pocasi_teplota_pod', '0', 'Nepříznivý výběh: teplota pod touto hranicí (°C).'],
     ['Počasí', 'pocasi_sirka', '49.89', 'Zeměpisná šířka místa výběhů (Ludgeřovice).'],
-    ['Počasí', 'pocasi_delka', '18.24', 'Zeměpisná délka místa výběhů (Ludgeřovice).']
+    ['Počasí', 'pocasi_delka', '18.24', 'Zeměpisná délka místa výběhů (Ludgeřovice).'],
+
+    ['Poloha', 'poloha_sirka', '', 'Zeměpisná šířka kontejneru (startu), např. 49.891234. Jde vložit i obojí z Map Google („49.891234, 18.241234“). PRÁZDNÉ = kontrola polohy při zápisu je vypnutá.'],
+    ['Poloha', 'poloha_delka', '', 'Zeměpisná délka kontejneru, např. 18.241234.'],
+    ['Poloha', 'poloha_okruh_m', '150', 'Zápis přes QR jen do této vzdálenosti od kontejneru (metry).'],
+    ['Poloha', 'poloha_presnost_m', '100', 'Zápis jen když telefon zná polohu přesněji než na tolik metrů.'],
+    ['Poloha', 'poloha_i_dodatecne', 'ano', 'ano = polohu chtít i u dodatečného zápisu po skončení okna (do půlnoci). ne = dodatečný zápis jde i z domu.']
   ];
 }
 
