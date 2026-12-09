@@ -57,3 +57,14 @@ footer a{color:inherit}
 .nacitani{display:inline-block;width:22px;height:22px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:toc .8s linear infinite;vertical-align:-5px}
 @keyframes toc{to{transform:rotate(360deg)}}
 
+
+/* medaile za milník účastí: kroužek s číslem (bronz / stříbro / zlato) */
+.med{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;flex:none;
+  font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:800;font-size:11px;line-height:1;letter-spacing:-.02em;
+  color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 0 0 1px rgba(0,0,0,.12);vertical-align:middle}
+.med.med-3{font-size:9.5px}
+.med-bronz{background:radial-gradient(circle at 35% 30%,#e0a36a,#a8622a 70%)}
+.med-stribro{background:radial-gradient(circle at 35% 30%,#e9eef2,#8d99a4 70%);color:#2b3138;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.med-zlato{background:radial-gradient(circle at 35% 30%,#ffe38a,#c99a12 70%);color:#4a3600;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.med.ik{width:34px;height:34px;font-size:16px}
+.med.ik.med-3{font-size:14px}

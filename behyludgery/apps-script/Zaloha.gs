@@ -102,9 +102,21 @@ function nacistZalohu_(z) {
       if (hlavicka[i] !== s.nazev) throw new Error('List ' + def.nazev + ' v záloze má jinou hlavičku (sloupec ' + (i + 1) + ').');
     });
     var r = list.getLastRow() - 1;
-    o.listy[klic] = r > 0 ? list.getRange(2, 1, r, n).getValues().filter(function (radek) {
-      return radek.some(function (v) { return v !== '' && v !== false && v !== null; });
-    }) : [];
+    var radky = r > 0 ? list.getRange(2, 1, r, n).getValues() : [];
+    // Sloupce za vzorci (poloha u Účastí): starší záloha je nemá → zůstanou prázdné.
+    var za = def.zaVzorci || [], zaOd = n + (def.vzorce || []).length + 1, zaData = null;
+    if (za.length && r > 0 && list.getMaxColumns() >= zaOd + za.length - 1) {
+      var zaHlav = list.getRange(1, zaOd, 1, za.length).getValues()[0];
+      if (za.every(function (s, i) { return zaHlav[i] === s.nazev; })) zaData = list.getRange(2, zaOd, r, za.length).getValues();
+    }
+    var vybrane = [], vybraneZa = [];
+    radky.forEach(function (radek, i) {
+      if (!radek.some(function (v) { return v !== '' && v !== false && v !== null; })) return;
+      vybrane.push(radek);
+      vybraneZa.push(zaData ? zaData[i] : za.map(function () { return ''; }));
+    });
+    o.listy[klic] = vybrane;
+    if (za.length) (o.zaVzorci = o.zaVzorci || {})[klic] = vybraneZa;
   });
   var vl = z.getSheetByName(LIST_VLASTNOSTI);
   if (vl && vl.getLastRow() > 1) o.vlastnosti = vl.getRange(2, 1, vl.getLastRow() - 1, 2).getValues()
@@ -121,6 +133,11 @@ function zapsatData_(ss, data) {
     var posl = list.getLastRow();
     if (posl > 1) list.getRange(2, 1, posl - 1, n).clearContent();
     if (radky.length) list.getRange(2, 1, radky.length, n).setValues(radky);
+    var za = def.zaVzorci || [], zaOd = n + (def.vzorce || []).length + 1, zaRadky = (data.zaVzorci || {})[klic];
+    if (za.length && zaRadky) {
+      if (posl > 1) list.getRange(2, zaOd, posl - 1, za.length).clearContent();
+      if (zaRadky.length) list.getRange(2, zaOd, zaRadky.length, za.length).setValues(zaRadky);
+    }
   });
   var pr = PropertiesService.getScriptProperties(), vse = pr.getProperties();
   Object.keys(vse).forEach(function (k) { if (/^losovani_\d{4}$/.test(k)) pr.deleteProperty(k); });

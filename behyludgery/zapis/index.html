@@ -97,6 +97,9 @@ label.popis{display:block;font-weight:600;margin-bottom:6px}
 .hlaska{border-radius:12px;padding:12px 14px;margin:14px 0 0;font-weight:600}
 .hlaska.chyba{background:var(--soft);color:var(--red-deep);border:1px solid color-mix(in srgb,var(--red) 35%,transparent)}
 .hlaska.info{background:var(--ok-soft);color:var(--ok)}
+.poloha{margin:10px 0 0;font-size:15px;color:var(--muted);font-weight:500}
+.poloha.ok{color:var(--ok)}
+.poloha.chyba{color:var(--red-deep);font-weight:600}
 
 /* hotovo */
 .hotovo{text-align:center;padding:28px 18px}
@@ -190,6 +193,7 @@ footer a{color:inherit}
     <fieldset class="aktivita" id="znamyAktivita"></fieldset>
     <button class="hlavni" id="btnTady" type="button">Jsem tady</button>
     <p class="muted" id="pozdeInfo" hidden style="margin:10px 0 0;font-size:15px">Zapomněl/a ses na místě zapsat? Dnes do půlnoci to jde ještě doplnit.</p>
+    <p class="poloha" id="polohaZnamy" hidden role="status"></p>
     <div id="znamyHlaska"></div>
     <div class="radek">
       <button class="odkaz" id="btnNejsemTo" type="button">Nejsem to já</button>
@@ -234,6 +238,7 @@ footer a{color:inherit}
       <p class="muted" style="font-size:15px;margin-top:6px">Kdo tě přivedl, dostane odznak 📣 Přiveď parťáka, až budeš mít 3 účasti.</p>
       <label class="zapamatovat"><input type="checkbox" id="hostPamatovat" checked> Zapamatovat si mě na tomto telefonu</label>
       <button class="hlavni" id="btnHost" type="submit">Jsem tady</button>
+      <p class="poloha" id="polohaHost" hidden role="status"></p>
       <div id="hostHlaska"></div>
     </form>
     <div class="radek"><button class="odkaz" id="btnHostZpet" type="button">Zpět na seznam</button></div>
@@ -277,6 +282,8 @@ footer a{color:inherit}
   var KLIC_JA = 'behy-ja', KLIC_CLENOVE = 'behy-clenove';
 
   var stav = null, clenove = [], ja = nacist(KLIC_JA), kdo = ja, jinyClovek = false, odesilam = false, moje = null;
+  // poloha telefonu: nejlepší čerstvá hodnota {sirka, delka, presnost, cas}; souřadnice startu zná jen server
+  var poloha = null, polohaChyba = '', polohaSledovani = null, polohaKonec = null;
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------- úložiště telefonu (může být zakázané) ---------- */
@@ -350,6 +357,7 @@ footer a{color:inherit}
     $('pozdeInfo').hidden = !pozde || dnesZapsan();
     $('pozdeInfo').textContent = (rod === 'z' ? 'Zapomněla ses' : rod === 'm' ? 'Zapomněl ses' : 'Zapomněl/a ses') + ' na místě zapsat? Dnes do půlnoci to jde ještě doplnit.';
     $('znamyAktivita').hidden = !!stav && (dnesZapsan() || !(otevreno || pozde));
+    zobrazPolohu();
   }
 
   function zobrazZnameho() {
@@ -415,6 +423,63 @@ footer a{color:inherit}
     zobrazZnameho();
   }
 
+  /* ---------- poloha (zápis jen u startu) ---------- */
+  function polohaPotreba() {
+    return !!(stav && stav.poloha && (stav.otevreno || (stav.dodatecne && stav.polohaDodatecne)));
+  }
+  function polohaCerstva() { return poloha && Date.now() - poloha.cas < 120000 ? poloha : null; }
+  function polohaDobra() { var p = polohaCerstva(); return p && p.presnost < ((stav && stav.polohaPresnost) || 100) ? p : null; }
+  function polohaNova(pos) {
+    var p = { sirka: pos.coords.latitude, delka: pos.coords.longitude, presnost: Math.round(pos.coords.accuracy), cas: Date.now() };
+    // novější bereme, když je aspoň tak přesná, nebo když ta stará už je stará
+    if (!polohaCerstva() || p.presnost <= poloha.presnost || Date.now() - poloha.cas > 30000) poloha = p;
+    polohaChyba = '';
+    zobrazPolohu();
+  }
+  function polohaZle(err) {
+    polohaChyba = err && err.code === 1 ? 'odepreno' : 'nejde';
+    zobrazPolohu();
+  }
+  function zobrazPolohu() {
+    var text = '', cls = 'poloha', potreba = polohaPotreba() && !dnesZapsan();
+    if (potreba) {
+      var p = polohaDobra();
+      if (p) { text = '📍 Poloha je v pořádku (±' + p.presnost + ' m).'; cls += ' ok'; }
+      else if (polohaChyba === 'odepreno') { text = '📍 Zápis jde jen u kontejneru. Povol pro tuhle stránku polohu (ikonka vedle adresy nahoře) a zkus to znovu.'; cls += ' chyba'; }
+      else if (polohaChyba === 'nejde' && !polohaCerstva()) { text = '📍 Polohu se nedaří zjistit. Zapni v telefonu polohu (GPS) a zkus to znovu.'; cls += ' chyba'; }
+      else if (polohaCerstva()) text = '📍 Upřesňuju polohu (±' + poloha.presnost + ' m)…';
+      else text = '📍 Zjišťuju polohu – zápis jde jen u kontejneru.';
+    }
+    ['polohaZnamy', 'polohaHost'].forEach(function (id) { var el = $(id); el.hidden = !text; el.className = cls; el.textContent = text; });
+  }
+  /** Po načtení stránky (a když je zápis otevřený) požádá o polohu a sleduje ji pár minut. */
+  function spustitPolohu() {
+    zobrazPolohu();
+    if (!polohaPotreba() || dnesZapsan() || polohaSledovani !== null) return;
+    if (!navigator.geolocation) { polohaChyba = 'nejde'; zobrazPolohu(); return; }
+    polohaSledovani = navigator.geolocation.watchPosition(polohaNova, polohaZle, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+    clearTimeout(polohaKonec);
+    polohaKonec = setTimeout(zastavitPolohu, 5 * 60000);   // šetřit baterii; při dalším klepnutí se zjistí znovu
+  }
+  function zastavitPolohu() {
+    if (polohaSledovani !== null && navigator.geolocation) navigator.geolocation.clearWatch(polohaSledovani);
+    polohaSledovani = null; clearTimeout(polohaKonec);
+  }
+  /** Počká na dost přesnou polohu (nejvýš ~15 s). Vrátí ji, nebo nejlepší, co je, nebo null. */
+  function ziskatPolohu() {
+    return new Promise(function (hotovo) {
+      if (polohaDobra()) return hotovo(polohaDobra());
+      if (!navigator.geolocation) return hotovo(null);
+      var konec = false, dokoncit = function () { if (konec) return; konec = true; clearInterval(t); clearTimeout(limit); hotovo(polohaDobra() || polohaCerstva()); };
+      navigator.geolocation.getCurrentPosition(function (pos) { polohaNova(pos); if (polohaDobra()) dokoncit(); },
+        function (err) { polohaZle(err); if (err && err.code === 1) dokoncit(); },
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+      if (polohaSledovani === null) spustitPolohu();
+      var t = setInterval(function () { if (polohaDobra() || polohaChyba === 'odepreno') dokoncit(); }, 500);
+      var limit = setTimeout(dokoncit, 16000);
+    });
+  }
+
   /* ---------- zápis ---------- */
   function zapsat(data, hlaskaEl, pamatovat) {
     if (odesilam) return;
@@ -423,9 +488,16 @@ footer a{color:inherit}
     odesilam = true;
     var tl = hlaskaEl === 'hostHlaska' ? $('btnHost') : $('btnTady');
     var puvodni = tl.textContent;
-    tl.disabled = true; tl.innerHTML = '<span class="nacitani" aria-hidden="true"></span> Zapisuju…';
+    tl.disabled = true;
     hlaska(hlaskaEl, '');
-    apiPost(data).then(function (o) {
+    var potreba = polohaPotreba();
+    if (potreba && !polohaDobra()) tl.innerHTML = '<span class="nacitani" aria-hidden="true"></span> Zjišťuju polohu…';
+    (potreba ? ziskatPolohu() : Promise.resolve(null)).then(function (p) {
+      // Bez polohy se odešle taky – rozhodne server a vrátí srozumitelnou hlášku.
+      if (p) data.poloha = { sirka: p.sirka, delka: p.delka, presnost: p.presnost };
+      tl.innerHTML = '<span class="nacitani" aria-hidden="true"></span> Zapisuju…';
+      return apiPost(data);
+    }).then(function (o) {
       odesilam = false; tl.textContent = puvodni; nastavTlacitka();
       if (o.ok) {
         if (pamatovat && o.clen && !o.test) { ja = { id: o.clen.id, jmeno: o.clen.jmeno, aktivita: o.clen.aktivita, osloveni: o.clen.osloveni }; }
@@ -439,6 +511,7 @@ footer a{color:inherit}
       if (o.kod === 'uz_zapsan') { hotovo(o, true); if (ja) nacistMoje(); return; }
       if (o.kod === 'mimo_okno' && o.stav) { stav = o.stav; zobrazStav(); }
       if (o.kod === 'neznamy_clen' && ja && data.clen === ja.id) { ja = kdo = null; ulozit(KLIC_JA, null); }
+      if (o.kod === 'poloha') { poloha = null; spustitPolohu(); }   // příště zjistit znovu
       hlaska(hlaskaEl, o.zprava || 'Něco se pokazilo.');
       if (o.kod === 'neznamy_clen') nacistClenyZnovu().then(function () { zobrazVyber(false); });
     }).catch(function () {
@@ -449,6 +522,7 @@ footer a{color:inherit}
   }
 
   function hotovo(o, uz) {
+    if (!o.test) zastavitPolohu();
     $('hotovoNadpis').textContent = uz ? 'Už máš hotovo' : (o.test ? 'Zkouška prošla' : 'Zapsáno!');
     $('hotovoText').textContent = o.zprava || '';
     $('hotovoCislo').textContent = o.vybeh ? 'Výběh č. ' + o.vybeh + (o.aktivita ? ' · ' + popisAkt(o.aktivita) : '') : '';
@@ -688,7 +762,7 @@ footer a{color:inherit}
 
   /* ---------- načtení ---------- */
   function nacistStav() {
-    return apiGet('stav').then(function (o) { stav = o; zobrazStav(); zobrazKm(); if (!$('vZnamy').hidden && kdo) { var el = $('znamyAktivita'); vykreslitAktivitu(el, 'aktZnamy', el.querySelectorAll('input').length > 1 ? vybranaAktivita(el) : (kdo.posledni || kdo.aktivita), stav.nw); }
+    return apiGet('stav').then(function (o) { stav = o; zobrazStav(); zobrazKm(); spustitPolohu(); if (!$('vZnamy').hidden && kdo) { var el = $('znamyAktivita'); vykreslitAktivitu(el, 'aktZnamy', el.querySelectorAll('input').length > 1 ? vybranaAktivita(el) : (kdo.posledni || kdo.aktivita), stav.nw); }
       if (!$('vHost').hidden && stav.nw && $('hostAktivita').querySelectorAll('input').length < 2) vykreslitAktivitu($('hostAktivita'), 'aktHost', 'běh', true); })
       .catch(function () { $('stavText').textContent = 'Nepodařilo se načíst stav. Zkontroluj připojení a obnov stránku.'; });
   }

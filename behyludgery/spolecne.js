@@ -27,6 +27,41 @@
   B.fmt = function (x, des) { return (Math.round((+x || 0) * 10) / 10).toLocaleString('cs-CZ', { maximumFractionDigits: des === undefined ? 1 : des }); };
   B.slovo = function (n, jedna, dve, pet) { n = Math.abs(n); return n === 1 ? jedna : n >= 2 && n <= 4 ? dve : pet; };
   B.podleRodu = function (rod, m, z) { return rod === 'z' ? z : rod === 'm' ? m : m + '/a'; };
+  /* ---------- odznaky ---------- */
+  /** Milník účastí (ucast-beh-100 …) → {n, barva}: 10–25 bronz, 50–100 stříbro, 150+ zlato. Jinak null. */
+  B.milnik = function (kod) {
+    var m = String(kod || '').match(/^ucast-(beh|nw)-(\d+)$/);
+    if (!m) return null;
+    var n = +m[2];
+    return { n: n, barva: n >= 150 ? 'zlato' : n >= 50 ? 'stribro' : 'bronz' };
+  };
+  /** Ikona odznaku: milník účastí jako medaile s číslem, ostatní emoji. trida = 'ik' (karta) nebo ''. */
+  B.ikonaOdznaku = function (kod, ikona, trida) {
+    var s = document.createElement('span'), m = B.milnik(kod);
+    if (m) {
+      s.className = 'med med-' + m.barva + (m.n >= 100 ? ' med-3' : '') + (trida ? ' ' + trida : '');
+      s.textContent = m.n;
+      s.setAttribute('aria-hidden', 'true');
+    } else {
+      if (trida) s.className = trida;
+      s.textContent = ikona || '';
+    }
+    return s;
+  };
+  /** Řada odznaku (ucast-beh-100 → ucast-beh) – z řady se ukazuje jen nejvyšší. */
+  B.radaOdznaku = function (kod) { return String(kod).replace(/-\d+$/, ''); };
+  /** Kódy odznaků člověka → z každé řady nejvyšší, seřazené od nejcennějšího (bonus bodů, pak hodnota). */
+  B.nejlepsiOdznaky = function (kody, katalog) {
+    var nej = {};
+    (kody || []).forEach(function (k) {
+      var a = katalog[k]; if (!a) return;
+      var r = B.radaOdznaku(k), h = parseFloat(a[4]) || 0;
+      if (!nej[r] || h > nej[r].h) nej[r] = { kod: k, a: a, h: h, b: +a[3] || 0 };
+    });
+    return Object.keys(nej).map(function (r) { return nej[r]; })
+      .sort(function (x, y) { return (y.b - x.b) || (y.h - x.h); });
+  };
+
   /* počasí výběhu z API: [ikona, teplota °C nebo null, nepříznivý 1/0] nebo 0 → „🌧️ 3 °C“ */
   B.pocasiText = function (p) {
     if (!p || !p[0]) return '';
