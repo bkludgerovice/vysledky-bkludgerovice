@@ -68,3 +68,11 @@ footer a{color:inherit}
 .med-zlato{background:radial-gradient(circle at 35% 30%,#ffe38a,#c99a12 70%);color:#4a3600;text-shadow:0 1px 0 rgba(255,255,255,.45)}
 .med.ik{width:34px;height:34px;font-size:16px}
 .med.ik.med-3{font-size:14px}
+
+/* tvary milníků: km = zaoblený čtverec, série = šestiúhelník; 4 cifry menším písmem */
+.med.med-km{border-radius:6px;width:24px}
+.med.med-serie{border-radius:0;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);width:22px;box-shadow:none}
+.med.med-4{font-size:8px}
+.med.ik.med-km{width:40px;border-radius:9px}
+.med.ik.med-serie{width:38px}
+.med.ik.med-4{font-size:12px}

@@ -28,18 +28,26 @@
   B.slovo = function (n, jedna, dve, pet) { n = Math.abs(n); return n === 1 ? jedna : n >= 2 && n <= 4 ? dve : pet; };
   B.podleRodu = function (rod, m, z) { return rod === 'z' ? z : rod === 'm' ? m : m + '/a'; };
   /* ---------- odznaky ---------- */
-  /** Milník účastí (ucast-beh-100 …) → {n, barva}: 10–25 bronz, 50–100 stříbro, 150+ zlato. Jinak null. */
+  /**
+   * Milníkové řady → medaile s číslem: {n, barva, tvar, akt}. Jinak null.
+   * účasti = kruh (bronz 10–25, stříbro 50–100, zlato 150+), km = zaoblený čtverec (bronz 50–100,
+   * stříbro 250–500, zlato 1000+), série = šestiúhelník (bronz 4–8, stříbro 12, zlato 26+).
+   */
   B.milnik = function (kod) {
-    var m = String(kod || '').match(/^ucast-(beh|nw)-(\d+)$/);
-    if (!m) return null;
-    var n = +m[2];
-    return { n: n, barva: n >= 150 ? 'zlato' : n >= 50 ? 'stribro' : 'bronz' };
+    var k = String(kod || ''), m;
+    if ((m = k.match(/^ucast-(beh|nw)-(\d+)$/))) return { n: +m[2], tvar: 'ucast', akt: m[1], barva: +m[2] >= 150 ? 'zlato' : +m[2] >= 50 ? 'stribro' : 'bronz' };
+    if ((m = k.match(/^km-(beh|nw)-(\d+)$/))) return { n: +m[2], tvar: 'km', akt: m[1], barva: +m[2] >= 1000 ? 'zlato' : +m[2] >= 250 ? 'stribro' : 'bronz' };
+    if ((m = k.match(/^serie-(\d+)$/))) return { n: +m[1], tvar: 'serie', akt: '', barva: +m[1] >= 26 ? 'zlato' : +m[1] >= 12 ? 'stribro' : 'bronz' };
+    return null;
   };
-  /** Ikona odznaku: milník účastí jako medaile s číslem, ostatní emoji. trida = 'ik' (karta) nebo ''. */
+  /** „ (běh)“ / „ (NW)“ k názvu milníku, ať je jasné, ke které aktivitě patří. */
+  B.aktivitaMilniku = function (kod) { var m = B.milnik(kod); return m && m.akt ? (m.akt === 'nw' ? ' (NW)' : ' (běh)') : ''; };
+  /** Ikona odznaku: milník jako medaile s číslem, ostatní emoji. trida = 'ik' (karta) nebo ''. */
   B.ikonaOdznaku = function (kod, ikona, trida) {
     var s = document.createElement('span'), m = B.milnik(kod);
     if (m) {
-      s.className = 'med med-' + m.barva + (m.n >= 100 ? ' med-3' : '') + (trida ? ' ' + trida : '');
+      var cifer = String(m.n).length;
+      s.className = 'med med-' + m.barva + ' med-' + m.tvar + (cifer >= 3 ? ' med-' + cifer : '') + (trida ? ' ' + trida : '');
       s.textContent = m.n;
       s.setAttribute('aria-hidden', 'true');
     } else {
