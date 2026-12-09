@@ -365,6 +365,7 @@ Do Nastavení (Úrovně) přibudou **Nesmrtelný středař 4000**, **Ludgeřovic
 - **Účasti:** 3 nové sloupce **až za šedými vzorci** (L–N): Poloha (GPS), Vzdálenost od startu (m), Přesnost GPS (m). V `Schema.gs` jako `zaVzorci`; vzorce Jméno/Datum se nehýbou. Záloha i obnova je berou (starší záloha bez nich je nechá být). Odmítnuté pokusy se nikam nezapisují.
 - **Odznaky v žebříčku:** milníky účastí (10 … 300) jsou medaile s číslem – bronz (10, 25), stříbro (50, 100), zlato (150+); stejně v katalogu i na profilu. U jména jen nejvyšší odznak z každé řady a nejvýš 3 nejcennější (podle bonusu), zbytek „+N“ → profil. Štítky „nově“ a „losování“ zůstávají.
 - Soukromí: doplněna poloha při zápisu.
+- Stránky načítají `spolecne.js` / `spolecne.css` s `?v=12i`: service worker jinak při prvním otevření po nasazení dal starou verzi ze své mezipaměti a nová stránka spadla („Profil nenalezen“). **Při každé změně `spolecne.*` zvyš `?v=` ve všech stránkách.**
 - **Menu v tabulce:** v hlavním menu #BehyLudgery jen běžné věci (Přepočítat účasti a počty, Schválit čekající hosty, režim trenéra, Zálohovat teď, Vylosovat výherce sezóny). Ostatní (struktura, import, automatické úlohy, zkoušky fotek, klíč pro fotky, obnova ze zálohy) je v podmenu **Servis**. Žádná položka nezmizela.
 
 ### Nasazení
