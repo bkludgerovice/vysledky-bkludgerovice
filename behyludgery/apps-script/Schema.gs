@@ -15,7 +15,7 @@ var SCHEMA = {
     nazev: 'Členové',
     barva: '#c71720',
     sloupce: [
-      { klic: 'id',               nazev: 'ID',                 sirka: 70,  popis: 'M001… pro členy, H001… pro hosty. Doplní menu „Doplnit ID členům“.' },
+      { klic: 'id',               nazev: 'ID',                 sirka: 70,  popis: 'M001… pro členy, H001… pro hosty. Doplní menu Servis → „Doplnit ID a výchozí hodnoty členům“.' },
       { klic: 'jmeno',            nazev: 'Celé jméno',         sirka: 190, popis: 'Jméno a příjmení. Tohle se zobrazuje všude.' },
       { klic: 'prezdivka',        nazev: 'Přezdívka (interní)', sirka: 120, popis: 'Jen pomůcka pro přiřazení jmen z fotek. Nikde se nezobrazuje.' },
       { klic: 'aktivita',         nazev: 'Výchozí aktivita',   sirka: 110, volby: AKTIVITY, popis: 'Předvybere se při odpípnutí.' },
