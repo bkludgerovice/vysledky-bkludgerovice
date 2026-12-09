@@ -356,6 +356,26 @@ Do Nastavení (Úrovně) přibudou **Nesmrtelný středař 4000**, **Ludgeřovic
 5. V listu Odznaky odškrtni **Aktivní** u `ucast-beh-1` a `ucast-nw-1`.
 6. Nahrát web (sloučení do `main`): nová `jak-to-funguje/index.html`, mění se `index.html`, `profil/index.html`, `soukromi/index.html`, `sw.js`.
 
+## Fáze 12i – zápis jen u kontejneru (GPS) a přehlednější odznaky
+
+- **Poloha při zápisu přes QR.** Stránka `zapis/` hned po načtení (když je zápis otevřený) požádá o polohu (Geolocation API, vysoká přesnost) a ukáže, jestli ji má. Po klepnutí „Jsem tady“ počká nejvýš ~15 s na dost přesnou polohu a pošle ji serveru. **Rozhoduje server** (`overitPolohu_` v `Api.gs`, haversine): zápis jen do `poloha_okruh_m` (výchozí 150 m) od kontejneru a při přesnosti pod `poloha_presnost_m` (výchozí 100 m). Platí pro členy i nové účastníky; trenér/admin zapisuje dál bez polohy.
+- **Souřadnice kontejneru jsou jen v tabulce** (Nastavení, sekce Poloha: `poloha_sirka`, `poloha_delka`; jde vložit i „49.89…, 18.24…“ z Map Google do `poloha_sirka`). Web je nezná a API je nevrací. **Prázdné = kontrola vypnutá** (zápis jako dosud).
+- **Dodatečný zápis** (po skončení okna do půlnoci) chce polohu taky, dokud je `poloha_i_dodatecne` = ano; `ne` = dodatečný zápis jde i z domu.
+- Hlášky (tykání, vždy s „řekni trenérovi, zapíše tě ručně“): bez polohy / nepřesná poloha / „Jsi moc daleko od startu. Povol polohu a zkus to u kontejneru.“ Kdo už je zapsaný, dostane „už jsi zapsaný“ i bez polohy. Zkouška `?test=1` polohu kontroluje taky a ve zprávě ukáže vzdálenost od startu – tím jde ověřit souřadnice přímo u kontejneru.
+- **Účasti:** 3 nové sloupce **až za šedými vzorci** (L–N): Poloha (GPS), Vzdálenost od startu (m), Přesnost GPS (m). V `Schema.gs` jako `zaVzorci`; vzorce Jméno/Datum se nehýbou. Záloha i obnova je berou (starší záloha bez nich je nechá být). Odmítnuté pokusy se nikam nezapisují.
+- **Odznaky v žebříčku:** milníky účastí (10 … 300) jsou medaile s číslem – bronz (10, 25), stříbro (50, 100), zlato (150+); stejně v katalogu i na profilu. U jména jen nejvyšší odznak z každé řady a nejvýš 3 nejcennější (podle bonusu), zbytek „+N“ → profil. Štítky „nově“ a „losování“ zůstávají.
+- Soukromí: doplněna poloha při zápisu.
+
+### Nasazení
+
+1. Tabulka: **#BehyLudgery → Zálohovat teď**.
+2. Apps Script: nahraď **Schema, Setup, Api, Zaloha** → uložit.
+3. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
+4. Tabulka F5 → **#BehyLudgery → Založit / opravit strukturu** (3 sloupce za vzorci v Účastech, sekce Poloha v Nastavení).
+5. Do Nastavení vyplň `poloha_sirka` a `poloha_delka` (souřadnice kontejneru). Dokud jsou prázdné, kontrola je vypnutá.
+6. Ověření u kontejneru: `…/behyludgery/zapis/?test=1&cas=2026-12-16T17:10` → „Jsem tady“ → zpráva ukáže vzdálenost od startu.
+7. Nahrát web (sloučení do `main`): mění se `zapis/index.html`, `index.html`, `profil/index.html`, `soukromi/index.html`, `spolecne.js`, `spolecne.css`, `sw.js`.
+
 ## Zálohy a návrat zpět („Když se něco pokazí“)
 
 Systém má tři části a každá se vrací zpět jinak.

@@ -124,7 +124,19 @@ ol.zeb li.prazdno{display:block}
 .vice{margin-top:8px}
 .vice button{width:100%;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--paper);font-weight:700;cursor:pointer}
 .prazdno{padding:12px 0;color:var(--muted)}
-.ikony{display:inline-flex;gap:2px;margin-left:4px;font-size:15px;vertical-align:1px;letter-spacing:0}
+.ikony{display:inline-flex;gap:3px;margin-left:4px;font-size:15px;vertical-align:1px;letter-spacing:0;align-items:center}
+.ikony a{font-size:12px;font-weight:700;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 6px;line-height:18px}
+.ikony a:hover,.ikony a:focus-visible{color:var(--red-deep);border-color:var(--red)}/* medaile za milník účastí: kroužek s číslem (bronz / stříbro / zlato) */
+.med{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;flex:none;
+  font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:800;font-size:11px;line-height:1;letter-spacing:-.02em;
+  color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 0 0 1px rgba(0,0,0,.12);vertical-align:middle}
+.med.med-3{font-size:9.5px}
+.med-bronz{background:radial-gradient(circle at 35% 30%,#e0a36a,#a8622a 70%)}
+.med-stribro{background:radial-gradient(circle at 35% 30%,#e9eef2,#8d99a4 70%);color:#2b3138;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.med-zlato{background:radial-gradient(circle at 35% 30%,#ffe38a,#c99a12 70%);color:#4a3600;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.med.ik{width:34px;height:34px;font-size:16px}
+.med.ik.med-3{font-size:14px}
+
 .uroven{color:var(--red-deep);font-weight:700}
 .odznaky{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .odznak{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center}
@@ -327,11 +339,19 @@ footer a{color:inherit}
       var jm = el('span', 'jm'), odkaz = el('a', '', x.l.j);
       odkaz.href = 'profil/?id=' + encodeURIComponent(x.l.id); jm.appendChild(odkaz);
       if (x.l.o && x.l.o.length) {
-        var ik = el('span', 'ikony'), kat = D.odznaky || {};
-        // nejvyšší odznaky každého druhu (poslední získané), max 5
-        x.l.o.slice(-5).reverse().forEach(function (k) { var a = kat[k]; if (a) { var e = el('span', '', a[1]); e.title = a[0]; ik.appendChild(e); } });
+        var ik = el('span', 'ikony'), nej = BEHY.nejlepsiOdznaky(x.l.o, D.odznaky || {});
+        // z každé řady jen nejvyšší (milník účastí = medaile s číslem), u jména max 3 nejcennější, zbytek na profilu
+        nej.slice(0, 3).forEach(function (o) {
+          var e = BEHY.ikonaOdznaku(o.kod, o.a[1]); e.title = o.a[0] + (BEHY.milnik(o.kod) ? ' (' + (/-nw-/.test(o.kod) ? 'NW' : 'běh') + ')' : ''); ik.appendChild(e);
+        });
+        if (nej.length > 3) {
+          var vic = el('a', '', '+' + (nej.length - 3));
+          vic.href = 'profil/?id=' + encodeURIComponent(x.l.id) + '#sOdznaky';
+          vic.title = 'Všechny odznaky na profilu';
+          ik.appendChild(vic);
+        }
         ik.setAttribute('aria-label', 'Odznaků: ' + x.l.o.length);
-        jm.appendChild(ik);
+        if (nej.length) jm.appendChild(ik);
       }
       if (jeJa) jm.appendChild(el('span', 'stitek', 'ty'));
       if (rok !== 'vse' && x.h.prvni === +rok) jm.appendChild(el('span', 'stitek', 'nově'));
@@ -414,7 +434,7 @@ footer a{color:inherit}
       var skup = [], podle = {};
       kody.forEach(function (k) {
         var a = kat[k], key = a[0] + '|' + a[1];
-        if (!podle[key]) { podle[key] = { a: a, n: 0, lide: {} }; skup.push(podle[key]); }
+        if (!podle[key]) { podle[key] = { a: a, kod: k, n: 0, lide: {} }; skup.push(podle[key]); }
         D.lide.forEach(function (l) { if ((l.o || []).indexOf(k) >= 0) podle[key].lide[l.id] = 1; });
       });
       var box = $('odznaky'); box.innerHTML = '';
@@ -422,7 +442,7 @@ footer a{color:inherit}
         var a = g.a, n = Object.keys(g.lide).length, d = el('div', 'odznak' + (n ? '' : ' nikdo'));
         if (i >= 12) d.classList.add('dalsi');
         d.title = a[2];
-        d.appendChild(el('span', 'ik', a[1]));
+        d.appendChild(BEHY.ikonaOdznaku(g.kod, a[1], 'ik'));
         d.appendChild(el('b', '', a[0]));
         d.appendChild(el('small', '', (a[2] || '').replace(/\s*\((běh|NW)\)/, '') + (n ? ' · má ' + n : '')));
         box.appendChild(d);

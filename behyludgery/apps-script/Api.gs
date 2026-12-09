@@ -12,6 +12,9 @@
  * POST {"akce":"zapis","clen":"M001","aktivita":"běh"}    – skutečný zápis
  * POST {"akce":"host","jmeno":"Jana Nová","aktivita":"NW"} – nový host + zápis
  *      + "dodatecne":true – zapomenutý zápis po skončení okna (týž den do půlnoci)
+ *      + "poloha":{"sirka":49.89,"delka":18.24,"presnost":12} – poloha telefonu (Geolocation API).
+ *        Když jsou v Nastavení vyplněné souřadnice startu (poloha_sirka/poloha_delka), server
+ *        zápis přijme jen v okruhu poloha_okruh_m a s přesností pod poloha_presnost_m.
  * GET  ?akce=moje&clen=M001              – moje poslední účasti a km (Kilometry.gs)
  * GET  ?akce=zebricek                    – žebříčky a klubové statistiky (Statistiky.gs)
  * GET  ?akce=cesta                       – km klubu v sezóně pro virtuální cestu
@@ -103,17 +106,21 @@ function zpracovat_(p, test) {
         clen: verejnyClen_(clen), vybeh: stav.vybeh };
     }
 
+    var poloha = overitPolohu_(p.poloha, pozde, test);   // až po „už zapsán“ – opakovaný sken z domu nestraší
+    if (!poloha.ok) return poloha;
+
     var km = kmProVybeh_(stav.vybeh, aktivita);
     var vysledek = { ok: true, test: test, vybeh: stav.vybeh, datum: stav.datum, aktivita: aktivita,
       clen: verejnyClen_(clen), novyHost: !!clen.novy, km: km,
       dodatecne: pozde,
       zprava: (test ? 'ZKOUŠKA – nic se nezapsalo. ' : '') + 'Díky, ' + osloveni_(clen.jmeno) +
-        '! Jsi ' + (pozde ? 'dodatečně ' : '') + podleRodu_(clen.jmeno, 'zapsaný', 'zapsaná') + ' na výběh č. ' + stav.vybeh + ' (' + popisAktivity_(aktivita) + ').' };
+        '! Jsi ' + (pozde ? 'dodatečně ' : '') + podleRodu_(clen.jmeno, 'zapsaný', 'zapsaná') + ' na výběh č. ' + stav.vybeh + ' (' + popisAktivity_(aktivita) + ').' +
+        (test && poloha.zapis ? ' Poloha: ' + poloha.zapis.vzdalenost + ' m od startu, přesnost ±' + poloha.zapis.presnost + ' m.' : '') };
     if (test) return vysledek;
 
     if (clen.novy) ulozitHosta_(clen);
     zajistitVybeh_(stav.vybeh);
-    zapsatUcast_(stav.vybeh, clen.id, aktivita, km, ted, pozde ? 'Zapsáno dodatečně po skončení zápisu' : '');
+    zapsatUcast_(stav.vybeh, clen.id, aktivita, km, ted, pozde ? 'Zapsáno dodatečně po skončení zápisu' : '', '', poloha.zapis);
     if (clen.novy) upozornitNaHosta_(clen, stav);
     return vysledek;
   } finally {
@@ -133,8 +140,10 @@ function stavZapisu_(ted) {
   var hodiny = Utilities.formatDate(ted, tz, 'HH:mm');
   var datum = Utilities.formatDate(ted, tz, 'yyyy-MM-dd');
   var vybeh = cisloVybehuProDatum(datum, nast);
+  var np = nastaveniPolohy_(nast);
   var o = { ok: true, otevreno: false, ted: Utilities.formatDate(ted, tz, 'd. M. yyyy HH:mm'),
-    startNw: nast.start_nw, startBeh: nast.start_beh, zapisOd: nast.zapis_od, zapisDo: nast.zapis_do };
+    startNw: nast.start_nw, startBeh: nast.start_beh, zapisOd: nast.zapis_od, zapisDo: nast.zapis_do,
+    poloha: np.zapnuto, polohaDodatecne: np.zapnuto && np.dodatecne, polohaPresnost: np.presnost };
 
   if (den !== (+nast.den_v_tydnu || 3) || !vybeh) {
     o.dalsi = dalsiVybeh_(ted, nast);
@@ -163,6 +172,66 @@ function stavZapisu_(ted) {
   o.otevreno = true;
   o.zprava = 'Zápis na výběh č. ' + vybeh + ' je otevřený do ' + dO + '.';
   return o;
+}
+
+/* ------------------------------------------------------------------ */
+/* Poloha – zápis jen u startu (kontejneru)                            */
+/* ------------------------------------------------------------------ */
+
+var HLASKA_TRENER_ = ' Když to nepůjde, řekni trenérovi, zapíše tě ručně.';
+
+/**
+ * Nastavení kontroly polohy. Souřadnice startu jsou jen v tabulce (list Nastavení, sekce Poloha),
+ * nikdy ve veřejném kódu. Prázdné souřadnice = kontrola vypnutá.
+ */
+function nastaveniPolohy_(nast) {
+  nast = nast || nacistNastaveni();
+  var cislo = function (v) { var x = parseFloat(String(v == null ? '' : v).trim().replace(',', '.')); return isNaN(x) ? null : x; };
+  var sirka = cislo(nast.poloha_sirka), delka = cislo(nast.poloha_delka);
+  // Vložené rovnou z Map Google do jedné buňky: „49.89123, 18.24567“
+  var obe = String(nast.poloha_sirka || '').match(/(-?\d+\.\d+)\s*[,;]\s*(-?\d+\.\d+)/);
+  if (obe && (delka === null || String(nast.poloha_delka || '').trim() === '')) { sirka = +obe[1]; delka = +obe[2]; }
+  var zapnuto = sirka !== null && delka !== null && Math.abs(sirka) <= 90 && Math.abs(delka) <= 180 && !(sirka === 0 && delka === 0);
+  return { zapnuto: zapnuto, sirka: sirka, delka: delka,
+    okruh: cislo(nast.poloha_okruh_m) || 150, presnost: cislo(nast.poloha_presnost_m) || 100,
+    dodatecne: String(nast.poloha_i_dodatecne || 'ano').trim().toLowerCase() !== 'ne' };
+}
+
+/** Vzdálenost dvou bodů na Zemi v metrech (haversine). */
+function vzdalenostM_(s1, d1, s2, d2) {
+  var R = 6371000, rad = Math.PI / 180;
+  var ds = (s2 - s1) * rad, dd = (d2 - d1) * rad;
+  var a = Math.sin(ds / 2) * Math.sin(ds / 2) + Math.cos(s1 * rad) * Math.cos(s2 * rad) * Math.sin(dd / 2) * Math.sin(dd / 2);
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+/**
+ * Ověří polohu telefonu při zápisu přes QR. Vrací {ok:true, zapis:{poloha, vzdalenost, presnost}}
+ * (zapis chybí, když je kontrola vypnutá), nebo {ok:false, kod:'poloha', zprava}.
+ */
+function overitPolohu_(poloha, dodatecne, test) {
+  var np = nastaveniPolohy_();
+  if (!np.zapnuto || (dodatecne && !np.dodatecne)) return { ok: true };
+  var p = poloha || {};
+  var sirka = +p.sirka, delka = +p.delka, presnost = +p.presnost;
+  var chyba = function (zprava, dalsi) {
+    var o = { ok: false, kod: 'poloha', zprava: (test ? 'ZKOUŠKA – ' : '') + zprava + HLASKA_TRENER_, test: test };
+    for (var k in dalsi || {}) o[k] = dalsi[k];
+    return o;
+  };
+  if (!isFinite(sirka) || !isFinite(delka) || p.sirka === '' || p.sirka == null || p.delka === '' || p.delka == null ||
+      Math.abs(sirka) > 90 || Math.abs(delka) > 180) {
+    return chyba('Bez polohy tě zapsat nejde. Povol polohu a zkus to u kontejneru.');
+  }
+  if (!isFinite(presnost) || presnost <= 0 || presnost >= np.presnost) {
+    return chyba('Poloha je zatím moc nepřesná' + (isFinite(presnost) && presnost > 0 ? ' (±' + Math.round(presnost) + ' m)' : '') +
+      '. Počkej chvilku venku u kontejneru a zkus to znovu.', { presnost: isFinite(presnost) ? Math.round(presnost) : null });
+  }
+  var vzd = Math.round(vzdalenostM_(np.sirka, np.delka, sirka, delka));
+  if (vzd > np.okruh) {
+    return chyba('Jsi moc daleko od startu. Povol polohu a zkus to u kontejneru.', test ? { vzdalenost: vzd } : null);
+  }
+  return { ok: true, zapis: { poloha: sirka.toFixed(6) + ', ' + delka.toFixed(6), vzdalenost: vzd, presnost: Math.round(presnost) } };
 }
 
 function dalsiVybeh_(ted, nast) {
@@ -378,7 +447,7 @@ function najitUcast_(vybeh, clenId) {
   return null;
 }
 
-function zapsatUcast_(vybeh, clenId, aktivita, km, ted, poznamka, zdroj) {
+function zapsatUcast_(vybeh, clenId, aktivita, km, ted, poznamka, zdroj, poloha) {
   var list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SCHEMA.ucasti.nazev);
   var c = sloupce_(SCHEMA.ucasti), n = posledniRadek_(list);
   var max = 0;
@@ -389,6 +458,11 @@ function zapsatUcast_(vybeh, clenId, aktivita, km, ted, poznamka, zdroj) {
   r[c.id] = 'U' + pad_(max + 1, 5); r[c.vybeh] = vybeh; r[c.clen] = clenId; r[c.aktivita] = aktivita;
   r[c.km] = km; r[c.km_odhad] = true; r[c.zdroj] = zdroj || 'QR'; r[c.cas] = ted; r[c.poznamka] = poznamka || '';
   list.getRange(n + 1, 1, 1, r.length).setValues([r]);
+  // Poloha jde do sloupců až za dopočítávanými vzorci (Schema: zaVzorci), vzorce zůstanou netknuté.
+  if (poloha) {
+    var za = SCHEMA.ucasti.zaVzorci, prvni = SCHEMA.ucasti.sloupce.length + SCHEMA.ucasti.vzorce.length + 1;
+    list.getRange(n + 1, prvni, 1, za.length).setValues([za.map(function (s) { return poloha[s.klic] === undefined ? '' : poloha[s.klic]; })]);
+  }
 }
 
 /* ------------------------------------------------------------------ */
