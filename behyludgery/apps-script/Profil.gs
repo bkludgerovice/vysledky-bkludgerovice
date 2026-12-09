@@ -70,6 +70,7 @@ function ulozitAvatar_(p, test) {
   if (avatar && !AVATAR_PLATNY.test(avatar)) return { ok: false, kod: 'avatar', zprava: 'Takový avatar nemáme.' };
   var clen = najitClena_(String(p.clen || '').trim());
   if (!clen) return { ok: false, kod: 'neznamy_clen', zprava: 'Tohle jméno v seznamu není.' };
+  var bezKlice = overitKlicClena_(clen, p.klicClena); if (bezKlice) return bezKlice;
   if (test) return { ok: true, test: true, avatar: avatar, zprava: 'ZKOUŠKA – avatar se neuložil.' };
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -177,6 +178,7 @@ function bylJsem_(p, test) {
   var ted = test && p.cas ? casZParametru_(p) : ted_(), nast = nacistNastaveni();
   var cislo = +p.cislo, clen = najitClena_(String(p.clen || '').trim());
   if (!clen) return { ok: false, kod: 'neznamy_clen', zprava: 'Tohle jméno v seznamu není.' };
+  var bezKlice = overitKlicClena_(clen, p.klicClena); if (bezKlice) return bezKlice;
   if (!(cislo > 0)) return { ok: false, kod: 'neznamy_vybeh', zprava: 'Takový výběh nemáme.' };
   if (denniIndex_(datumVybehu(cislo, nast)) >= denniIndex_(ted))
     return { ok: false, kod: 'budouci', zprava: 'Dnešní a budoucí výběhy se zapisují přes QR kód na místě.' };
@@ -211,6 +213,7 @@ function bylJsem_(p, test) {
 function nebylJsem_(p, test) {
   var cislo = +p.cislo, clen = najitClena_(String(p.clen || '').trim());
   if (!clen) return { ok: false, kod: 'neznamy_clen', zprava: 'Tohle jméno v seznamu není.' };
+  var bezKlice = overitKlicClena_(clen, p.klicClena); if (bezKlice) return bezKlice;
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var ids = idStejnehoClena_(clen), u = nacistUcasti_(), c = u.c;

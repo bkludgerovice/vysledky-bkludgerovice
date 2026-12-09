@@ -16,11 +16,16 @@
   };
   B.post = function (data) {
     if (B.TEST) { data.test = true; if (B.CAS) data.cas = B.CAS; }
+    var k = B.klic(); if (k && data.clen && k.id === data.clen && !data.klicClena) data.klicClena = k.klic;   // klíč jen ke svému profilu
     return fetch(B.api, { method: 'POST', body: JSON.stringify(data) }).then(function (r) { return r.json(); });
   };
 
   /* ---------- zapamatovaný člověk (stejný klíč jako stránka zápisu) ---------- */
   B.ja = function () { try { return JSON.parse(localStorage.getItem('behy-ja')) || null; } catch (e) { return null; } };
+  /* tajný klíč k vlastnímu profilu {id, klic} – dostane ho telefon při zápisu u kontejneru, nebo zařízení kódem z mobilu */
+  B.klic = function () { try { return JSON.parse(localStorage.getItem('behy-klic')) || null; } catch (e) { return null; } };
+  B.ulozitKlic = function (id, klic) { try { id && klic ? localStorage.setItem('behy-klic', JSON.stringify({ id: id, klic: klic })) : localStorage.removeItem('behy-klic'); } catch (e) {} };
+  B.mamKlic = function (id) { var k = B.klic(); return !!(k && k.id === id); };
   B.ulozitJa = function (o) { try { o ? localStorage.setItem('behy-ja', JSON.stringify(o)) : localStorage.removeItem('behy-ja'); } catch (e) {} };
 
   /* ---------- texty ---------- */

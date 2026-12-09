@@ -167,7 +167,7 @@ footer a{color:inherit}
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../ikona-180.png">
 <script src="../config.js"></script>
-<script src="../spolecne.js?v=12j"></script>
+<script src="../spolecne.js?v=12k"></script>
 <script src="../cesta.js"></script>
 <link rel="stylesheet" href="../cesta.css">
 </head>
@@ -269,7 +269,7 @@ footer a{color:inherit}
 </main>
 
 <footer>
-  <p>Ukládáme jen jméno, aktivitu, čas zápisu a kilometry. Veřejně se zobrazí jméno, počet účastí, kilometry a odznaky – nikdy e-mail ani kontakt. Telefon si pamatuje jen tvé jméno, nic dalšího.</p>
+  <p>Ukládáme jméno, aktivitu, čas a polohu zápisu a kilometry. Veřejně se zobrazí jméno, počet účastí, kilometry a odznaky – nikdy e-mail, kontakt ani poloha. Telefon si pamatuje tvé jméno a klíč k tvému profilu.</p>
   <p><a href="../">Žebříček #BehyLudgery</a> · <a href="../soukromi/">Soukromí</a> · <a href="../../">Výsledky závodů BK Ludgeřovice</a></p>
 </footer>
 
@@ -304,6 +304,8 @@ footer a{color:inherit}
   }
   function apiPost(data) {
     if (TEST) { data.test = true; if (CAS) data.cas = CAS; }
+    var k = window.BEHY && BEHY.klic && BEHY.klic();
+    if (k && data.clen && k.id === data.clen && !data.klicClena) data.klicClena = k.klic;   // klíč jen ke svému profilu
     // text/plain = bez CORS preflightu, Apps Script tělo přečte jako JSON
     return fetch(API, { method: 'POST', body: JSON.stringify(data) }).then(function (r) { return r.json(); });
   }
@@ -488,6 +490,7 @@ footer a{color:inherit}
     if (odesilam) return;
     if (!stav || !(stav.otevreno || stav.dodatecne)) { hlaska(hlaskaEl, (stav && stav.zprava) || 'Zápis je teď zavřený.'); return; }
     if (!stav.otevreno) data.dodatecne = true;
+    if (data.akce === 'host' ? pamatovat : !jinyClovek) data.jsemTo = true;   // zapisuju sebe svým telefonem → server může vydat klíč
     odesilam = true;
     var tl = hlaskaEl === 'hostHlaska' ? $('btnHost') : $('btnTady');
     var puvodni = tl.textContent;
@@ -501,6 +504,7 @@ footer a{color:inherit}
       tl.innerHTML = '<span class="nacitani" aria-hidden="true"></span> Zapisuju…';
       return apiPost(data);
     }).then(function (o) {
+      if (o.klicClena && o.clen && o.clen.id && window.BEHY && BEHY.ulozitKlic) BEHY.ulozitKlic(o.clen.id, o.klicClena);
       odesilam = false; tl.textContent = puvodni; nastavTlacitka();
       if (o.ok) {
         if (pamatovat && o.clen && !o.test) { ja = { id: o.clen.id, jmeno: o.clen.jmeno, aktivita: o.clen.aktivita, osloveni: o.clen.osloveni }; }
