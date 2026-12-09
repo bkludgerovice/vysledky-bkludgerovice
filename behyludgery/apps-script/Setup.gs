@@ -12,10 +12,10 @@ function onOpen() {
     SpreadsheetApp.getUi().createMenu('#BehyLudgery – ZÁLOHA').addItem('Co je tahle tabulka?', 'oZaloze').addToUi();
     return;
   }
-  SpreadsheetApp.getUi()
-    .createMenu('#BehyLudgery')
+  var ui = SpreadsheetApp.getUi();
+  // Servis: zakládání, import, automatické úlohy, zkoušky a obnova – běžně není potřeba.
+  var servis = ui.createMenu('Servis')
     .addItem('Založit / opravit strukturu', 'zalozitStrukturu')
-    .addSeparator()
     .addItem('Doplnit ID a výchozí hodnoty členům', 'doplnitIdClenum')
     .addItem('Zkontrolovat seznam členů', 'zkontrolovatClenyMenu')
     .addSeparator()
@@ -24,24 +24,28 @@ function onOpen() {
     .addItem('Stáhnout počasí k výběhům (i historii)', 'stahnoutPocasiMenu')
     .addItem('Nahrát data za rok 2023', 'nahratRok2023')
     .addSeparator()
-    .addItem('Přepočítat účasti a počty', 'prepocitatUcastiMenu')
     .addItem('Zapnout automatický přepočet (21:00 a 2:00)', 'zapnoutAutomatickyPrepocet')
     .addItem('Zapnout připomínky km e-mailem (středa večer)', 'zapnoutPripominkyKm')
+    .addItem('Zapnout automatické zálohy (čtvrtek 3:00)', 'zapnoutAutomatickeZalohy')
     .addItem('Poslat mi ukázku připomínky km', 'ukazkaPripominkyKm')
     .addSeparator()
-    .addItem('Povolit Claudovi stáhnout fotky (3 hodiny)', 'povolitStazeniFotek')
-    .addItem('Zrušit klíč pro fotky', 'zrusitKlicFotek')
     .addItem('Vyzkoušet fotky na webu', 'vyzkousetNahledFotky')
     .addItem('Vyzkoušet fotky od členů', 'vyzkousetFotkyClenu')
+    .addItem('Povolit Claudovi stáhnout fotky (3 hodiny)', 'povolitStazeniFotek')
+    .addItem('Zrušit klíč pro fotky', 'zrusitKlicFotek')
     .addSeparator()
+    .addItem('Obnovit ze zálohy…', 'obnovitZeZalohy');
+  ui.createMenu('#BehyLudgery')
+    .addItem('Přepočítat účasti a počty', 'prepocitatUcastiMenu')
     .addItem('Schválit čekající hosty', 'schvalitHosty')
-    .addItem('Vylosovat výherce sezóny', 'vylosovatVyherce')
+    .addSeparator()
     .addItem('Zapnout režim trenéra (nový klíč)', 'zapnoutRezimTrenera')
     .addItem('Vypnout režim trenéra', 'vypnoutRezimTrenera')
     .addSeparator()
     .addItem('Zálohovat teď', 'zalohovatTed')
-    .addItem('Zapnout automatické zálohy (čtvrtek 3:00)', 'zapnoutAutomatickeZalohy')
-    .addItem('Obnovit ze zálohy…', 'obnovitZeZalohy')
+    .addItem('Vylosovat výherce sezóny', 'vylosovatVyherce')
+    .addSeparator()
+    .addSubMenu(servis)
     .addToUi();
 }
 
