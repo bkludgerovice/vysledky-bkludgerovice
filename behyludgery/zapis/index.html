@@ -279,6 +279,7 @@ footer a{color:inherit}
   var API = (window.BEHY && window.BEHY.api) || '';
   var url = new URLSearchParams(location.search);
   var TEST = url.get('test') === '1';
+  var ZPET_PROFIL = url.get('zpet') === 'profil';   // přišel z profilu „Jsi to ty?“ → po výběru jména zpět na profil
   var CAS = url.get('cas') || '';            // simulovaný čas jen pro zkoušku, např. 2026-12-09T17:10
   var KLIC_JA = 'behy-ja', KLIC_CLENOVE = 'behy-clenove';
 
@@ -421,6 +422,7 @@ footer a{color:inherit}
     kdo = { id: c.id, jmeno: c.jmeno, aktivita: c.aktivita, osloveni: c.osloveni };
     // zapisuju někoho bez telefonu – toho si telefon nepamatuje
     if (!jinyClovek) { ja = kdo; ulozit(KLIC_JA, ja); }
+    if (!jinyClovek && ZPET_PROFIL) { location.href = '../profil/?id=' + encodeURIComponent(kdo.id); return; }
     zobrazZnameho();
   }
 

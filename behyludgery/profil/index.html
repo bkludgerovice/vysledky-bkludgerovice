@@ -98,6 +98,7 @@ td.r,th.r{text-align:right}
         <button type="button" class="tl hl" id="btnSdilet">Sdílet přehled</button>
         <button type="button" class="tl" id="btnAvatar" hidden>Změnit avatar</button>
       </div>
+      <p class="muted" id="jsiToTy" hidden style="margin:12px 0 0;font-size:15px">Jsi to ty? <a id="jsiToTyOdkaz" href="../zapis/?zpet=profil">Vyber se na stránce zápisu</a> a budeš si moct profil upravit.</p>
       <div id="avatarVyber" hidden>
         <p class="muted" style="margin:14px 0 0">Vyber si avatar. Uvidí ho všichni v žebříčku a na sdílených obrázcích.</p>
         <div class="vyber" id="avatary" role="group" aria-label="Avatary"></div>
@@ -233,6 +234,7 @@ td.r,th.r{text-align:right}
       $('urovenText').textContent = 'Do úrovně ' + P.dalsi.nazev + ' chybí ' + B.fmt(P.dalsi.body - P.body, 0) + ' bodů.';
     } else { $('urovenBar').firstChild.style.width = '100%'; $('urovenText').textContent = 'Nejvyšší úroveň – klobouk dolů!'; }
     $('btnAvatar').hidden = !jeJa;
+    $('jsiToTy').hidden = !!ja;   // tenhle prohlížeč zatím nikoho nezná (jiný prohlížeč, ikona na ploše…)
 
     vykreslitCestu();
     $('tUcasti').textContent = P.celkem.n; $('tUcastiS').textContent = B.slovo(P.celkem.n, 'účast', 'účasti', 'účastí');
