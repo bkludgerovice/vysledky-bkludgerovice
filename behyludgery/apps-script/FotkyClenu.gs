@@ -44,6 +44,7 @@ function nahratFotku_(p, test) {
   var clen = najitClena_(String(p.clen || '').trim());
   if (!clen || !(clen.stav === 'člen' || clen.stav === 'host_schválen' || clen.stav === 'host_čeká'))
     return { ok: false, kod: 'neznamy_clen', zprava: 'Nejdřív si nahoře vyber své jméno.' };
+  var bezKlice = overitKlicClena_(clen, p.klicClena); if (bezKlice) return bezKlice;
   var cislo = +p.cislo;
   if (!(cislo > 0) || denniIndex_(datumVybehu(cislo, nast)) > denniIndex_(ted)) return { ok: false, kod: 'budouci', zprava: 'K budoucímu výběhu fotku přidat nejde.' };
   var v = najitVybeh_(cislo);

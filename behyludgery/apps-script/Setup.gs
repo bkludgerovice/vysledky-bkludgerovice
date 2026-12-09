@@ -18,6 +18,8 @@ function onOpen() {
     .addItem('Založit / opravit strukturu', 'zalozitStrukturu')
     .addItem('Doplnit ID a výchozí hodnoty členům', 'doplnitIdClenum')
     .addItem('Zkontrolovat seznam členů', 'zkontrolovatClenyMenu')
+    .addItem('Vydat nový klíč členovi (kód pro telefon)…', 'vydatKlicMenu')
+    .addItem('Zneplatnit klíč členovi…', 'zneplatnitKlicMenu')
     .addSeparator()
     .addItem('Vygenerovat výběhy do dneška', 'vygenerovatVybehy')
     .addItem('Doplnit odkazy na fotky z Google Drive', 'doplnitFotkyZDrive')
@@ -235,6 +237,7 @@ function vychoziNastaveni() {
 
     ['Správa', 'admin_email', '', 'Kam chodí upozornění na nové hosty. Vyplň.'],
     ['Správa', 'upozornit_na_hosta', 'ano', 'ano / ne'],
+    ['Správa', 'klic_povinny', 'ne', 'Úpravy profilu (avatar, km, Najdi se na fotce, fotky) jen ze zařízení s klíčem? ano = vždy. ne = přechodně: kdo klíč ještě nemá (nezapsal se od změny u kontejneru), upravuje jako dřív; kdo ho má, už jen se svým klíčem.'],
 
     ['Sezóna', 'sezona', 'kalendářní rok', 'Sezóna = 1. 1. – 31. 12.'],
 

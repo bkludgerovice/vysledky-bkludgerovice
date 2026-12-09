@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../spolecne.css?v=12j">
+<link rel="stylesheet" href="../spolecne.css?v=12k">
 <link rel="stylesheet" href="../cesta.css">
 <style>
 .mojeCesta .cStav{font-size:17px;font-weight:600;margin:0 0 4px}
@@ -21,6 +21,7 @@
 .mojeCesta .cZaj{font-size:15px;color:var(--muted);margin:0 0 10px}
 .mojeCesta .cMapa{margin:0 -4px 8px}
 .mojeCesta .tl{margin-top:12px}
+.odkazTl{background:none;border:0;padding:0;color:var(--red-deep);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;font-weight:700}
 .cEtapy summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .cEtapy ol{list-style:none;margin:0;padding:0;columns:2;column-gap:16px;font-size:15px}
 .cEtapy li{padding:3px 0;break-inside:avoid;color:var(--muted)}
@@ -63,7 +64,7 @@ td.r,th.r{text-align:right}
 .parta a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;text-decoration:none;color:var(--ink);font-weight:600}
 </style>
 <script src="../config.js"></script>
-<script src="../spolecne.js?v=12j"></script>
+<script src="../spolecne.js?v=12k"></script>
 <script src="../cesta.js"></script>
 </head>
 <body>
@@ -98,7 +99,20 @@ td.r,th.r{text-align:right}
         <button type="button" class="tl hl" id="btnSdilet">Sdílet přehled</button>
         <button type="button" class="tl" id="btnAvatar" hidden>Změnit avatar</button>
       </div>
-      <p class="muted" id="jsiToTy" hidden style="margin:12px 0 0;font-size:15px">Jsi to ty? <a id="jsiToTyOdkaz" href="../zapis/?zpet=profil">Vyber se na stránce zápisu</a> a budeš si moct profil upravit.</p>
+      <div id="zarizeni" hidden style="margin:12px 0 0">
+        <button type="button" class="tl" id="btnZarizeni">Přidat zařízení</button>
+        <p class="muted" id="zarizeniText" hidden style="margin:10px 0 0;font-size:15px"></p>
+      </div>
+      <div id="jsiToTy" hidden style="margin:12px 0 0;font-size:15px">
+        <p class="muted" style="margin:0">Jsi to ty? <a id="jsiToTyOdkaz" href="../zapis/?zpet=profil">Vyber se</a>. Upravovat profil jde ze zařízení, kterým ses zapsal/a u kontejneru – na dalším zařízení zadej kód z mobilu. <button type="button" class="odkazTl" id="btnMamKod">Mám kód z mobilu</button></p>
+        <form id="formKod" hidden style="display:flex;gap:8px;margin-top:8px" novalidate>
+          <input id="kodZarizeni" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" aria-label="Kód z mobilu"
+            style="flex:1;min-width:0;min-height:46px;border:2px solid var(--line);border-radius:10px;padding:6px 12px;font-size:20px;background:var(--paper);color:inherit">
+          <button type="submit" class="tl hl">Spárovat</button>
+        </form>
+        <p class="muted" id="kodText" hidden style="margin:8px 0 0"></p>
+        <p class="muted" style="margin:8px 0 0;font-size:14px">Kód vydáš v mobilu na svém profilu tlačítkem „Přidat zařízení“. Nový telefon? Zapiš se jím u kontejneru, nebo řekni trenérovi.</p>
+      </div>
       <div id="avatarVyber" hidden>
         <p class="muted" style="margin:14px 0 0">Vyber si avatar. Uvidí ho všichni v žebříčku a na sdílených obrázcích.</p>
         <div class="vyber" id="avatary" role="group" aria-label="Avatary"></div>
@@ -234,7 +248,9 @@ td.r,th.r{text-align:right}
       $('urovenText').textContent = 'Do úrovně ' + P.dalsi.nazev + ' chybí ' + B.fmt(P.dalsi.body - P.body, 0) + ' bodů.';
     } else { $('urovenBar').firstChild.style.width = '100%'; $('urovenText').textContent = 'Nejvyšší úroveň – klobouk dolů!'; }
     $('btnAvatar').hidden = !jeJa;
-    $('jsiToTy').hidden = !!ja;   // tenhle prohlížeč zatím nikoho nezná (jiný prohlížeč, ikona na ploše…)
+    var mojeZarizeni = jeJa && B.mamKlic(c.id);
+    $('zarizeni').hidden = !mojeZarizeni;                     // jen zařízení s klíčem může přidat další
+    $('jsiToTy').hidden = mojeZarizeni || (!!ja && !jeJa);   // cizí profil u zapamatovaného člověka: nic neukazovat
 
     vykreslitCestu();
     $('tUcasti').textContent = P.celkem.n; $('tUcastiS').textContent = B.slovo(P.celkem.n, 'účast', 'účasti', 'účastí');
@@ -354,6 +370,26 @@ td.r,th.r{text-align:right}
     o.text = 'Středa s partou z BK Ludgeřovice';
     B.fotka(u.cislo, 1600).then(function (src) { o.pozadi = src; B.sdilet(o); });
   }
+
+  /* ---------- zařízení: klíč k profilu ---------- */
+  $('btnZarizeni').addEventListener('click', function () {
+    var t = $('zarizeniText'); t.hidden = false; t.textContent = 'Chvilku…';
+    B.post({ akce: 'kodZarizeni', clen: P.clen.id }).then(function (o) {
+      t.textContent = o.ok ? 'Kód: ' + o.kod.slice(0, 3) + ' ' + o.kod.slice(3) + ' – na počítači nebo druhém telefonu otevři svůj profil, klepni na „Mám kód z mobilu“ a zadej ho. Platí ' + o.minut + ' minut a jen jednou.' : (o.zprava || 'Nepodařilo se.');
+    }).catch(function () { t.textContent = 'Nepodařilo se spojit se serverem.'; });
+  });
+  $('btnMamKod').addEventListener('click', function () { $('formKod').hidden = false; $('kodZarizeni').focus(); });
+  $('formKod').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = $('kodText'); t.hidden = false; t.textContent = 'Ověřuju…';
+    B.post({ akce: 'sparovat', kod: $('kodZarizeni').value }).then(function (o) {
+      t.textContent = o.zprava || '';
+      if (!o.ok) return;
+      B.ulozitKlic(o.clen.id, o.klicClena);
+      B.ulozitJa({ id: o.clen.id, jmeno: o.clen.jmeno, aktivita: o.clen.aktivita, osloveni: o.clen.osloveni });
+      setTimeout(function () { location.href = '?id=' + encodeURIComponent(o.clen.id); }, 1200);
+    }).catch(function () { t.textContent = 'Nepodařilo se spojit se serverem.'; });
+  });
 
   /* ---------- avatar ---------- */
   $('btnAvatar').addEventListener('click', function () {

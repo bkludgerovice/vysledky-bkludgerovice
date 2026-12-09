@@ -45,7 +45,9 @@ let mockCarky=true;
 const ctx={ SpreadsheetApp:{ flush(){}, getActiveSpreadsheet:()=>ss, getUi(){throw new Error('no ui')}, newDataValidation:builder },
   Logger:{log:t=>console.log('[log]',t)}, console,
   DriveApp:{ getFolderById(id){ if(id!=='SLOZKA') throw new Error('nenalezeno'); return mockSlozka; } },
-  Utilities:{ getUuid:()=>require('crypto').randomUUID(), formatDate(d,tz,f){ const p=n=>String(n).padStart(2,'0');
+  Utilities:{ getUuid:()=>require('crypto').randomUUID(), DigestAlgorithm:{SHA_256:'sha256'}, Charset:{UTF_8:'utf8'},
+    computeDigest:(alg,s)=>Array.from(require('crypto').createHash('sha256').update(String(s),'utf8').digest()).map(b=>b>127?b-256:b),
+    base64Encode:b=>Buffer.from(b.map(x=>x<0?x+256:x)).toString('base64'), formatDate(d,tz,f){ const p=n=>String(n).padStart(2,'0');
     const o=-d.getTimezoneOffset();
     const map={'yyyy':()=>String(d.getFullYear()),'yyyy-MM':()=>d.getFullYear()+'-'+p(d.getMonth()+1),
       'yyyy-MM-dd':()=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),

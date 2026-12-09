@@ -93,6 +93,7 @@ function ulozitKm_(p, test) {
   km = Math.round(km * 100) / 100;
   var clen = najitClena_(String(p.clen || '').trim());
   if (!clen) return { ok: false, kod: 'neznamy_clen', zprava: 'Tohle jméno v seznamu není.' };
+  var bezKlice = overitKlicClena_(clen, p.klicClena); if (bezKlice) return bezKlice;
   var ted = test ? casZParametru_(p) : ted_(), nast = nacistNastaveni();
 
   var zamek = LockService.getScriptLock();

@@ -59,6 +59,8 @@ function doPost(e) {
     var test = data.test === true || data.test === 1 || data.test === '1';
     if (data.akce === 'km') return json_(ulozitKm_(data, test));
     if (data.akce === 'avatar') return json_(ulozitAvatar_(data, test));
+    if (data.akce === 'kodZarizeni') return json_(kodZarizeni_(data));
+    if (data.akce === 'sparovat') return json_(sparovatZarizeni_(data));
     if (data.akce === 'bylJsem') return json_(bylJsem_(data, test));
     if (data.akce === 'nebylJsem') return json_(nebylJsem_(data, test));
     if (data.akce === 'trenerPridat') return json_(trenerPridat_(data, test));
@@ -102,8 +104,11 @@ function zpracovat_(p, test) {
 
     var existujici = najitUcast_(stav.vybeh, clen.id);
     if (existujici) {
-      return { ok: false, kod: 'uz_zapsan', zprava: osloveni_(clen.jmeno) + ', dnes už jsi ' + podleRodu_(clen.jmeno, 'zapsaný', 'zapsaná') + ' (' + popisAktivity_(existujici.aktivita) + ').',
+      var uz = { ok: false, kod: 'uz_zapsan', zprava: osloveni_(clen.jmeno) + ', dnes už jsi ' + podleRodu_(clen.jmeno, 'zapsaný', 'zapsaná') + ' (' + popisAktivity_(existujici.aktivita) + ').',
         clen: verejnyClen_(clen), vybeh: stav.vybeh };
+      // Zapsal ho trenér, ale je tu sám se svým telefonem → i tak dostane klíč (jen s ověřenou polohou).
+      if (!test && ano_(p.jsemTo) && !clen.klicHash && !clen.novy && overitPolohu_(p.poloha, pozde, false).ok) uz.klicClena = vydatKlic_(clen.id);
+      return uz;
     }
 
     var poloha = overitPolohu_(p.poloha, pozde, test);   // až po „už zapsán“ – opakovaný sken z domu nestraší
@@ -122,6 +127,8 @@ function zpracovat_(p, test) {
     zajistitVybeh_(stav.vybeh);
     zapsatUcast_(stav.vybeh, clen.id, aktivita, km, ted, pozde ? 'Zapsáno dodatečně po skončení zápisu' : '', '', poloha.zapis);
     if (clen.novy) upozornitNaHosta_(clen, stav);
+    // Svůj vlastní zápis u kontejneru (ověřená poloha) → telefon dostane klíč k profilu, pokud ho člen ještě nemá.
+    if (ano_(p.jsemTo) && !clen.klicHash) vysledek.klicClena = vydatKlic_(clen.id);
     return vysledek;
   } finally {
     zamek.releaseLock();
@@ -248,6 +255,107 @@ function dalsiVybeh_(ted, nast) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Klíč člena – kdo smí upravovat profil                               */
+/* ------------------------------------------------------------------ */
+// Telefon dostane tajný klíč při prvním vlastním zápisu u kontejneru. V tabulce je jen jeho otisk (SHA-256).
+// Úpravy za konkrétního člena (avatar, km, Najdi se na fotce, fotky) server bez platného klíče odmítne.
+// Další zařízení: na profilu v mobilu „Přidat zařízení“ → kód na 10 minut. Admin: menu Servis.
+
+var PAROVANI_PREDPONA = 'parovani-', PAROVANI_POKUSY = 'parovani-pokusy', PAROVANI_MAX_POKUSU = 30;
+var HLASKA_KLIC_ = 'Profil jde upravit jen ze zařízení, kterým ses zapsal/a u kontejneru. Na dalším zařízení zadej kód z mobilu (profil → Přidat zařízení), nebo řekni trenérovi.';
+
+function hashKlice_(klic) {
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(klic), Utilities.Charset.UTF_8));
+}
+
+function klicPovinny_() { return String(nacistNastaveni().klic_povinny || 'ne').trim().toLowerCase() === 'ano'; }
+
+/** null = smí; jinak odpověď s chybou. Kdo klíč ještě nemá, smí upravovat jen dokud klic_povinny = ne. */
+function overitKlicClena_(clen, klic) {
+  if (!clen) return null;
+  if (!clen.klicHash) return klicPovinny_() ? { ok: false, kod: 'klic_clena', zprava: HLASKA_KLIC_ } : null;
+  if (klic && hashKlice_(klic) === clen.klicHash) return null;
+  return { ok: false, kod: 'klic_clena', zprava: HLASKA_KLIC_ };
+}
+
+function ulozitOtiskKlice_(clenId, otisk) {
+  var list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SCHEMA.clenove.nazev);
+  var c = sloupce_(SCHEMA.clenove), n = posledniRadek_(list) - 1;
+  if (n < 1) return false;
+  var ids = list.getRange(2, c.id + 1, n, 1).getValues();
+  for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === clenId) {
+    list.getRange(i + 2, c.klic_hash + 1).setValue(otisk);
+    return true;
+  }
+  return false;
+}
+
+/** Nový klíč členovi (starý tím přestane platit). Vrací klíč – ten se ukáže jen jednou. */
+function vydatKlic_(clenId) {
+  var klic = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  return ulozitOtiskKlice_(clenId, hashKlice_(klic)) ? klic : '';
+}
+
+function novyKodParovani_(clenId, klic, sekund) {
+  var cache = CacheService.getScriptCache(), kod;
+  for (var i = 0; i < 10; i++) {
+    kod = String(Math.floor(100000 + Math.random() * 900000));
+    if (!cache.get(PAROVANI_PREDPONA + kod)) break;
+  }
+  cache.put(PAROVANI_PREDPONA + kod, JSON.stringify({ clen: clenId, klic: klic }), sekund);
+  return kod;
+}
+
+/** POST {akce:'kodZarizeni', clen, klicClena} – mobil s klíčem vydá kód pro další zařízení (10 minut). */
+function kodZarizeni_(p) {
+  var clen = najitClena_(String(p.clen || '').trim());
+  if (!clen) return { ok: false, kod: 'neznamy_clen', zprava: 'Tohle jméno v seznamu není.' };
+  if (!clen.klicHash) return { ok: false, kod: 'klic_clena', zprava: 'Tvůj profil ještě nemá klíč. Zapiš se jednou tímhle telefonem u kontejneru a pak to půjde.' };
+  if (overitKlicClena_(clen, p.klicClena)) return { ok: false, kod: 'klic_clena', zprava: 'Tohle zařízení nemá klíč k tvému profilu, kód z něj vydat nejde.' };
+  return { ok: true, kod: novyKodParovani_(clen.id, String(p.klicClena), 600), minut: 10 };
+}
+
+/** POST {akce:'sparovat', kod} – zařízení zadá kód a dostane klíč. */
+function sparovatZarizeni_(p) {
+  var cache = CacheService.getScriptCache(), pokusy = +(cache.get(PAROVANI_POKUSY) || 0);
+  if (pokusy >= PAROVANI_MAX_POKUSU) return { ok: false, kod: 'pokusy', zprava: 'Moc špatných pokusů. Zkus to znovu za 10 minut.' };
+  var kod = String(p.kod || '').replace(/\D/g, '');
+  var ulozeno = kod.length === 6 ? cache.get(PAROVANI_PREDPONA + kod) : null;
+  if (!ulozeno) {
+    cache.put(PAROVANI_POKUSY, String(pokusy + 1), 600);
+    return { ok: false, kod: 'kod', zprava: 'Tenhle kód neplatí. Zkontroluj ho, nebo si v mobilu vydej nový (platí 10 minut).' };
+  }
+  cache.remove(PAROVANI_PREDPONA + kod);
+  var o = JSON.parse(ulozeno), clen = najitClena_(o.clen);
+  if (!clen || !clen.klicHash || hashKlice_(o.klic) !== clen.klicHash) return { ok: false, kod: 'kod', zprava: 'Tenhle kód už neplatí. Vydej si nový.' };
+  return { ok: true, clen: verejnyClen_(clen), klicClena: o.klic, zprava: 'Hotovo, ' + osloveni_(clen.jmeno) + '! Tohle zařízení teď může upravovat tvůj profil.' };
+}
+
+/** Menu Servis: nový klíč členovi (např. nový telefon) – ukáže kód pro jeho zařízení, platí 6 hodin. */
+function vydatKlicMenu() {
+  var ui = SpreadsheetApp.getUi();
+  var a = ui.prompt('Vydat nový klíč členovi', 'ID člena (např. M005). Staré zařízení tím ztratí možnost upravovat profil.', ui.ButtonSet.OK_CANCEL);
+  if (a.getSelectedButton() !== ui.Button.OK) return;
+  var clen = najitClena_(a.getResponseText().trim().toUpperCase());
+  if (!clen) return ui.alert('Člena s ID „' + a.getResponseText() + '“ nemám.');
+  var klic = vydatKlic_(clen.id);
+  if (!klic) return ui.alert('Klíč se nepodařilo uložit.');
+  var kod = novyKodParovani_(clen.id, klic, 21600);
+  ui.alert('Kód pro ' + clen.jmeno, 'Kód: ' + kod.slice(0, 3) + ' ' + kod.slice(3) + '\n\nČlen otevře na svém telefonu svůj profil, klepne na „Jsi to ty?“ a zadá kód. Platí 6 hodin a jen jednou.', ui.ButtonSet.OK);
+}
+
+/** Menu Servis: zneplatnit klíč – člen dostane nový při příštím vlastním zápisu u kontejneru. */
+function zneplatnitKlicMenu() {
+  var ui = SpreadsheetApp.getUi();
+  var a = ui.prompt('Zneplatnit klíč členovi', 'ID člena (např. M005). Všechna jeho zařízení ztratí možnost upravovat profil; nový klíč dostane při příštím zápisu u kontejneru.', ui.ButtonSet.OK_CANCEL);
+  if (a.getSelectedButton() !== ui.Button.OK) return;
+  var clen = najitClena_(a.getResponseText().trim().toUpperCase());
+  if (!clen) return ui.alert('Člena s ID „' + a.getResponseText() + '“ nemám.');
+  ulozitOtiskKlice_(clen.id, '');
+  ui.alert('Klíč člena ' + clen.jmeno + ' je zneplatněný.');
+}
+
+/* ------------------------------------------------------------------ */
 /* Členové                                                             */
 /* ------------------------------------------------------------------ */
 
@@ -260,7 +368,7 @@ function nacistCleny_() {
     .map(function (r) {
       return { id: String(r[c.id]), jmeno: String(r[c.jmeno]).trim(), aktivita: r[c.aktivita] || 'běh',
         stav: r[c.stav], slouceno: String(r[c.slouceno_do] || ''), aktivni: r[c.aktivni] === true,
-        avatar: String(r[c.avatar] || ''), skryt: r[c.skryt] === true, radek: 0 };
+        avatar: String(r[c.avatar] || ''), skryt: r[c.skryt] === true, klicHash: String(r[c.klic_hash] || ''), radek: 0 };
     });
 }
 
