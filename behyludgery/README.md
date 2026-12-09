@@ -38,7 +38,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 3. Vlevo je soubor `Kód.gs` – přejmenuj ho na `Schema` a celý jeho obsah nahraď obsahem souboru [`apps-script/Schema.gs`](apps-script/Schema.gs).
 4. Přidej soubor (**+ → Skript**) `Setup` a vlož do něj [`apps-script/Setup.gs`](apps-script/Setup.gs).
 5. Uložit (Ctrl+S). Zpátky v tabulce obnov stránku (F5). Za pár sekund se v menu objeví **#BehyLudgery**.
-6. **#BehyLudgery → Založit / opravit strukturu.** Poprvé Google požádá o povolení („Tato aplikace není ověřená“ → Rozšířené → Přejít na #BehyLudgery). Je to tvůj vlastní skript, přístup má jen k této tabulce.
+6. **#BehyLudgery → Servis → Založit / opravit strukturu.** Poprvé Google požádá o povolení („Tato aplikace není ověřená“ → Rozšířené → Přejít na #BehyLudgery). Je to tvůj vlastní skript, přístup má jen k této tabulce.
 
 ### Co zkontrolovat
 
@@ -52,7 +52,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 
 1. Ze svého seznamu zkopíruj celá jména a vlož je do listu **Členové** do sloupce **Celé jméno** (od prvního volného řádku).
 2. Ke každému vyber **Výchozí aktivitu** (běh / NW). Když máš e-maily, vlož je do sloupce **E-mail**.
-3. **#BehyLudgery → Doplnit ID a výchozí hodnoty členům.** Každý dostane ID (M001…), stav „člen“ a zaškrtnuté Aktivní.
+3. **#BehyLudgery → Servis → Doplnit ID a výchozí hodnoty členům.** Každý dostane ID (M001…), stav „člen“ a zaškrtnuté Aktivní.
 4. Skript hned vypíše kontrolu: neúplná jména, chybějící aktivitu a možné duplicity (porovnává bez diakritiky a bez ohledu na pořadí jména a příjmení). Opravy udělej ručně a kontrolu kdykoli zopakuj přes **Zkontrolovat seznam členů**.
 
 Menu jde spustit opakovaně – nic nesmaže, jen doplní chybějící listy, sloupce, nastavení a odznaky. Tvoje úpravy nepřepíše.
@@ -70,9 +70,9 @@ Ruční tabulka historie neexistuje, jsou jen fotky očíslované podle výběh�
 
 ### Vygenerování výběhů
 
-1. **#BehyLudgery → Založit / opravit strukturu.** Do Nastavení přibude sekce *Historie* (datum a číslo prvního výběhu) a do Odznaků odznak **Pamětník**.
+1. **#BehyLudgery → Servis → Založit / opravit strukturu.** Do Nastavení přibude sekce *Historie* (datum a číslo prvního výběhu) a do Odznaků odznak **Pamětník**.
 2. V Nastavení zkontroluj `km_beh_vychozi` a `km_nw_vychozi` – předvyplní se ke každému výběhu jako odhad.
-3. **#BehyLudgery → Vygenerovat výběhy do dneška.** V listu Výběhy vznikne řádek pro každou středu od č. 1 do poslední středy. Ukázkové řádky z Fáze 1 se smažou.
+3. **#BehyLudgery → Servis → Vygenerovat výběhy do dneška.** V listu Výběhy vznikne řádek pro každou středu od č. 1 do poslední středy. Ukázkové řádky z Fáze 1 se smažou.
 4. Postupně doplňuj **Počet celkem** (spočítaný z fotky), případně počet běh / NW a **Odkaz na fotku**.
 
 Generátor jde spouštět kdykoli znovu: doplní jen chybějící středy, tvoje vyplněné hodnoty nemění a upozorní, kdyby u některého čísla nesedělo datum. Když je v Nastavení vyplněné `nw_od_cisla`, smaže předvyplněné km NW u výběhů před zavedením Nordic walkingu.
@@ -193,7 +193,7 @@ Přepočítává se každou noc i pro historii. Lidé z fotky bez jména (Neiden
 
 1. **Rozšíření → Apps Script**: nahraď obsah souborů **Api** a **Setup** novými verzemi, přidej soubor **Kilometry** (+ → Skript) s obsahem [`apps-script/Kilometry.gs`](apps-script/Kilometry.gs). Uložit.
 2. **Nasadit → Spravovat nasazení → tužka → Verze: Nová verze → Nasadit.**
-3. V tabulce F5, pak **#BehyLudgery → Zapnout automatický přepočet (21:00 a 2:00)**. Google požádá o nové povolení (spouštění podle času) – povolit.
+3. V tabulce F5, pak **#BehyLudgery → Servis → Zapnout automatický přepočet (21:00 a 2:00)**. Google požádá o nové povolení (spouštění podle času) – povolit.
 4. Pak se nahraje nová stránka na web (sloučení do `main`).
 
 Zkouška bez zápisu: `…/behyludgery/zapis/?test=1&cas=2026-12-09T20:00` (večer – karta km), `cas=2026-12-09T19:00` (dodatečný zápis).
@@ -206,7 +206,7 @@ Zkouška bez zápisu: `…/behyludgery/zapis/?test=1&cas=2026-12-09T20:00` (več
 - **Vypnout:** Nastavení `pripominka_zapnuta = ne`. Kdo připomínky nechce, odpoví na e-mail → admin mu smaže e-mail v listu Členové.
 - Limit Googlu: 100 e-mailů denně (běžný Gmail) / 1 500 (Google Workspace).
 
-Nasazení: do Apps Scriptu přidat soubor **`Pripominky.gs`**, nahradit **`Setup.gs`** → uložit → obnovit tabulku → **#BehyLudgery → Zapnout připomínky km e-mailem (středa večer)** → pro kontrolu **Poslat mi ukázku připomínky km** (přijde na `admin_email`). Nové nasazení webové aplikace není potřeba.
+Nasazení: do Apps Scriptu přidat soubor **`Pripominky.gs`**, nahradit **`Setup.gs`** → uložit → obnovit tabulku → **#BehyLudgery → Servis → Zapnout připomínky km e-mailem (středa večer)** → pro kontrolu **Poslat mi ukázku připomínky km** (přijde na `admin_email`). Nové nasazení webové aplikace není potřeba.
 
 ## Fáze 9 – žebříčky a statistiky
 
@@ -254,7 +254,7 @@ Počítá se vše z existujících účastí (i zpětně za 2023–2026), nic se
 
 1. **Apps Script**: nahraď **Api**, **Setup**, **Kilometry**, **Statistiky**, přidej nový soubor **Profil**. Uložit.
 2. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
-3. V tabulce F5 → menu **#BehyLudgery → Vyzkoušet fotky na webu**. Poprvé se Google zeptá na nové oprávnění (*připojení k externí službě* – náhledy fotek z Drivu) → Povolit. Má se ukázat „Náhled fotky výběhu č. … funguje“.
+3. V tabulce F5 → menu **#BehyLudgery → Servis → Vyzkoušet fotky na webu**. Poprvé se Google zeptá na nové oprávnění (*připojení k externí službě* – náhledy fotek z Drivu) → Povolit. Má se ukázat „Náhled fotky výběhu č. … funguje“.
 4. Pak se nahrají stránky na web (sloučení do `main`).
 
 ## Fáze 7 – hosté
@@ -274,7 +274,7 @@ Počítá se vše z existujících účastí (i zpětně za 2023–2026), nic se
 
 ### Nasazení fází 7 a 12c
 1. Apps Script: nahraď **Api**, **Setup**, **Statistiky**, **Odznaky** → uložit → **Nová verze**.
-2. V tabulce F5 → **#BehyLudgery → Založit / opravit strukturu** (doplní odznak První výběh a řádky `klubova_cesta`, `klubova_cesta_od` do Nastavení).
+2. V tabulce F5 → **#BehyLudgery → Servis → Založit / opravit strukturu** (doplní odznak První výběh a řádky `klubova_cesta`, `klubova_cesta_od` do Nastavení).
 3. Nahrát web.
 
 ## Fáze 12b – režim trenéra
@@ -297,7 +297,7 @@ Admin může na stránce „Najdi se na fotce“ připsat k výběhu kohokoli (t
 
 ### Nasazení
 1. Apps Script: nahraď **Api**, **Profil**, **Statistiky**, **Setup**, přidej nový soubor **FotkyClenu** → uložit → **Nová verze**.
-2. Nahraď i **Setup**. V tabulce F5 → **#BehyLudgery → Vyzkoušet fotky od členů**: založí složku na Drivu a ověří zápis. (Oprávnění k Drivu skript má už od fáze 11, takže se Google většinou nic neptá.)
+2. Nahraď i **Setup**. V tabulce F5 → **#BehyLudgery → Servis → Vyzkoušet fotky od členů**: založí složku na Drivu a ověří zápis. (Oprávnění k Drivu skript má už od fáze 11, takže se Google většinou nic neptá.)
 3. Nahrát web.
 
 ## Soukromí a losování
@@ -334,8 +334,8 @@ Do Nastavení (Úrovně) přibudou **Nesmrtelný středař 4000**, **Ludgeřovic
 1. Tabulka: **#BehyLudgery → Zálohovat teď**.
 2. Apps Script: nahraď **Schema, Setup, Kilometry, Statistiky, Odznaky, Profil, Zaloha**, přidej nový soubor **Pocasi** → uložit.
 3. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
-4. Tabulka F5 → **#BehyLudgery → Založit / opravit strukturu** (list Počasí, Nastavení Počasí + 3 úrovně, 3 odznaky).
-5. **#BehyLudgery → Stáhnout počasí k výběhům (i historii)** → „Počasí: zapsáno … výběhů“. Oprávnění k externí službě skript má od Fáze 11.
+4. Tabulka F5 → **#BehyLudgery → Servis → Založit / opravit strukturu** (list Počasí, Nastavení Počasí + 3 úrovně, 3 odznaky).
+5. **#BehyLudgery → Servis → Stáhnout počasí k výběhům (i historii)** → „Počasí: zapsáno … výběhů“. Oprávnění k externí službě skript má od Fáze 11.
 6. Nahrát web (sloučení do `main`): mění se `spolecne.js`, `fotky/index.html`, `profil/index.html`.
 
 ## Fáze 12h – stránka „Jak to funguje“, skrytí ze žebříčku, parťák +5, km 1–30
@@ -352,7 +352,7 @@ Do Nastavení (Úrovně) přibudou **Nesmrtelný středař 4000**, **Ludgeřovic
 1. Tabulka: **#BehyLudgery → Zálohovat teď**.
 2. Apps Script: nahraď **Schema, Setup, Api, Kilometry, Statistiky, Odznaky, Profil, FotkyClenu, Losovani** → uložit.
 3. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
-4. Tabulka F5 → **#BehyLudgery → Založit / opravit strukturu** (sloupec Skrýt v žebříčku, Nastavení `body_parta_prvni` a `km_min`).
+4. Tabulka F5 → **#BehyLudgery → Servis → Založit / opravit strukturu** (sloupec Skrýt v žebříčku, Nastavení `body_parta_prvni` a `km_min`).
 5. V listu Odznaky odškrtni **Aktivní** u `ucast-beh-1` a `ucast-nw-1`.
 6. Nahrát web (sloučení do `main`): nová `jak-to-funguje/index.html`, mění se `index.html`, `profil/index.html`, `soukromi/index.html`, `sw.js`.
 
@@ -363,15 +363,17 @@ Do Nastavení (Úrovně) přibudou **Nesmrtelný středař 4000**, **Ludgeřovic
 - **Dodatečný zápis** (po skončení okna do půlnoci) chce polohu taky, dokud je `poloha_i_dodatecne` = ano; `ne` = dodatečný zápis jde i z domu.
 - Hlášky (tykání, vždy s „řekni trenérovi, zapíše tě ručně“): bez polohy / nepřesná poloha / „Jsi moc daleko od startu. Povol polohu a zkus to u kontejneru.“ Kdo už je zapsaný, dostane „už jsi zapsaný“ i bez polohy. Zkouška `?test=1` polohu kontroluje taky a ve zprávě ukáže vzdálenost od startu – tím jde ověřit souřadnice přímo u kontejneru.
 - **Účasti:** 3 nové sloupce **až za šedými vzorci** (L–N): Poloha (GPS), Vzdálenost od startu (m), Přesnost GPS (m). V `Schema.gs` jako `zaVzorci`; vzorce Jméno/Datum se nehýbou. Záloha i obnova je berou (starší záloha bez nich je nechá být). Odmítnuté pokusy se nikam nezapisují.
-- **Odznaky v žebříčku:** milníky účastí (10 … 300) jsou medaile s číslem – bronz (10, 25), stříbro (50, 100), zlato (150+); stejně v katalogu i na profilu. U jména jen nejvyšší odznak z každé řady a nejvýš 3 nejcennější (podle bonusu), zbytek „+N“ → profil. Štítky „nově“ a „losování“ zůstávají.
+- **Odznaky v žebříčku:** milníky jsou medaile s číslem – účasti kruh (bronz 10–25, stříbro 50–100, zlato 150+), km zaoblený čtverec (bronz 50–100, stříbro 250–500, zlato 1000+), série šestiúhelník (bronz 4–8, stříbro 12, zlato 26); stejně v katalogu i na profilu. „Ani pes by nevyšel“ zůstává 🐕 (stupeň je v názvu). U jména jen nejvyšší odznak z každé řady a nejvýš 3 nejcennější (podle bonusu), zbytek „+N“ → profil. Štítky „nově“ a „losování“ zůstávají.
 - Soukromí: doplněna poloha při zápisu.
+- Stránky načítají `spolecne.js` / `spolecne.css` s `?v=12j`: service worker jinak při prvním otevření po nasazení dal starou verzi ze své mezipaměti a nová stránka spadla („Profil nenalezen“). **Při každé změně `spolecne.*` zvyš `?v=` ve všech stránkách.**
+- **Menu v tabulce:** v hlavním menu #BehyLudgery jen běžné věci (Přepočítat účasti a počty, Schválit čekající hosty, režim trenéra, Zálohovat teď, Vylosovat výherce sezóny). Ostatní (struktura, import, automatické úlohy, zkoušky fotek, klíč pro fotky, obnova ze zálohy) je v podmenu **Servis**. Žádná položka nezmizela.
 
 ### Nasazení
 
 1. Tabulka: **#BehyLudgery → Zálohovat teď**.
 2. Apps Script: nahraď **Schema, Setup, Api, Zaloha** → uložit.
 3. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
-4. Tabulka F5 → **#BehyLudgery → Založit / opravit strukturu** (3 sloupce za vzorci v Účastech, sekce Poloha v Nastavení).
+4. Tabulka F5 → **#BehyLudgery → Servis → Založit / opravit strukturu** (3 sloupce za vzorci v Účastech, sekce Poloha v Nastavení).
 5. Do Nastavení vyplň `poloha_sirka` a `poloha_delka` (souřadnice kontejneru). Dokud jsou prázdné, kontrola je vypnutá.
 6. Ověření u kontejneru: `…/behyludgery/zapis/?test=1&cas=2026-12-16T17:10` → „Jsem tady“ → zpráva ukáže vzdálenost od startu.
 7. Nahrát web (sloučení do `main`): mění se `zapis/index.html`, `index.html`, `profil/index.html`, `soukromi/index.html`, `spolecne.js`, `spolecne.css`, `sw.js`.
@@ -386,11 +388,11 @@ Systém má tři části a každá se vrací zpět jinak.
 - Do kopie se přidá list **„_Vlastnosti skriptu“** s výsledky losování (ty nejsou v listech tabulky). Tajné klíče (trenér, fotky, Strava) se do zálohy **nikdy** neukládají.
 - Kopie má v menu jen „#BehyLudgery – ZÁLOHA → Co je tahle tabulka?“. Needitovat, web s ní nepracuje.
 - **Před velkým zásahem** (import, hromadné úpravy, nová verze skriptu) dej **#BehyLudgery → Zálohovat teď**.
-- **Obnova:** **#BehyLudgery → Obnovit ze zálohy…** → napsat číslo zálohy (prázdné = nejnovější) → potvrdit. Přepíšou se listy Členové, Výběhy, Účasti, Odznaky, Nastavení, Fotky a výsledky losování. **Současný stav se předtím sám uloží jako záloha „před obnovou“**, takže i obnovu jde vrátit. Když je záloha vadná (jiná hlavička), nic se nezmění.
+- **Obnova:** **#BehyLudgery → Servis → Obnovit ze zálohy…** → napsat číslo zálohy (prázdné = nejnovější) → potvrdit. Přepíšou se listy Členové, Výběhy, Účasti, Odznaky, Nastavení, Fotky a výsledky losování. **Současný stav se předtím sám uloží jako záloha „před obnovou“**, takže i obnovu jde vrátit. Když je záloha vadná (jiná hlavička), nic se nezmění.
 - Navíc vždy funguje Google: **Soubor → Historie verzí** (celá tabulka k libovolnému okamžiku). Před zásahem jde verzi pojmenovat.
 - Když automatická záloha selže, Google pošle správci e-mail o chybě skriptu.
 
-Nasazení: do Apps Scriptu přidat soubor **`Zaloha.gs`**, nahradit **`Setup.gs`** → uložit → obnovit tabulku → **#BehyLudgery → Zapnout automatické zálohy (čtvrtek 3:00)**. Hned se udělá první záloha (Google se může zeptat na oprávnění). Nové nasazení webové aplikace není potřeba, web zálohy nepoužívá.
+Nasazení: do Apps Scriptu přidat soubor **`Zaloha.gs`**, nahradit **`Setup.gs`** → uložit → obnovit tabulku → **#BehyLudgery → Servis → Zapnout automatické zálohy (čtvrtek 3:00)**. Hned se udělá první záloha (Google se může zeptat na oprávnění). Nové nasazení webové aplikace není potřeba, web zálohy nepoužívá.
 
 ### Apps Script – návrat na předchozí verzi
 
@@ -412,7 +414,7 @@ Každá změna je commit v GitHubu. Návrat = `git revert` posledního sloučen�
 
 Sloupec *Počet celkem* ve Výbězích je pro roky 2024–2026 prázdný. Lidi na fotkách spočítá Claude:
 
-1. V tabulce menu **#BehyLudgery → Povolit Claudovi stáhnout fotky (3 hodiny)** – ukáže jednorázový klíč, ten pošli Claudovi.
+1. V tabulce menu **#BehyLudgery → Servis → Povolit Claudovi stáhnout fotky (3 hodiny)** – ukáže jednorázový klíč, ten pošli Claudovi.
 2. Claude přes API (`?akce=fotky&klic=…`, `?akce=foto&cislo=N&klic=…`) stáhne fotky, spočítá lidi a zapíše je do *Počet celkem* – jen do prázdných buněk, s poznámkou „spočítáno z fotky automaticky“.
 3. Klíč po 3 hodinách sám vyprší, dřív ho zruší **Zrušit klíč pro fotky**. Bez klíče API žádnou fotku nevydá; fotky na Drivu zůstávají soukromé.
 

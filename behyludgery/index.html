@@ -135,7 +135,14 @@ ol.zeb li.prazdno{display:block}
 .med-stribro{background:radial-gradient(circle at 35% 30%,#e9eef2,#8d99a4 70%);color:#2b3138;text-shadow:0 1px 0 rgba(255,255,255,.5)}
 .med-zlato{background:radial-gradient(circle at 35% 30%,#ffe38a,#c99a12 70%);color:#4a3600;text-shadow:0 1px 0 rgba(255,255,255,.45)}
 .med.ik{width:34px;height:34px;font-size:16px}
-.med.ik.med-3{font-size:14px}
+.med.ik.med-3{font-size:14px}/* tvary milníků: km = zaoblený čtverec, série = šestiúhelník; 4 cifry menším písmem */
+.med.med-km{border-radius:6px;width:24px}
+.med.med-serie{border-radius:0;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);width:22px;box-shadow:none}
+.med.med-4{font-size:8px}
+.med.ik.med-km{width:40px;border-radius:9px}
+.med.ik.med-serie{width:38px}
+.med.ik.med-4{font-size:12px}
+
 
 .uroven{color:var(--red-deep);font-weight:700}
 .odznaky{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -173,7 +180,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 28px;font-size:14px;color:va
 footer a{color:inherit}
 </style>
 <script src="config.js"></script>
-<script src="spolecne.js"></script>
+<script src="spolecne.js?v=12j"></script>
 <script src="cesta.js"></script>
 <link rel="stylesheet" href="cesta.css">
 </head>
@@ -342,7 +349,7 @@ footer a{color:inherit}
         var ik = el('span', 'ikony'), nej = BEHY.nejlepsiOdznaky(x.l.o, D.odznaky || {});
         // z každé řady jen nejvyšší (milník účastí = medaile s číslem), u jména max 3 nejcennější, zbytek na profilu
         nej.slice(0, 3).forEach(function (o) {
-          var e = BEHY.ikonaOdznaku(o.kod, o.a[1]); e.title = o.a[0] + (BEHY.milnik(o.kod) ? ' (' + (/-nw-/.test(o.kod) ? 'NW' : 'běh') + ')' : ''); ik.appendChild(e);
+          var e = BEHY.ikonaOdznaku(o.kod, o.a[1]); e.title = o.a[0] + BEHY.aktivitaMilniku(o.kod); ik.appendChild(e);
         });
         if (nej.length > 3) {
           var vic = el('a', '', '+' + (nej.length - 3));
