@@ -215,6 +215,7 @@ footer a{color:inherit}
   <!-- 2) Výběr jména -->
   <section id="vVyber" class="card" hidden>
     <h2 id="vyberNadpis">Kdo jsi?</h2>
+    <p class="muted" style="margin:-6px 0 12px;font-size:15px">Jsi člen klubu (i bývalý), nebo už jsi s námi někdy běžel/a či šel/šla NW? Pak v seznamu jsi – najdi se. „Nejsem v seznamu“ je jen pro úplně nové.</p>
     <label class="popis" for="hledat">Začni psát své jméno nebo příjmení</label>
     <input id="hledat" class="pole" type="search" autocomplete="off" autocapitalize="words" spellcheck="false"
       role="combobox" aria-expanded="false" aria-controls="vysledky" placeholder="např. Nováková">
@@ -411,7 +412,7 @@ footer a{color:inherit}
       b.addEventListener('click', function () { vybratClena(c); });
       li.appendChild(b); ul.appendChild(li);
     });
-    $('nicNenalezeno').textContent = clenove.length ? 'Nikoho takového v seznamu nemáme.' : 'Načítám seznam jmen…';
+    $('nicNenalezeno').textContent = clenove.length ? 'Nikoho takového v seznamu nemáme. Zkus jen příjmení, nebo jen křestní jméno.' : 'Načítám seznam jmen…';
     $('nicNenalezeno').hidden = nalez.length > 0;
     $('hledat').setAttribute('aria-expanded', nalez.length ? 'true' : 'false');
   }
