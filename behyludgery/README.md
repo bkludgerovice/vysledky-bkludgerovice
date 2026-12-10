@@ -405,6 +405,12 @@ Do Nastavení (Úrovně) přibudou **Nesmrtelný středař 4000**, **Ludgeřovic
 - Osobní km, body a odznaky dostávají dál jen zapsaní; vyšší počet zvedne jen klubové km (nepojmenovaní dostanou medián km výběhu) a rekordy účasti.
 - Test: `test/lidi.test.js`.
 
+## Fáze 12l – rychlejší načítání
+
+- **Uložená data v telefonu:** `B.rychle(akce, params, hotovo)` (spolecne.js) ukáže hned poslední známá data (`localStorage` `behy-c-…`) a po odpovědi API stránku překreslí. Používá žebříček (`index.html`), Jak to funguje a profil. Zápis, stav okna a režim trenéra jdou dál vždy jen živě.
+- **Snímek pro první návštěvu:** GitHub Action `.github/workflows/snimek.yml` každých ~15 minut stáhne `?akce=zebricek` a `?akce=vybehy` a nahraje je přes FTP do `behyludgery/snimek/` (jen platná odpověď s `ok:true`). Bez uložených dat stránka nejdřív ukáže snímek. Service worker snímek neukládá. Žádné nové klíče – používá FTP tajemství z nasazení.
+- Nic v Apps Scriptu se nemění.
+
 ## Zálohy a návrat zpět („Když se něco pokazí“)
 
 Systém má tři části a každá se vrací zpět jinak.
