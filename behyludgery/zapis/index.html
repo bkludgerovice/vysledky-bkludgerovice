@@ -167,7 +167,7 @@ footer a{color:inherit}
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../ikona-180.png">
 <script src="../config.js"></script>
-<script src="../spolecne.js?v=12m"></script>
+<script src="../spolecne.js?v=12n"></script>
 <script src="../cesta.js"></script>
 <link rel="stylesheet" href="../cesta.css">
 </head>
@@ -308,7 +308,8 @@ footer a{color:inherit}
     var k = window.BEHY && BEHY.klic && BEHY.klic();
     if (k && data.clen && k.id === data.clen && !data.klicClena) data.klicClena = k.klic;   // klíč jen ke svému profilu
     // text/plain = bez CORS preflightu, Apps Script tělo přečte jako JSON
-    return fetch(API, { method: 'POST', body: JSON.stringify(data) }).then(function (r) { return r.json(); });
+    return fetch(API, { method: 'POST', body: JSON.stringify(data) }).then(function (r) { return r.json(); })
+      .then(function (o) { if (o && o.ok && !o.test && window.BEHY && BEHY.zapomenoutUlozena) BEHY.zapomenoutUlozena(); return o; });
   }
 
   /* ---------- přepínač aktivity ---------- */
