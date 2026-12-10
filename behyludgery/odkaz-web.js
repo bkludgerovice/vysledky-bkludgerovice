@@ -8,6 +8,7 @@
 (function () {
   'use strict';
   var APP = 'behyludgery/';
+  var MAPA = 'https://mapy.com/s/hatevabuse'; // místo startu a cíle
   var START = '2027-01-06'; // ostrý start; do té doby se v pruhu ukazuje datum startu
 
   var css = document.createElement('style');
@@ -27,6 +28,7 @@
     '.behy-pruh .bp-hl{background:var(--red);color:#fff}' +
     '.behy-pruh .bp-hl:hover{background:var(--red-deep)}' +
     '.behy-pruh .bp-dr{border:2px solid var(--line);color:var(--ink)}' +
+    '.behy-pruh .bp-mapa::before{content:"";width:16px;height:16px;margin-right:6px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z%27/%3E%3C/svg%3E") center/contain no-repeat}' +
     '.behy-pruh .bp-dr:hover{border-color:var(--red);color:var(--red)}' +
     '@media (max-width:600px){nav.tabs a.behy-nav{font-size:17px;padding:12px 9px 10px}' +
     '.behy-pruh{grid-template-columns:auto 1fr;align-items:start;gap:12px 14px;padding:16px;margin:16px 0 24px}.behy-pruh .bp-ikona{width:44px;height:44px}' +
@@ -58,7 +60,8 @@
       '<h2>Společné výběhy #BehyLudgery</h2>' +
       '<p class="bp-text">Nordic walking od 17:00, běh od 17:30. Nejde o rychlost, jde o to přijít. Zapište se QR kódem u klubového kontejneru a sbírejte body, kilometry a odznaky.</p></div>' +
       '<div class="bp-akce"><a class="bp-hl" href="' + APP + '">Žebříček</a>' +
-      '<a class="bp-dr" href="' + APP + 'jak-to-funguje/">Jak to funguje</a></div>';
+      '<a class="bp-dr" href="' + APP + 'jak-to-funguje/">Jak to funguje</a>' +
+      '<a class="bp-dr bp-mapa" href="' + MAPA + '" target="_blank" rel="noopener">Místo startu</a></div>';
     prehled.parentNode.insertBefore(el, prehled);
     // pruh patří jen k Přehledu: schová se spolu s ním
     var sync = function () { el.hidden = prehled.hidden; };
