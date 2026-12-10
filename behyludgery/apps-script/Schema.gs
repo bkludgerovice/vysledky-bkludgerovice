@@ -64,7 +64,7 @@ var SCHEMA = {
     ],
     // Až za vzorci (přidané později). Odhady plní noční přepočet z listu Fotky (Gemini), „Počet ručně“ zaškrtává admin.
     zaVzorci: [
-      { klic: 'ai_beh',      nazev: 'Odhad z fotek – běh', sirka: 90, format: '0', popis: 'Kolik lidí napočítala AI (Gemini) na společné fotce běžců – hlavní fotce z Disku nebo fotce z webu. Víc fotek = nejvyšší číslo. Jen informace, počty z něj dopočítá přepočet.' },
+      { klic: 'ai_beh',      nazev: 'Odhad z fotek – běh', sirka: 90, format: '0', popis: 'Kolik lidí napočítala AI (Gemini) na společné fotce běžců. Má-li výběh hlavní fotku z Disku, platí jen ta; jinak z fotek běžců z webu ta s nejvíc lidmi. Fotky se nesčítají. Jen informace, počty z něj dopočítá přepočet.' },
       { klic: 'ai_nw',       nazev: 'Odhad z fotek – NW',  sirka: 90, format: '0', popis: 'Kolik lidí napočítala AI (Gemini) na společné fotce Nordic walkingu.' },
       { klic: 'pocet_rucne', nazev: 'Počet ručně',         sirka: 80, zaskrtavatko: true, popis: 'Zaškrtnuto = počty lidí u tohoto výběhu jsou opravené ručně a přepočet je už nemění (ani podle fotek, ani podle zápisů).' },
       { klic: 'foto_lidi',   nazev: 'Lidí na hlavní fotce (AI)', sirka: 100, format: '0', popis: 'Hlavní fotka z Disku (Odkaz na fotku) = společná fotka BĚŽCŮ. Spočítá ji Gemini v nočním přepočtu (jen výběhy od gemini_od_vybehu). Smazáním se spočítá znovu, opravit jde i ručně.' },

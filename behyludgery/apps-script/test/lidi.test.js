@@ -140,7 +140,10 @@ const hlavni = dotazy.filter(d => /HLAVNI/.test(d.img)).map(d => d.img.match(/HL
 assert(hlavni.length === 1 && hlavni[0] === 'HLAVNI206', 'spočítána jen hlavní fotka od gemini_od_vybehu: ' + hlavni.join(','));
 assert(rv(19) === 30 && /^Gemini /.test(rv(20)), 'počet z hlavní fotky zapsán ve Výběhách');
 run('prepocitatUcasti_()');
-assert(rv(16) === 30 && rv(17) === 6 && rv(7) === 31, 'odhad běh = max(fotky z webu, hlavní fotka) = 30, běh 30 + fotograf');
+assert(rv(16) === 30 && rv(17) === 6 && rv(7) === 31, 'odhad běh = hlavní fotka 30, běh 30 + fotograf');
+g('Výběhy', VR, 19).v = 15; g('Výběhy', VR, 6).v = ''; g('Výběhy', VR, 7).v = ''; g('Výběhy', VR, 8).v = '';
+run('prepocitatUcasti_()');
+assert(rv(16) === 15 && rv(7) === 16 && rv(8) === 6 && rv(6) === 22, 'hlavní fotka má přednost i před webovou fotkou běžců s víc lidmi (20) – nic se nesčítá');
 dotazy = [];
 run('spocitatLidiNaFotkach_()');
 assert(!dotazy.some(d => /HLAVNI/.test(d.img)), 'spočítaná hlavní fotka se znovu neposílá');
