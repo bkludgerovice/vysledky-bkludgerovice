@@ -186,6 +186,9 @@ footer a{color:inherit}
 .shrnuti .dlazdice span{color:rgba(255,255,255,.88)}
 .shrnuti ul{list-style:none;margin:0 0 14px;padding:0;font-weight:600}
 .shrnuti li{padding:4px 0}
+.shrnuti .roky{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.shrnuti .roky button{border:0;border-radius:999px;min-height:36px;padding:0 14px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.shrnuti .roky button[aria-pressed="true"]{background:#fff;color:#b3121b}
 .plocha{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .plocha img{width:44px;height:44px;border-radius:10px;flex:none}
 .plocha .pt{flex:1 1 200px;margin:0}
@@ -226,6 +229,7 @@ footer a{color:inherit}
 
     <section class="card shrnuti" id="klubRok" hidden>
       <p class="kicker">Klub na #BehyLudgery</p>
+      <div class="roky" id="klubRokRoky" role="group" aria-label="Rok"></div>
       <h2 id="klubRokNadpis"></h2>
       <div class="dlazdice" id="klubRokDlazdice"></div>
       <ul id="klubRokRadky"></ul>
@@ -465,32 +469,47 @@ footer a{color:inherit}
     });
   }
 
-  /* ---------- Klub v roce (prosinec a leden) ---------- */
+  /* ---------- Klub v roce: přepínač roků + celkem ---------- */
+  var klubRokVybrany = null;
   function vykreslitKlubRok() {
-    var B = window.BEHY;
-    var m = new Date().getMonth() + 1;
-    if (m !== 12 && m !== 1) return;
-    var rok = String(m === 1 ? D.rok - 1 : D.rok), x = D.klub.roky[rok];
-    if (!x || !x.vybehu) return;
-    var zatim = !D.pristiStreda || D.pristiStreda.slice(0, 4) <= rok;
-    var o = { kicker: 'Klub na #BehyLudgery', velke: rok, zatim: zatim, podtitul: 'Středeční výběhy BK Ludgeřovice', kresli: B.vytvoritShrnuti, soubor: 'klub-' + rok };
+    var B = window.BEHY, roky = Object.keys(D.klub.roky).filter(function (r) { return D.klub.roky[r].vybehu; }).sort();
+    if (!roky.length) return;
+    // výchozí: letošní rok; v lednu (než se rozběhne nový) ještě loňský
+    if (!klubRokVybrany) {
+      var m = new Date().getMonth() + 1, vychozi = String(m === 1 ? D.rok - 1 : D.rok);
+      klubRokVybrany = roky.indexOf(vychozi) >= 0 ? vychozi : roky[roky.length - 1];
+    }
+    var box = $('klubRokRoky'); box.innerHTML = '';
+    roky.concat(['vse']).forEach(function (k) {
+      var b = el('button', '', k === 'vse' ? 'Celkem' : k); b.type = 'button';
+      b.setAttribute('aria-pressed', String(k === klubRokVybrany));
+      b.onclick = function () { klubRokVybrany = k; vykreslitKlubRok(); };
+      box.appendChild(b);
+    });
+
+    var celkem = klubRokVybrany === 'vse', rok = klubRokVybrany, x = celkem ? D.klub.celkem : D.klub.roky[rok];
+    var rozsah = roky[0] + '–' + roky[roky.length - 1];
+    var zatim = celkem || !D.pristiStreda || D.pristiStreda.slice(0, 4) <= rok;
+    var o = { kicker: 'Klub na #BehyLudgery', velke: celkem ? rozsah : rok, zatim: zatim, podtitul: 'Středeční výběhy BK Ludgeřovice', kresli: B.vytvoritShrnuti, soubor: 'klub-' + (celkem ? 'celkem' : rok) };
     o.dlazdice = [[x.vybehu, B.slovo(x.vybehu, 'společná středa', 'společné středy', 'společných střed')], [fmt(x.km, 0), 'km dohromady'],
-      [x.lidi, B.slovo(x.lidi, 'člověk se zapsal', 'lidé se zapsali', 'lidí se zapsalo')], [x.novacku || 0, B.slovo(x.novacku || 0, 'nováček', 'nováčci', 'nováčků')]];
+      [fmt(x.ucasti, 0), B.slovo(x.ucasti, 'účast', 'účasti', 'účastí')],
+      celkem ? [roky.length, B.slovo(roky.length, 'rok', 'roky', 'let')] : [x.novacku || 0, B.slovo(x.novacku || 0, 'nováček', 'nováčci', 'nováčků')]];
     o.radky = [];
-    if (x.rekord) o.radky.push(['🎉', 'Rekordní středa: ' + x.rekord.datum.replace(/ \d{4}$/, '') + ', ' + x.rekord.pocet + ' ' + B.slovo(x.rekord.pocet, 'člověk', 'lidé', 'lidí')]);
-    if (x.drsna) {
+    if (x.rekord) o.radky.push(['🎉', 'Rekordní středa: ' + (celkem ? x.rekord.datum : x.rekord.datum.replace(/ \d{4}$/, '')) + ', ' + x.rekord.pocet + ' ' + B.slovo(x.rekord.pocet, 'člověk', 'lidé', 'lidí')]);
+    if (!celkem && x.drsna) {
       var p = x.drsna.pocasi, t = p && p[1] !== null && p[1] !== undefined ? ', ' + String(p[1]).replace('-', '−') + ' °C' : '';
       o.radky.push([p && p[0] ? p[0] : '🥶', 'Nejdrsnější středa: ' + x.drsna.datum + t + ', i tak nás bylo ' + x.drsna.pocet]);
     }
-    o.radky.push(['🏃', fmt(x.ucasti, 0) + ' účastí, v průměru ' + fmt(x.ucasti / x.vybehu, 1) + ' lidí na středu']);
-    o.nadpis = 'Klub v roce ' + rok;
-    o.text = 'Rok ' + rok + ' na středečních výbězích BK Ludgeřovice 🏃 ' + B.POZVANKA + ', přidej se: https://' + B.WEB + '/';
-    var h = $('klubRokNadpis'); h.textContent = rok; if (zatim) h.appendChild(el('small', '', 'ZATÍM'));
+    o.radky.push(['🏃', 'V průměru ' + fmt(x.ucasti / x.vybehu, 1) + ' lidí na středu']);
+    o.nadpis = celkem ? 'Klub od roku ' + roky[0] : 'Klub v roce ' + rok;
+    o.text = (celkem ? 'Středeční výběhy BK Ludgeřovice ' + rozsah : 'Rok ' + rok + ' na středečních výbězích BK Ludgeřovice') + ' 🏃 ' + B.POZVANKA + ', přidej se: https://' + B.WEB + '/';
+    var h = $('klubRokNadpis'); h.textContent = celkem ? rozsah : rok; if (zatim) h.appendChild(el('small', '', 'ZATÍM'));
     var dl = $('klubRokDlazdice'); dl.innerHTML = '';
     o.dlazdice.forEach(function (d) { var b = el('div'); b.appendChild(el('b', 'num', d[0])); b.appendChild(el('span', '', d[1])); dl.appendChild(b); });
     var ul = $('klubRokRadky'); ul.innerHTML = '';
     o.radky.forEach(function (r) { ul.appendChild(el('li', '', r[0] + ' ' + r[1])); });
-    $('btnKlubRok').onclick = function () { B.sdilet(o); };
+    var btn = $('btnKlubRok'); btn.textContent = celkem ? 'Sdílet klub celkem' : 'Sdílet rok klubu';
+    btn.onclick = function () { B.sdilet(o); };
     $('klubRok').hidden = false;
   }
 
