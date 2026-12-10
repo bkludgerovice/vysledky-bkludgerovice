@@ -209,3 +209,5 @@ function cesta_(ted) {
   var r = z.klub.roky[z.rok] || { km: 0, vybehu: 0 };
   return { ok: true, cesta: c, rok: z.rok, km: z.rok >= c.od ? r.km : 0, vybehu: z.rok >= c.od ? r.vybehu : 0 };
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Statistiky'] = '6c44af78';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

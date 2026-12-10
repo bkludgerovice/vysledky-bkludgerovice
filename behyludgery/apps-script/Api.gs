@@ -19,6 +19,7 @@
  * GET  ?akce=zebricek                    – žebříčky a klubové statistiky (Statistiky.gs)
  * GET  ?akce=cesta                       – km klubu v sezóně pro virtuální cestu
  * POST {"akce":"km","clen":"M001","ucast":"U00012","km":9.4} – skutečné km (do 7 dní)
+ * GET  ?akce=verze                     – otisky nasazených souborů (kontrola nasazení, stránka behyludgery/kontrola/)
  *
  * Skutečný zápis jde jen přes POST a jen v časovém okně. Server kontroluje vše
  * sám (čas, jedna účast na výběh, aktivita), prohlížeči se nevěří.
@@ -31,6 +32,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   try {
     if (p.akce === 'stav') return json_(stavZapisu_(casZParametru_(p)));
+    if (p.akce === 'verze') return json_(verzeSkriptu_());
     if (p.akce === 'clenove') return json_({ ok: true, clenove: seznamClenu_() });
     if (p.akce === 'moje') return json_(mojeUcasti_(p.clen, casZParametru_(p)));
     if (p.akce === 'zebricek') return json_(zebricek_(p.cas ? casZParametru_(p) : null));
@@ -55,7 +57,7 @@ function doGet(e) {
 
 function doPost(e) {
   try {
-    var data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    var data = JSON.parse((e && e.postData && e.postData.contents) || '{}') || {};   // tělo „null“ → prázdný požadavek
     var test = data.test === true || data.test === 1 || data.test === '1';
     if (data.akce === 'km') return json_(ulozitKm_(data, test));
     if (data.akce === 'avatar') return json_(ulozitAvatar_(data, test));
@@ -419,6 +421,7 @@ function osloveni_(celeJmeno) {
   if (/a$/.test(m)) return nahrad(1, 'o');                              // Zuzana, Jana, Honza
   if (r === 'z') return j;                                              // Marie, Dagmar
   if (/[eěiíoóuůyýé]$/.test(m)) return j;                               // Jiří, René, Hugo, Ivo
+  if (m === 'jan') return nahrad(2, 'ene');                             // Jan → Jene (ne „Jane“)
   if (/něk$/.test(m)) return nahrad(3, 'ňku');                          // Zdeněk, Zbyněk
   if (/děk$/.test(m)) return nahrad(3, 'ďku');                          // Luděk
   if (/těk$/.test(m)) return nahrad(3, 'ťku');
@@ -622,9 +625,25 @@ function casZParametru_(p) {
 
 function chyba_(err) {
   Logger.log(err && err.stack || err);
-  return { ok: false, kod: 'chyba', zprava: 'Něco se pokazilo, zkus to prosím znovu. Když to nepůjde, řekni trenérovi.' };
+  var o = { ok: false, kod: 'chyba', zprava: 'Něco se pokazilo, zkus to prosím znovu. Když to nepůjde, řekni trenérovi.' };
+  // Chybějící funkce = skoro vždy neúplně nahraný Apps Script (soubor chybí nebo je starý). Řekni to rovnou.
+  if (err && err.name === 'ReferenceError') {
+    o.kod = 'chyba_nasazeni';
+    o.detail = String(err.message || err);
+    o.zprava = 'Na serveru chybí část aplikace (' + o.detail + '). Dej prosím vědět správci – zkontroluje to na stránce /behyludgery/kontrola/.';
+  }
+  return o;
+}
+
+/** Otisky nasazených souborů (každý .gs je na posledním řádku zapisuje do VERZE_SOUBORU_). */
+function verzeSkriptu_() {
+  var o = {};
+  if (typeof VERZE_SOUBORU_ !== 'undefined') for (var k in VERZE_SOUBORU_) o[k] = VERZE_SOUBORU_[k];
+  return { ok: true, soubory: o };
 }
 
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Api'] = '6db6842d';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

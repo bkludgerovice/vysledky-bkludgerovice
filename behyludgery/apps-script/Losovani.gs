@@ -65,3 +65,5 @@ function vylosovatVyherce() {
   smazatMezipameti_();
   ui.alert('🎉 Vylosováno!', 'Sezóna ' + rok + ': ' + v.jmeno + ' (' + v.n + ' účastí)\n\nVyhrává: ' + cena + '.\nLosovalo se ze ' + k.length + ' lidí. Výherce se teď ukáže v žebříčku u sezóny ' + rok + '.', ui.ButtonSet.OK);
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Losovani'] = '2b23c5e1';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

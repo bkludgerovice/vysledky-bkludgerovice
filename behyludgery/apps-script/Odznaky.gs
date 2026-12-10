@@ -180,3 +180,5 @@ function katalogOdznaku_(odznaky) {
   odznaky.forEach(function (o) { k[o.kod] = [o.nazev, o.ikona, o.popis, o.body, o.hodnota]; });
   return k;
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Odznaky'] = '17e8de26';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

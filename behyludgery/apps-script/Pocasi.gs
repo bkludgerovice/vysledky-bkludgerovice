@@ -156,3 +156,5 @@ function nacistPocasi_() {
   });
   return o;
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Pocasi'] = '9127d92d';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

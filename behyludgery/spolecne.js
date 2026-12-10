@@ -417,7 +417,7 @@
   };
 
   /* ---------- PWA ---------- */
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {   // localhost = testy
     var cesta = (document.currentScript && document.currentScript.src) || '';
     var sw = cesta.replace(/spolecne\.js.*$/, 'sw.js');
     if (sw) window.addEventListener('load', function () { navigator.serviceWorker.register(sw, { scope: sw.replace(/sw\.js$/, '') }).catch(function () {}); });

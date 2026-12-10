@@ -55,3 +55,5 @@ function seznamFotek_(p) {
   });
   return { ok: true, vybehy: o };
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['FotkyPocet'] = '61c8adab';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

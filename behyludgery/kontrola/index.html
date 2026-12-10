@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kontrola nasazení #BehyLudgery – BK Ludgeřovice</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c71720">
+<link rel="icon" href="../../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../spolecne.css?v=12o">
+<style>
+.kontrola table{width:100%;border-collapse:collapse;font-size:15px}
+.kontrola th,.kontrola td{text-align:left;padding:7px 6px;border-bottom:1px solid #e5e1dc;vertical-align:top}
+.kontrola code{font-size:13px}
+.kontrola .ok{color:#1d7a3a;font-weight:700}
+.kontrola .zle{color:#c71720;font-weight:700}
+.kontrola .pozor{color:#a35b00;font-weight:700}
+#souhrn{font-size:19px;font-weight:700}
+</style>
+</head>
+<body>
+<header class="shield">
+  <div class="in">
+    <a href="../../" aria-label="Výsledky BK Ludgeřovice"><img src="../../logo.png" alt="BK Ludgeřovice" width="58" height="58"></a>
+    <div>
+      <p class="club"><a href="../">BK Ludgeřovice</a></p>
+      <h1>Kontrola nasazení</h1>
+    </div>
+  </div>
+</header>
+<main class="kontrola">
+  <section class="card">
+    <p id="souhrn">Načítám…</p>
+    <p class="muted" style="font-size:14px">Porovná soubory Apps Scriptu, které právě běží na serveru, se soubory v repozitáři: s webem (větev <code>main</code>) a s vývojovou větví <code>behyludgery</code>.
+      Každý soubor má na posledním řádku otisk. Když se soubor nenahraje, nahraje jen napůl nebo zůstane starý, otisk nesedí.</p>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Soubor</th><th>Na serveru</th><th>Web (main)</th><th>Větev behyludgery</th><th>Stav</th></tr></thead>
+      <tbody id="radky"></tbody>
+    </table></div>
+    <p class="muted" style="font-size:14px;margin-top:12px">Oprava: otevři odkaz „nahrát“, zkopíruj celý text (Ctrl+A), v Apps Scriptu nahraď obsah souboru stejného jména (nový soubor založ přes ＋ → Skript),
+      ulož a pak <b>Nasadit → Spravovat nasazení → upravit → Nová verze</b>. Potom tuhle stránku obnov.</p>
+  </section>
+</main>
+<script src="../config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var RAW = 'https://raw.githubusercontent.com/bkludgerovice/vysledky-bkludgerovice/behyludgery/behyludgery/';
+  var $ = function (id) { return document.getElementById(id); };
+  var json = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+  var api = (window.BEHY && window.BEHY.api) || '';
+  Promise.all([
+    json(api + '?akce=verze').catch(function () { return null; }),
+    json('../verze-skriptu.json').catch(function () { return null; }),
+    json(RAW + 'verze-skriptu.json').catch(function () { return null; })
+  ]).then(function (x) {
+    var server = x[0] && x[0].ok ? x[0].soubory || {} : null, web = (x[1] && x[1].soubory) || {}, vetev = x[2] && x[2].soubory;
+    var souhrn = $('souhrn');
+    if (!server) { souhrn.className = 'zle'; souhrn.textContent = '✗ Server neodpověděl na kontrolu verze. Buď neběží, nebo je nasazený Api.gs starší než tahle kontrola – nahraj nejdřív Api.gs.'; }
+    var nazvy = Object.keys(web).concat(Object.keys(vetev || {})).concat(Object.keys(server || {}))
+      .filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
+    var zlych = 0, varovani = 0, tb = $('radky');
+    nazvy.forEach(function (n) {
+      var s = server ? server[n] : undefined, w = web[n], b = vetev ? vetev[n] : undefined, stav, cls;
+      if (!server) { stav = '?'; cls = ''; }
+      else if (s && s === w) { stav = '✓ sedí'; cls = 'ok'; if (vetev && b && b !== s) { stav = '✓ sedí s webem · ve větvi je novější'; } }
+      else if (s && b && s === b) { stav = '! odpovídá větvi behyludgery – web (main) je ještě starší'; cls = 'pozor'; varovani++; }
+      else if (!s && !w && !b) { stav = '–'; cls = ''; }
+      else if (!s) { stav = '✗ chybí nebo je bez otisku'; cls = 'zle'; zlych++; }
+      else { stav = '✗ jiná verze'; cls = 'zle'; zlych++; }
+      var tr = document.createElement('tr');
+      [n + '.gs', s || '—', w || '—', vetev ? (b || '—') : 'nešlo načíst'].forEach(function (t) { var td = document.createElement('td'); var c = document.createElement('code'); c.textContent = t; td.appendChild(c); tr.appendChild(td); });
+      var td = document.createElement('td'); var sp = document.createElement('span'); sp.className = cls; sp.textContent = stav; td.appendChild(sp);
+      if (cls === 'zle' || cls === 'pozor') { var a = document.createElement('a'); a.href = RAW + 'apps-script/' + n + '.gs'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = ' nahrát'; td.appendChild(a); }
+      tr.appendChild(td); tb.appendChild(tr);
+    });
+    if (server) {
+      souhrn.className = zlych ? 'zle' : varovani ? 'pozor' : 'ok';
+      souhrn.textContent = zlych ? '✗ Nesedí ' + zlych + ' ' + (zlych === 1 ? 'soubor' : zlych < 5 ? 'soubory' : 'souborů') + ' – nahraj je znovu (odkazy v tabulce).'
+        : varovani ? '! Server běží na novějších souborech z větve behyludgery, web (main) ještě nebyl aktualizovaný.' : '✓ Všechno sedí – na serveru je totéž, co v repozitáři.';
+    }
+  });
+})();
+</script>
+</body>
+</html>

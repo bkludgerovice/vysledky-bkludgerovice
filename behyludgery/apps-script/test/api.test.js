@@ -78,7 +78,7 @@ assert(get({ akce: 'nic' }).kod === 'neznama_akce' && post(null).ok === false, '
   var o = j => run('osloveni_(' + JSON.stringify(j) + ')'), pr = {
     'Zuzana Zkušební': 'Zuzano', 'Jana Nováková': 'Jano', 'Marie Svobodová': 'Marie', 'Dagmar Krejčí': 'Dagmar',
     'Petr Novák': 'Petře', 'Tomáš Dvořák': 'Tomáši', 'Marek Horák': 'Marku', 'Zdeněk Malý': 'Zdeňku', 'Luděk Černý': 'Luďku',
-    'Pavel Veselý': 'Pavle', 'Karel Kučera': 'Karle', 'Daniel Pokorný': 'Danieli', 'Jan Procházka': 'Jane',
+    'Pavel Veselý': 'Pavle', 'Karel Kučera': 'Karle', 'Daniel Pokorný': 'Danieli', 'Jan Procházka': 'Jene',
     'Martin Král': 'Martine', 'Vojtěch Beneš': 'Vojtěchu', 'Dominik Fiala': 'Dominiku', 'Ondřej Sedláček': 'Ondřeji',
     'Jiří Doležal': 'Jiří', 'Igor Zeman': 'Igore', 'Michal Kolář': 'Michale', 'Radek Navrátil': 'Radku', 'Lukáš Čermák': 'Lukáši'
   };

@@ -201,3 +201,5 @@ function stravaPrehled() {
   oznamit_((stravaKlient_() ? 'Strava je zapnutá.' : 'Strava není nastavená – menu Nastavit Stravu.') +
     '\n\nPropojeno: ' + jmena.length + (jmena.length ? '\n' + jmena.sort().join('\n') : ''));
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Strava'] = '41847ea2';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

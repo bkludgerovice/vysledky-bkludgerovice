@@ -382,3 +382,5 @@ function trenerOdebrat_(p, test) {
     return { ok: false, kod: 'neni', zprava: clen.jmeno + ' u výběhu č. ' + cislo + ' není.' };
   } finally { lock.releaseLock(); }
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Profil'] = 'a6bc4dd7';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

@@ -426,6 +426,20 @@ Do Nastavení (Úrovně) přibudou **Nesmrtelný středař 4000**, **Ludgeřovic
 2. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
 3. Pak se nahraje web (sloučení do `main`). Sdílené soubory mají `?v=12o` a service worker `behy-v14`.
 
+## Fáze 12n – kontrola nasazení a testy před ostrým startem
+
+- **Otisky souborů Apps Scriptu**: každý `.gs` končí řádkem `VERZE_SOUBORU_['Api'] = '…';` (otisk zbytku souboru). Nasazený skript je vrací přes `?akce=verze`, web má otisky z repozitáře v `behyludgery/verze-skriptu.json`.
+- **Stránka `/behyludgery/kontrola/`** (není v menu, `noindex`): porovná server s webem (`main`) a s větví `behyludgery`. Zeleně = sedí, červeně = soubor chybí, je starý nebo nahraný jen napůl → odkaz „nahrát“ vede rovnou na Raw soubor. Po každém nasazení Apps Scriptu ji stačí otevřít.
+- **Chybějící funkce** (typicky nenahraný soubor) už nevrací „Něco se pokazilo“, ale `kod: 'chyba_nasazeni'` s názvem funkce a odkazem na kontrolu.
+- **Service worker `behy-v17`**: `config.js`, `cesta.js` a JSON bez `?v=` jdou vždy nejdřív ze sítě (dřív telefon po změně jednou použil starou verzi – např. starou adresu API).
+- **Oslovení**: Jan → „Jene“ (dřív „Jane“).
+- **Testy v GitHubu** (`.github/workflows/testy.yml`): při každém PR a pushi do `behyludgery` proběhnou všechny testy skriptů, kontrola otisků a test v prohlížeči.
+
+### Nasazení
+
+1. **Apps Script: jednou nahraď všechny soubory** (každý má nový poslední řádek s otiskem). Uložit → **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
+2. Po sloučení do `main` otevři `/behyludgery/kontrola/` – má být vše zeleně. Soubory, které záměrně nenasazuješ, budou červeně (dej vědět, odfiltrujeme je).
+
 ## Zálohy a návrat zpět („Když se něco pokazí“)
 
 Systém má tři části a každá se vrací zpět jinak.
@@ -479,5 +493,7 @@ Všechno je v tabulce, čísla jsou návrh k úpravě:
 ## Pro vývoj
 
 - Struktura tabulky je jen v `apps-script/Schema.gs`. Backend bude zapisovat jen do datových sloupců, šedé vzorce jsou vždy na konci.
-- Testy bez Googlu (napodobí tabulku v paměti): `TZ=Europe/Prague node behyludgery/apps-script/test/setup.test.js`, `… /test/api.test.js`, `… /test/km.test.js`, `… /test/statistiky.test.js`, `… /test/odznaky.test.js` a `… /test/profil.test.js`.
+- Testy bez Googlu (napodobí tabulku v paměti): `for t in behyludgery/apps-script/test/*.test.js; do TZ=Europe/Prague node $t || break; done`.
+- **Po každé změně `.gs`**: `node behyludgery/apps-script/test/verze.js` (přepočítá otisky a `verze-skriptu.json`, jinak `verze.test.js` i GitHub selžou).
+- Test v prohlížeči (Playwright + Chrome) proti napodobenému Apps Scriptu: `node behyludgery/apps-script/test/e2e/e2e.test.js` (zápis přes QR s polohou, km, avatar, párování, fotka, režim trenéra, kontrola nasazení) a `… /e2e/sw.test.js` (service worker). Napodobené API jde pustit i samostatně: `node behyludgery/apps-script/test/e2e/api-mock.js 8790`.
 - Složka `apps-script/` se na FTP nenahrává (viz `.github/workflows/nasazeni.yml`).

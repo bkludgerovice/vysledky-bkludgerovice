@@ -141,3 +141,5 @@ function smazatUkazky_(list, def) {
   }
   return smazano;
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Historie'] = '1a385342';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js
