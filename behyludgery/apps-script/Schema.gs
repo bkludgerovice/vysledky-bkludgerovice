@@ -47,7 +47,7 @@ var SCHEMA = {
       { klic: 'stav',         nazev: 'Stav',             sirka: 90,  volby: ['konal se', 'zrušen'] },
       { klic: 'okno_od',      nazev: 'Zápis od',         sirka: 75,  format: '@', popis: 'Výjimka pro tuto středu (HH:MM). Prázdné = podle Nastavení.' },
       { klic: 'okno_do',      nazev: 'Zápis do',         sirka: 75,  format: '@', popis: 'Výjimka pro tuto středu (HH:MM). Prázdné = podle Nastavení.' },
-      { klic: 'pocet',        nazev: 'Počet celkem',     sirka: 85,  format: '0', popis: 'Z fotky. Hlavní číslo pro klubové statistiky. U nových výběhů prázdné = spočítá se z Účastí.' },
+      { klic: 'pocet',        nazev: 'Počet celkem',     sirka: 85,  format: '0', popis: 'Hlavní číslo pro klubové statistiky. Přepočet ho jen zvyšuje: na víc z (zápisy) a (odhad z fotek běh + NW + fotograf). Ručně opravené číslo chraň zaškrtnutím „Počet ručně“ (za šedými sloupci).' },
       { klic: 'pocet_beh',    nazev: 'Počet běh',        sirka: 75,  format: '0' },
       { klic: 'pocet_nw',     nazev: 'Počet NW',         sirka: 75,  format: '0' },
       { klic: 'km_beh',       nazev: 'Km běh',           sirka: 70,  format: '0.0', popis: 'Typická trasa běhu. Předvyplní se do Účastí.' },
@@ -61,6 +61,14 @@ var SCHEMA = {
         vzorec: '=ARRAYFORMULA(IF(A2:A="",,COUNTIF(\'Účasti\'!B2:B,A2:A)))' },
       { nazev: 'Neidentifikovaných', sirka: 120, popis: 'Počet z fotky minus pojmenovaní.',
         vzorec: '=ARRAYFORMULA(IF((A2:A="")+(F2:F=""),,IF(F2:F<COUNTIF(\'Účasti\'!B2:B,A2:A),0,F2:F-COUNTIF(\'Účasti\'!B2:B,A2:A))))' }
+    ],
+    // Až za vzorci (přidané později). Odhady plní noční přepočet z listu Fotky (Gemini), „Počet ručně“ zaškrtává admin.
+    zaVzorci: [
+      { klic: 'ai_beh',      nazev: 'Odhad z fotek – běh', sirka: 90, format: '0', popis: 'Kolik lidí napočítala AI (Gemini) na společné fotce běžců. Má-li výběh hlavní fotku z Disku, platí jen ta; jinak z fotek běžců z webu ta s nejvíc lidmi. Fotky se nesčítají. Jen informace, počty z něj dopočítá přepočet.' },
+      { klic: 'ai_nw',       nazev: 'Odhad z fotek – NW',  sirka: 90, format: '0', popis: 'Kolik lidí napočítala AI (Gemini) na společné fotce Nordic walkingu.' },
+      { klic: 'pocet_rucne', nazev: 'Počet ručně',         sirka: 80, zaskrtavatko: true, popis: 'Zaškrtnuto = počty lidí u tohoto výběhu jsou opravené ručně a přepočet je už nemění (ani podle fotek, ani podle zápisů).' },
+      { klic: 'foto_lidi',   nazev: 'Lidí na hlavní fotce (AI)', sirka: 100, format: '0', popis: 'Hlavní fotka z Disku (Odkaz na fotku) = společná fotka BĚŽCŮ. Spočítá ji Gemini v nočním přepočtu (jen výběhy od gemini_od_vybehu). Smazáním se spočítá znovu, opravit jde i ručně.' },
+      { klic: 'foto_stav',   nazev: 'Hlavní fotka – stav',  sirka: 160, popis: 'Kdy se hlavní fotka počítala, případně chyba. Po 3 chybách konec (smaž buňku = zkusit znovu).' }
     ],
     ukazka: [
       [1, '2023-01-04', 'konal se', '', '', 12, 9, 3, 7, 5, true, '', 'UKÁZKOVÝ ŘÁDEK – smaž']
@@ -139,6 +147,12 @@ var SCHEMA = {
       { klic: 'stav',    nazev: 'Stav',          sirka: 90, volby: ['čeká', 'schváleno', 'skryto'] },
       { klic: 'nahrano', nazev: 'Nahráno',       sirka: 130, format: 'd.m.yyyy H:mm' },
       { klic: 'poznamka', nazev: 'Poznámka',     sirka: 180 }
+    ],
+    // Přidané později – jako „za vzorci“, aby starší zálohy listu Fotky šly obnovit.
+    zaVzorci: [
+      { klic: 'druh',      nazev: 'Co je na fotce',      sirka: 100, volby: ['běh', 'NW', 'jiná'], popis: 'běh / NW = společná fotka skupiny, z ní se počítají lidi. jiná = cokoli jiného (nepočítá se). Vybírá člen při nahrání, admin může opravit.' },
+      { klic: 'lidi',      nazev: 'Lidí na fotce (AI)',  sirka: 90,  format: '0', popis: 'Napočítala AI (Gemini) při nočním přepočtu. Smazáním se fotka spočítá znovu. Opravit jde i ručně – číslo se pak bere tak, jak je.' },
+      { klic: 'lidi_stav', nazev: 'Počítání – stav',     sirka: 170, popis: 'Kdy a čím se počítalo, případně chyba. Po 3 chybách se to už nezkouší (smaž buňku = zkusit znovu).' }
     ],
     ukazka: []
   },

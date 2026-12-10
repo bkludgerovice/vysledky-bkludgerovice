@@ -64,6 +64,7 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
 .akceFoto{display:flex;gap:6px;margin-top:4px}
 .pridatFotku{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .pridatFotku p{font-size:14px;margin:6px 0 0}
+.druhFotky{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .bezFotky{padding:40px 20px;text-align:center;color:#fff;font-weight:600;margin:0}
 .tpanel h3{margin:0 0 8px;font-size:16px}
 .detail .jmena .ch{display:inline-flex;align-items:center;gap:2px}
@@ -276,18 +277,25 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
     var w = el('div', 'pridatFotku');
     if (o && o.mojeCekaji) w.appendChild(el('p', 'muted', '⏳ ' + (o.mojeCekaji === 1 ? 'Tvoje fotka čeká' : 'Tvoje fotky (' + o.mojeCekaji + ') čekají') + ' na schválení trenérem.'));
     var inp = el('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.hidden = true;
-    var b = el('button', 'tl', '📷 Přidat svou fotku'); b.type = 'button';
-    b.addEventListener('click', function () { inp.click(); });
+    var druh = '', tlacitka = [];
+    w.appendChild(el('p', 'muted', '📷 Přidat svou fotku – co je na ní?'));
+    var volby = el('div', 'druhFotky');
+    [['běh', '🏃 Společná fotka běžců'], ['NW', '🚶 Společná fotka NW'], ['jiná', '📷 Jiná fotka']].forEach(function (x) {
+      var b = el('button', 'tl' + (x[0] === 'jiná' ? '' : ' hl'), x[1]); b.type = 'button';
+      b.addEventListener('click', function () { druh = x[0]; inp.click(); });
+      tlacitka.push(b); volby.appendChild(b);
+    });
+    var zakazat = function (ano) { tlacitka.forEach(function (b) { b.disabled = ano; }); };
     inp.addEventListener('change', function () {
       var f = inp.files && inp.files[0]; if (!f) return;
-      var h = $('dHlaska'); h.hidden = false; h.className = 'hlaska'; h.textContent = 'Zmenšuju a nahrávám fotku…'; b.disabled = true;
-      B.zmensitFotku(f, 1600).then(function (data) { return B.post({ akce: 'nahratFotku', clen: ja.id, cislo: v[0], data: data }); })
-        .then(function (r) { b.disabled = false; inp.value = ''; h.className = 'hlaska' + (r.ok ? '' : ' chyba'); h.textContent = r.zprava || '';
+      var h = $('dHlaska'); h.hidden = false; h.className = 'hlaska'; h.textContent = 'Zmenšuju a nahrávám fotku…'; zakazat(true);
+      B.zmensitFotku(f, 1600).then(function (data) { return B.post({ akce: 'nahratFotku', clen: ja.id, cislo: v[0], data: data, druh: druh }); })
+        .then(function (r) { zakazat(false); inp.value = ''; h.className = 'hlaska' + (r.ok ? '' : ' chyba'); h.textContent = r.zprava || '';
           if (r.ok && !r.test && detail) { detail.mojeCekaji = (detail.mojeCekaji || 0) + 1; vykreslitAkce(v, detail); } })
-        .catch(function () { b.disabled = false; h.className = 'hlaska chyba'; h.textContent = 'Fotku se nepodařilo nahrát. Zkus to znovu.'; });
+        .catch(function () { zakazat(false); h.className = 'hlaska chyba'; h.textContent = 'Fotku se nepodařilo nahrát. Zkus to znovu.'; });
     });
-    w.appendChild(b); w.appendChild(inp);
-    w.appendChild(el('p', 'muted', 'Fotka se zmenší přímo v telefonu. Na webu se ukáže po schválení trenérem. Fotí se jen lidé, kteří s tím souhlasí.'));
+    w.appendChild(volby); w.appendChild(inp);
+    w.appendChild(el('p', 'muted', 'Ze společné fotky běžců a NW se v noci spočítá, kolik nás na výběhu bylo. Fotka se zmenší přímo v telefonu a na webu se ukáže po schválení trenérem. Fotí se jen lidé, kteří s tím souhlasí.'));
     box.appendChild(w);
   }
   function vykreslitCekajici(v, box) {

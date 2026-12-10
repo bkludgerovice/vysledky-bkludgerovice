@@ -1,7 +1,8 @@
 /**
  * #BehyLudgery – fotky od členů.
  *
- * POST {akce:'nahratFotku', clen, cislo, data}   – člen nahraje fotku k výběhu (JPEG v base64, zmenšený už v telefonu)
+ * POST {akce:'nahratFotku', clen, cislo, data, druh} – člen nahraje fotku k výběhu (JPEG v base64, zmenšený už v telefonu);
+ *                                                   druh běh / NW = společná fotka skupiny (počítají se z ní lidi), jiná
  * POST {akce:'trenerFotka', klic, foto, stav}    – trenér fotku schválí / skryje (stav 'schváleno' | 'skryto')
  * GET  ?akce=nahled&foto=F001&w=480[&klic=…]     – náhled fotky člena (neschválenou jen s klíčem trenéra)
  *
@@ -16,12 +17,28 @@ var MAX_FOTKA_ZNAKU = 2800000;   // base64 ≈ 2 MB
 function nacistFotkyClenu_() {
   var list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SCHEMA.fotky.nazev);
   if (!list) return [];
-  var c = sloupce_(SCHEMA.fotky), n = posledniRadek_(list) - 1;
+  var c = sloupce_(SCHEMA.fotky), n = posledniRadek_(list) - 1, ns = SCHEMA.fotky.sloupce.length, nz = SCHEMA.fotky.zaVzorci.length;
   if (n < 1) return [];
-  return list.getRange(2, 1, n, SCHEMA.fotky.sloupce.length).getValues().map(function (r, i) {
+  var sZa = list.getMaxColumns() >= ns + nz;   // sloupce „Co je na fotce“ atd. (před Založit / opravit strukturu chybí)
+  return list.getRange(2, 1, n, sZa ? ns + nz : ns).getValues().map(function (r, i) {
+    var lidi = sZa ? r[ns + 1] : '';
     return { id: String(r[c.id] || ''), vybeh: +r[c.vybeh] || 0, autor: String(r[c.autor] || ''), url: String(r[c.url] || ''),
-      stav: String(r[c.stav] || ''), nahrano: r[c.nahrano], radek: i + 2 };
+      stav: String(r[c.stav] || ''), nahrano: r[c.nahrano], radek: i + 2,
+      druh: sZa ? String(r[ns] || '') : '', lidi: lidi === '' || lidi === null || isNaN(+lidi) ? '' : +lidi, lidiStav: sZa ? String(r[ns + 2] || '') : '' };
   }).filter(function (f) { return f.id && f.vybeh; });
+}
+
+var DRUHY_FOTEK = ['běh', 'NW', 'jiná'];
+
+/** Odhady lidí ze společných fotek: { číslo výběhu: { beh: n|null, nw: n|null } }. Víc fotek téhož druhu = nejvyšší číslo. */
+function odhadyZFotek_() {
+  var o = {};
+  nacistFotkyClenu_().forEach(function (f) {
+    if (f.stav === 'skryto' || f.lidi === '' || !(f.druh === 'běh' || f.druh === 'NW')) return;
+    var x = o[f.vybeh] || (o[f.vybeh] = { beh: null, nw: null }), k = f.druh === 'NW' ? 'nw' : 'beh';
+    x[k] = Math.max(x[k] === null ? 0 : x[k], f.lidi);
+  });
+  return o;
 }
 
 /** Čísla výběhů, ke kterým je aspoň jedna schválená fotka od členů → počet. */
@@ -53,6 +70,7 @@ function nahratFotku_(p, test) {
   var data = String(p.data || '').replace(/^data:image\/jpeg;base64,/, '');
   if (!/^\/9j\//.test(data)) return { ok: false, kod: 'format', zprava: 'Tohle není fotka (čekám JPEG).' };
   if (data.length > MAX_FOTKA_ZNAKU) return { ok: false, kod: 'velka', zprava: 'Fotka je moc velká.' };
+  var druh = DRUHY_FOTEK.indexOf(String(p.druh || '')) >= 0 ? String(p.druh) : '';
 
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -71,7 +89,9 @@ function nahratFotku_(p, test) {
     var r = SCHEMA.fotky.sloupce.map(function () { return ''; });
     r[c.id] = id; r[c.vybeh] = cislo; r[c.autor] = clen.id; r[c.url] = soubor.getUrl(); r[c.stav] = 'čeká'; r[c.nahrano] = ted;
     r[c.poznamka] = 'Nahrál/a ' + clen.jmeno + ' přes web';
-    list.getRange(posledniRadek_(list) + 1, 1, 1, r.length).setValues([r]);
+    var radek = posledniRadek_(list) + 1;
+    list.getRange(radek, 1, 1, r.length).setValues([r]);
+    if (druh && list.getMaxColumns() > r.length) list.getRange(radek, r.length + 1).setValue(druh);
     upozornitNaFotku_(clen, cislo, nast);
     return o;
   } finally { lock.releaseLock(); }
