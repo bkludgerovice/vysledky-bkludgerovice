@@ -497,3 +497,9 @@ Všechno je v tabulce, čísla jsou návrh k úpravě:
 - **Po každé změně `.gs`**: `node behyludgery/apps-script/test/verze.js` (přepočítá otisky a `verze-skriptu.json`, jinak `verze.test.js` i GitHub selžou).
 - Test v prohlížeči (Playwright + Chrome) proti napodobenému Apps Scriptu: `node behyludgery/apps-script/test/e2e/e2e.test.js` (zápis přes QR s polohou, km, avatar, párování, fotka, režim trenéra, kontrola nasazení) a `… /e2e/sw.test.js` (service worker). Napodobené API jde pustit i samostatně: `node behyludgery/apps-script/test/e2e/api-mock.js 8790`.
 - Složka `apps-script/` se na FTP nenahrává (viz `.github/workflows/nasazeni.yml`).
+
+## Fáze 16 – odkaz z webu výsledků
+
+- [`odkaz-web.js`](odkaz-web.js) přidá do černé navigace `index.html` a `fotky.html` položku **#BehyLudgery** (s červenou tečkou) a na `index.html` nad Přehled pruh „Společné výběhy #BehyLudgery“ s tlačítky **Žebříček** a **Jak to funguje**. Pruh je vidět jen na záložce Přehled; do 6. 1. 2027 ukazuje štítek „Startujeme 6. 1. 2027“.
+- Do `index.html` a `fotky.html` přibyl jen řádek `<script src="behyludgery/odkaz-web.js" defer></script>` před `</body>` (stejně jako u `fotky-odkazy.js`). Pokud se `index.html` nahradí novou verzí, řádek do ní vraťte.
+- Nahrát web (sloučení do `main`): nový `behyludgery/odkaz-web.js`, mění se `index.html` a `fotky.html` (jeden řádek). Stránky aplikace mají dál `noindex`.
