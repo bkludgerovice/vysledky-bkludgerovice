@@ -295,7 +295,8 @@ dialog.detail::backdrop{background:rgba(0,0,0,.7)}
         .catch(function () { zakazat(false); h.className = 'hlaska chyba'; h.textContent = 'Fotku se nepodařilo nahrát. Zkus to znovu.'; });
     });
     w.appendChild(volby); w.appendChild(inp);
-    w.appendChild(el('p', 'muted', 'Ze společné fotky běžců a NW se v noci spočítá, kolik nás na výběhu bylo. Fotka se zmenší přímo v telefonu a na webu se ukáže po schválení trenérem. Fotí se jen lidé, kteří s tím souhlasí.'));
+    w.appendChild(el('p', 'muted', 'Běžci / NW: jen jedna společná fotka celé skupiny z výběhu – stačí, když ji nahraje jeden z vás. V noci se z ní spočítá, kolik nás bylo. Všechno ostatní (z trasy, detaily, další skupinovky) dej do „Jiná fotka“.'));
+    w.appendChild(el('p', 'muted', 'Fotka se zmenší přímo v telefonu a na webu se ukáže po schválení trenérem. Fotí se jen lidé, kteří s tím souhlasí.'));
     box.appendChild(w);
   }
   function vykreslitCekajici(v, box) {
