@@ -492,7 +492,7 @@ footer a{color:inherit}
     var zatim = celkem || !D.pristiStreda || D.pristiStreda.slice(0, 4) <= rok;
     var o = { kicker: 'Klub na #BehyLudgery', velke: celkem ? rozsah : rok, zatim: zatim, podtitul: 'Středeční výběhy BK Ludgeřovice', kresli: B.vytvoritShrnuti, soubor: 'klub-' + (celkem ? 'celkem' : rok) };
     o.dlazdice = [[x.vybehu, B.slovo(x.vybehu, 'společná středa', 'společné středy', 'společných střed')], [fmt(x.km, 0), 'km dohromady'],
-      [x.lidi, B.slovo(x.lidi, 'člověk se zapsal', 'lidé se zapsali', 'lidí se zapsalo')],
+      [fmt(x.ucasti, 0), B.slovo(x.ucasti, 'účast', 'účasti', 'účastí')],
       celkem ? [roky.length, B.slovo(roky.length, 'rok', 'roky', 'let')] : [x.novacku || 0, B.slovo(x.novacku || 0, 'nováček', 'nováčci', 'nováčků')]];
     o.radky = [];
     if (x.rekord) o.radky.push(['🎉', 'Rekordní středa: ' + (celkem ? x.rekord.datum : x.rekord.datum.replace(/ \d{4}$/, '')) + ', ' + x.rekord.pocet + ' ' + B.slovo(x.rekord.pocet, 'člověk', 'lidé', 'lidí')]);
@@ -500,7 +500,7 @@ footer a{color:inherit}
       var p = x.drsna.pocasi, t = p && p[1] !== null && p[1] !== undefined ? ', ' + String(p[1]).replace('-', '−') + ' °C' : '';
       o.radky.push([p && p[0] ? p[0] : '🥶', 'Nejdrsnější středa: ' + x.drsna.datum + t + ', i tak nás bylo ' + x.drsna.pocet]);
     }
-    o.radky.push(['🏃', fmt(x.ucasti, 0) + ' účastí, v průměru ' + fmt(x.ucasti / x.vybehu, 1) + ' lidí na středu']);
+    o.radky.push(['🏃', 'V průměru ' + fmt(x.ucasti / x.vybehu, 1) + ' lidí na středu']);
     o.nadpis = celkem ? 'Klub od roku ' + roky[0] : 'Klub v roce ' + rok;
     o.text = (celkem ? 'Středeční výběhy BK Ludgeřovice ' + rozsah : 'Rok ' + rok + ' na středečních výbězích BK Ludgeřovice') + ' 🏃 ' + B.POZVANKA + ', přidej se: https://' + B.WEB + '/';
     var h = $('klubRokNadpis'); h.textContent = celkem ? rozsah : rok; if (zatim) h.appendChild(el('small', '', 'ZATÍM'));
