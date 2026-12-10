@@ -23,7 +23,8 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 12b | Režim trenéra – admin připíše/odebere kohokoli u fotky, i fotografa (+1) | ✅ nasazeno |
 | 12c | Virtuální cesta klubu (mapa, zastávky, oslava) + graf km letos vs. minulé roky | ✅ nasazeno |
 | 12d | Fotky od členů (nahrání, schválení trenérem, galerie) | ✅ nasazeno |
-| 12e | Stránka Soukromí + losování o sezónní cenu | ✅ nasazeno |
+| 12e | Stránka Soukromí + losování o sezónní cenu (nahrazeno kvartálním losováním, 12q) | ✅ nasazeno |
+| 12q | Kvartální losování o ceny (aspoň 9 účastí v kvartálu), výzva pro partnery | ⏳ připraveno |
 | 12f | Automatické zálohy tabulky + obnova, postup „Když se něco pokazí“ | ✅ nasazeno 4. 12. 2026 |
 | 12g | Počasí k výběhům (Open-Meteo), odznak „Ani pes by nevyšel“, úrovně nad Legendou | ⏳ připraveno, nasazení po pilotu |
 | 12m | Sdílené shrnutí „Můj rok / Můj měsíc na #BehyLudgery“ + „Klub v roce“ | ⏳ připraveno |
@@ -487,7 +488,7 @@ Všechno je v tabulce, čísla jsou návrh k úpravě:
 - **Body**: 10 za účast, 1 za km, bonus 5 za každou další středu v sérii od 4. v řadě, za přivedeného parťáka 5 po jeho první účasti a 20, jakmile má 3 účasti, bonusy za odznaky.
 - **Úrovně** podle bodů: Nováček → Středeční pravidelník → Ludgeřovická stálice → Vytrvalec → Železná středa → Legenda #BehyLudgery → Nesmrtelný středař → Ludgeřovická ikona → Strážce středy.
 - **Odznaky**: první výběh, účasti (10, 25, 50, 100, 150, 200, 300), km (50 … 2000), série (4, 8, 12, 26 středí v řadě) a speciální: Zimní drsňák, Celý měsíc, Jubilejní výběh, Parťák (25 různých lidí), Přiveď parťáka, Obojživelník (běh i NW), Fotograf, Návrat, Pamětník (10 historických fotek), Ani pes by nevyšel (bronz, stříbro, zlato). Pravidla pro členy: stránka `jak-to-funguje/`.
-- **Sezónní odměny** zvlášť pro běh a NW: nejvíc účastí, nejvíc km, nejdelší série, objev sezóny a **losování** mezi všemi s aspoň 20 účastmi – šanci má každý, kdo chodí, ne jen nejrychlejší.
+- **Sezónní odměny** zvlášť pro běh a NW: nejvíc účastí, nejvíc km, nejdelší série, objev sezóny a **kvartální losování** o ceny mezi všemi s aspoň 9 účastmi v kvartálu (běh i NW dohromady) – šanci má každý, kdo chodí, ne jen nejrychlejší.
 - **Klubová výzva**: společný cíl km na sezónu s ukazatelem na webu.
 
 ## Pro vývoj
@@ -509,3 +510,23 @@ Všechno je v tabulce, čísla jsou návrh k úpravě:
 
 - Avatary a17–a28 (znamení) se nekreslí jako emoji – telefony je kreslí jako barevné „tlačítko“ s rámečkem (iPhone fialový čtvereček). Místo toho bílý symbol v barevném kolečku jako u ostatních avatarů: obrysy v `B.ZNAMENI` (`spolecne.js`, písmo Noto Sans Symbols Bold, SIL OFL), `B.znameniSvg` pro stránky, `B.kreslitZnameni` pro sdílené obrázky; i běžec na mapě cesty (`cesta.js`).
 - Jen web, Apps Script beze změny. Sdílené soubory `?v=12p`, service worker `behy-v18`.
+
+## Fáze 12q – kvartální losování o ceny
+
+Místo losování o sezónní cenu (20 účastí za rok, startovné) se losuje **každé čtvrtletí**. Rozhodl David 10. 12. 2026.
+
+- **Pravidlo:** v osudí je každý veřejný člen a schválený host, kdo má v kvartálu (leden–březen …) aspoň `losovani_kvartal_min` účastí (výchozí 9, běh i NW dohromady). Skrytí v žebříčku jsou v osudí taky, vyhraje-li, na webu je „vylosovaný člen“. Od kterého kvartálu se losuje: `losovani_od` (výchozí 2027 = od 1. čtvrtletí 2027). `losovani_zapnuto = ne` losování na webu skryje.
+- **Osudí se počítá samo:** nový list **Losování** (obnovuje ho noční přepočet, losování i Servis → Obnovit list Losování) ukazuje osudí aktuálního a minulého kvartálu a historii losování. List se celý přepisuje.
+- **Připomínka:** první noční přepočet po konci kvartálu pošle na `admin_email` e-mail „je čas losovat“ se seznamem osudí (jen jednou, a jen když se za kvartál ještě nelosovalo).
+- **Losování:** menu **#BehyLudgery → Vylosovat výherce kvartálu** → kvartál (prázdné = minulý), počet cen (výherců, každý vyhraje nejvýš jednou), text ceny → potvrdit. Výsledek se uloží do vlastnosti skriptu `losovani_<rok>-<kvartál>` (např. `losovani_2027-1`) včetně počtu lidí v osudí, jde do zálohy a ukáže se na webu. Losovat jde znovu (přepíše se).
+- **Web:** v rámečku nad žebříčkem aktuální kvartál, kolik lidí je v osudí a „Ty máš 5 z 9“ (podle telefonu), štítek **🎟 v osudí**, výsledky kvartálů vybrané sezóny a výzva **🤝 Chcete nás podpořit? Darujte ceny do losování** → `partneri_odkaz` (výchozí https://www.bkludgerovice.cz/kontakt/, prázdné = výzva se neukáže). Před 1. 1. 2027 web jen oznámí první losování. Text o startovném zmizel: `losovani_cena` se už nepoužívá a odměny `kral_ucasti` / `kral_km` se ukážou, jen když jsou v Nastavení vyplněné.
+- **Jak to funguje:** oddíl 5 přepsaný na kvartální losování s výzvou pro partnery.
+- `?akce=zebricek` vrací `kvartal` ({k, nazev, mesice, min, n} nebo {min, pristi}), u lidí `q` (účasti v aktuálním kvartálu), `losovani` po kvartálech ({nazev, v: [jména], n, c}) a `partneri`.
+
+### Nasazení
+
+1. Apps Script: nahraď **Losovani, Statistiky, Setup, Kilometry, Zaloha** (všech pět najednou, Statistiky bez nového Losovani spadne) → uložit → **Nasadit → Spravovat nasazení → tužka → Nová verze**.
+2. V tabulce obnov stránku, pak **#BehyLudgery → Servis → Založit / opravit strukturu** (doplní do Nastavení nové klíče `losovani_kvartal_min`, `losovani_od`, `losovani_zapnuto`, `partneri_odkaz`).
+3. V Nastavení smaž hodnoty `kral_ucasti` a `kral_km` (startovné) a smaž řádky `losovani_min_ucasti` a `losovani_cena` (už se nepoužívají).
+4. **Servis → Obnovit list Losování** – vznikne list Losování.
+5. Web: sloučit do `main`.

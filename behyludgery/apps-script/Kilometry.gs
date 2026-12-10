@@ -250,8 +250,9 @@ function prepocitatUcasti_() {
   if (zmenaZa) lv.getRange(2, zaOd, nv, nZa).setValues(za);
 
   smazatMezipameti_();   // žebříček a přehled výběhů hned s novými čísly
+  var los = typeof losovaniPoPrepoctu_ === 'function' ? losovaniPoPrepoctu_(new Date()) : '';   // list Losování + připomínka po konci kvartálu
   var zprava = 'Přepočet hotový. Účastí upraveno: ' + zmenUcasti + (novych ? ' (nová ID: ' + novych + ')' : '') +
-    ', výběhů s novým počtem lidí: ' + zmenVybehu + '.';
+    ', výběhů s novým počtem lidí: ' + zmenVybehu + '.' + (los ? ' ' + los : '');
   Logger.log(zprava);
   return zprava;
 }
@@ -269,4 +270,4 @@ function zapnoutAutomatickyPrepocet() {
   oznamit_('Automatický přepočet zapnutý: každý den kolem 21:00 a 2:00. Ručně ho spustíš přes menu „Přepočítat účasti a počty“.');
 }
 
-var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Kilometry'] = 'e799ddbd';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Kilometry'] = 'dccf86e2';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js
