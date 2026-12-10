@@ -1,7 +1,7 @@
 /* #BehyLudgery – service worker. Platí jen pro /behyludgery/, zbytek webu neovlivní.
    Stránky: nejdřív síť, bez signálu poslední uložená verze. Styly, skripty, ikony: z mezipaměti a na pozadí obnovit.
    API (script.google.com) se neukládá nikdy – zápis musí vždy jít na server. */
-var VERZE = 'behy-v14';
+var VERZE = 'behy-v15';
 var ZAKLAD = ['./', './zapis/', './profil/', './fotky/', './jak-to-funguje/', './spolecne.css', './spolecne.js', './config.js', './ikona-192.png', '../logo.png'];
 
 self.addEventListener('install', function (e) {
