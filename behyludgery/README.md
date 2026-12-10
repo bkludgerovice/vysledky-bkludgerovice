@@ -504,3 +504,8 @@ Všechno je v tabulce, čísla jsou návrh k úpravě:
 - Do `index.html` a `fotky.html` přibyl jen řádek `<script src="behyludgery/odkaz-web.js?v=2" defer></script>` (při změně skriptu zvýšit ?v=) před `</body>` (stejně jako u `fotky-odkazy.js`). Pokud se `index.html` nahradí novou verzí, řádek do ní vraťte.
 - Nahrát web (sloučení do `main`): nový `behyludgery/odkaz-web.js`, mění se `index.html` a `fotky.html` (jeden řádek). Stránky aplikace mají dál `noindex`.
 - **Přidat na plochu (PWA):** na žebříčku (`index.html`) karta „Měj #BehyLudgery na ploše“ – jen na mobilu v prohlížeči (ne v nainstalované aplikaci), zavřít jde křížkem (`localStorage` `behy-plocha-skryt`). Android/Chrome dostane tlačítko **Přidat na plochu** (`beforeinstallprompt`), jinde odkaz **Jak na to** → `jak-to-funguje/#plocha` (bod 8: iPhone Safari, iPhone Chrome, Android Chrome).
+
+## Fáze 12p – znamení zvěrokruhu bez rámečku
+
+- Avatary a17–a28 (znamení) se nekreslí jako emoji – telefony je kreslí jako barevné „tlačítko“ s rámečkem (iPhone fialový čtvereček). Místo toho bílý symbol v barevném kolečku jako u ostatních avatarů: obrysy v `B.ZNAMENI` (`spolecne.js`, písmo Noto Sans Symbols Bold, SIL OFL), `B.znameniSvg` pro stránky, `B.kreslitZnameni` pro sdílené obrázky; i běžec na mapě cesty (`cesta.js`).
+- Jen web, Apps Script beze změny. Sdílené soubory `?v=12p`, service worker `behy-v18`.

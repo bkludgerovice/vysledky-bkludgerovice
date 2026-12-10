@@ -72,7 +72,8 @@
     if (o.avatar) {   // osobní cesta: běží člověk – klubový avatar, nebo iniciály
       var av = B.AVATARY && B.AVATARY[o.avatar.kod];
       uzel(bezec, 'circle', { r: 25, fill: av ? av[1] : (B.barvaJmena ? B.barvaJmena(o.avatar.jmeno) : '#c71720'), class: 'avatar' });
-      if (av) uzel(bezec, 'text', { 'text-anchor': 'middle', y: 10, 'font-size': 28 }, av[0]);
+      if (av && B.ZNAMENI && B.ZNAMENI[o.avatar.kod]) uzel(bezec, 'path', { d: B.ZNAMENI[o.avatar.kod], fill: '#fff', transform: 'translate(-13 -13) scale(.26)' });   // znamení: bílý symbol, ne emoji s rámečkem
+      else if (av) uzel(bezec, 'text', { 'text-anchor': 'middle', y: 10, 'font-size': 28 }, av[0]);
       else uzel(bezec, 'text', { 'text-anchor': 'middle', y: 8, 'font-size': 22, 'font-weight': 800, fill: '#fff', 'font-family': 'Barlow Condensed, Arial Narrow, sans-serif' }, B.inicialy ? B.inicialy(o.avatar.jmeno) : '');
     } else {
       uzel(bezec, 'circle', { r: 25 });
