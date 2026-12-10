@@ -186,6 +186,15 @@ footer a{color:inherit}
 .shrnuti .dlazdice span{color:rgba(255,255,255,.88)}
 .shrnuti ul{list-style:none;margin:0 0 14px;padding:0;font-weight:600}
 .shrnuti li{padding:4px 0}
+.plocha{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.plocha img{width:44px;height:44px;border-radius:10px;flex:none}
+.plocha .pt{flex:1 1 200px;margin:0}
+.plocha .pt b{display:block}
+.plocha .pa{display:flex;gap:8px;align-items:center}
+.plocha .tl{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.plocha .tl.hl{background:var(--red);border-color:var(--red);color:#fff}
+.plocha .tl[hidden]{display:none}
+.plocha .zavrit{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;min-width:44px;min-height:44px;cursor:pointer}
 .shrnuti .tl{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid #fff;cursor:pointer;font:inherit;font-weight:700}
 .shrnuti .tl.hl{background:#fff;border-color:#fff;color:var(--red-deep)}
 </style>
@@ -207,6 +216,11 @@ footer a{color:inherit}
 </header>
 
 <main id="obsah">
+  <section class="card plocha" id="plocha" hidden>
+    <img src="ikona-192.png" alt="">
+    <p class="pt"><b>Měj #BehyLudgery na ploše</b><span id="plochaText">Ve středu se pak zapíšeš jedním klepnutím.</span></p>
+    <div class="pa"><button type="button" class="tl hl" id="plochaInstal" hidden>Přidat na plochu</button><a class="tl" id="plochaNavod" href="jak-to-funguje/#plocha">Jak na to</a><button type="button" class="zavrit" id="plochaZavrit" aria-label="Skrýt">×</button></div>
+  </section>
   <p class="nacitani" id="nacitani">Načítám žebříček…</p>
   <div id="data" hidden>
 
@@ -724,6 +738,29 @@ footer a{color:inherit}
   if (!API) { $('nacitani').textContent = 'Chybí adresa API v behyludgery/config.js.'; return; }
   var neslo = function () { $('nacitani').textContent = 'Žebříček se nepodařilo načíst. Zkontroluj připojení a obnov stránku.'; };
   window.BEHY.rychle('zebricek', null, function (o) { if (!o || !o.ok) return neslo(); start(o); }, neslo);
+})();
+</script>
+<script>
+/* Nápověda „Přidat na plochu“: jen v prohlížeči (ne v nainstalované aplikaci), dokud ji člověk nezavře.
+   Android/Chrome nabídne instalaci přímo (beforeinstallprompt), jinde odkaz na návod v Jak to funguje. */
+(function () {
+  var box = document.getElementById('plocha'); if (!box) return;
+  var nainst = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var skryto = false; try { skryto = localStorage.getItem('behy-plocha-skryt') === '1'; } catch (e) {}
+  if (nainst || skryto) return;
+  var mobil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var udalost = null, btn = document.getElementById('plochaInstal');
+  var schovat = function (trvale) { box.hidden = true; if (trvale) try { localStorage.setItem('behy-plocha-skryt', '1'); } catch (e) {} };
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); udalost = e; btn.hidden = false; box.hidden = false;
+  });
+  btn.addEventListener('click', function () {
+    if (!udalost) return; udalost.prompt();
+    udalost.userChoice.then(function (v) { if (v && v.outcome === 'accepted') schovat(true); udalost = null; btn.hidden = true; });
+  });
+  window.addEventListener('appinstalled', function () { schovat(true); });
+  document.getElementById('plochaZavrit').addEventListener('click', function () { schovat(true); });
+  if (mobil) box.hidden = false;
 })();
 </script>
 </body>
