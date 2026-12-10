@@ -1,0 +1,88 @@
+/**
+ * #BehyLudgery – kolik lidí je na společné fotce běžců a NW (Gemini, AI od Googlu).
+ *
+ * Noční přepočet (prepocitatUcasti) projde list Fotky: fotky s „Co je na fotce“ = běh / NW,
+ * které nejsou skryté a ještě nemají „Lidí na fotce (AI)“, pošle do Gemini a číslo zapíše.
+ * Z čísel pak přepočet doplní Odhad z fotek a počty lidí ve Výběhech (viz prepocitatUcasti_).
+ *
+ * Klíč: Vlastnosti skriptu → gemini_klic (nikdy ne do tabulky ani do repozitáře).
+ * Používat jen s placenou verzí Gemini API – pak Google fotky nepoužívá k trénování.
+ */
+
+var GEMINI_MAX_NA_BEH = 8;     // fotek za jeden přepočet (pojistka času běhu skriptu)
+var GEMINI_MAX_POKUSU = 3;
+var GEMINI_ZADANI =
+  'Count the people in this group photo from an evening club run (runners or Nordic walkers). ' +
+  'Count every person who is at least partly visible: people in the back rows, partly hidden, wearing hoods, hats or headlamps, ' +
+  'facing away, or crouching in front. It may be dark and lit by flash or headlamps. Count each person exactly once. ' +
+  'Do not count people on posters, screens or reflections. Reply with JSON only: {"lidi": <integer>}.';
+
+/** Vrátí krátké hlášení (prázdné = nic k práci / vypnuto). */
+function spocitatLidiNaFotkach_(limit) {
+  var nast = nacistNastaveni();
+  if (String(nast.gemini_pocitat || 'ano').toLowerCase() === 'ne') return '';
+  var fotky = nacistFotkyClenu_().filter(function (f) {
+    return (f.druh === 'běh' || f.druh === 'NW') && f.stav !== 'skryto' && f.lidi === '' && pokusuGemini_(f.lidiStav) < GEMINI_MAX_POKUSU;
+  });
+  if (!fotky.length) return '';
+  var klic = PropertiesService.getScriptProperties().getProperty('gemini_klic');
+  if (!klic) return 'Lidi na fotkách: čeká ' + fotky.length + ' fotek, ale ve Vlastnostech skriptu chybí gemini_klic.';
+  var model = String(nast.gemini_model || 'gemini-flash-latest').trim();
+  var list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SCHEMA.fotky.nazev), za = SCHEMA.fotky.sloupce.length + 1;
+  var hotovo = 0, chyb = 0, posledniChyba = '';
+  fotky.slice(0, limit || GEMINI_MAX_NA_BEH).forEach(function (f) {
+    try {
+      var id = idSouboruZOdkazu_(f.url);
+      if (!id) throw new Error('fotka nemá odkaz na Drive');
+      var n = zeptatSeGemini_(klic, model, obrazekProPocitani_(id));
+      list.getRange(f.radek, za + 1, 1, 2).setValues([[n, 'Gemini ' + Utilities.formatDate(new Date(), 'Europe/Prague', 'd. M. yyyy HH:mm')]]);
+      hotovo++;
+    } catch (e) {
+      chyb++; posledniChyba = e.message;
+      var pokus = pokusuGemini_(f.lidiStav) + 1;
+      list.getRange(f.radek, za + 2).setValue('Chyba (pokus ' + pokus + '/' + GEMINI_MAX_POKUSU + '): ' + String(e.message).substring(0, 150));
+    }
+  });
+  return 'Lidi na fotkách: spočítáno ' + hotovo + (chyb ? ', chyb ' + chyb + ' (' + posledniChyba + ')' : '') +
+    (fotky.length > hotovo + chyb ? ', zbývá ' + (fotky.length - hotovo - chyb) + ' na příště' : '') + '.';
+}
+
+function pokusuGemini_(stav) {
+  var m = String(stav || '').match(/pokus (\d+)/);
+  return m ? +m[1] : 0;
+}
+
+/** Fotka zmenšená na 1600 px (náhled z Drivu), base64 JPEG. */
+function obrazekProPocitani_(id) { return stahnoutNahled_(id, 1600); }
+
+/** Jedna fotka → počet lidí (celé číslo). Při chybě vyhodí výjimku s lidskou hláškou. */
+function zeptatSeGemini_(klic, model, data) {
+  var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+  var telo = {
+    contents: [{ parts: [{ text: GEMINI_ZADANI }, { inline_data: { mime_type: 'image/jpeg', data: data } }] }],
+    generationConfig: { temperature: 0, responseMimeType: 'application/json',
+      responseSchema: { type: 'OBJECT', properties: { lidi: { type: 'INTEGER' } }, required: ['lidi'] } }
+  };
+  var r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': klic },
+    payload: JSON.stringify(telo), muteHttpExceptions: true });
+  var kod = r.getResponseCode(), text = r.getContentText(), o;
+  try { o = JSON.parse(text); } catch (e) { throw new Error('Gemini vrátil nečitelnou odpověď (HTTP ' + kod + ')'); }
+  if (kod !== 200) throw new Error('Gemini HTTP ' + kod + ': ' + ((o.error && o.error.message) || '').substring(0, 120));
+  var c = o.candidates && o.candidates[0], casti = (c && c.content && c.content.parts) || [];
+  var odpoved = casti.map(function (x) { return x.text || ''; }).join('').trim();
+  var n;
+  try { n = JSON.parse(odpoved).lidi; } catch (e) { var m = odpoved.match(/\d+/); n = m ? +m[0] : NaN; }
+  n = Math.round(+n);
+  if (!(n >= 0 && n <= 300)) throw new Error('Gemini nevrátil počet lidí' + (c && c.finishReason ? ' (' + c.finishReason + ')' : ''));
+  return n;
+}
+
+/** Menu Servis: spočítat teď (i jako zkouška klíče) a hned přepočítat počty. */
+function spocitatLidiMenu() {
+  if (!PropertiesService.getScriptProperties().getProperty('gemini_klic'))
+    return oznamit_('Chybí klíč Gemini.\n\nApps Script → Nastavení projektu (ozubené kolo) → Vlastnosti skriptu → Přidat:\nnázev gemini_klic, hodnota = klíč z aistudio.google.com.');
+  var t = spocitatLidiNaFotkach_(20) || 'Žádná společná fotka (běh / NW) nečeká na spočítání.';
+  var zamek = LockService.getScriptLock(); zamek.waitLock(30000);
+  try { t += '\n\n' + prepocitatUcasti_(); } finally { zamek.releaseLock(); }
+  oznamit_(t);
+}
