@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../spolecne.css?v=12n">
+<link rel="stylesheet" href="../spolecne.css?v=12o">
 <link rel="stylesheet" href="../cesta.css">
 <style>
 .mojeCesta .cStav{font-size:17px;font-weight:600;margin:0 0 4px}
@@ -60,6 +60,7 @@ td.r,th.r{text-align:right}
 .vyber{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;margin-top:12px}
 .vyber button{display:grid;place-items:center;gap:4px;background:none;border:2px solid transparent;border-radius:14px;padding:6px 2px;cursor:pointer;font:inherit;font-size:12px;color:var(--muted)}
 .vyber button[aria-pressed=true]{border-color:var(--red);color:var(--ink)}
+.vyberSkupina{grid-column:1/-1;margin:8px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
 .parta{display:flex;flex-wrap:wrap;gap:8px}
 .parta a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;text-decoration:none;color:var(--ink);font-weight:600}
 .shrnuti{background:linear-gradient(160deg,#d01c26,#6e0912);color:#fff;border:0}
@@ -77,7 +78,7 @@ td.r,th.r{text-align:right}
 .shrnuti .tl.hl{background:#fff;border-color:#fff;color:var(--red-deep)}
 </style>
 <script src="../config.js"></script>
-<script src="../spolecne.js?v=12n"></script>
+<script src="../spolecne.js?v=12o"></script>
 <script src="../cesta.js"></script>
 </head>
 <body>
@@ -501,6 +502,7 @@ td.r,th.r{text-align:right}
     var box = $('avatary'); box.innerHTML = '';
     var moznosti = [''].concat(Object.keys(B.AVATARY));
     moznosti.forEach(function (k) {
+      if (B.AVATAR_SKUPINY && B.AVATAR_SKUPINY[k]) box.appendChild(el('p', 'vyberSkupina', B.AVATAR_SKUPINY[k]));
       var b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String((P.clen.avatar || '') === k));
       b.appendChild(B.avatar(P.clen.jmeno, k, 52)); b.appendChild(el('span', '', k ? B.AVATARY[k][2] : 'Iniciály'));
       b.setAttribute('aria-label', k ? 'Avatar ' + B.AVATARY[k][2] : 'Iniciály');

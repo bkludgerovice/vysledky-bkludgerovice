@@ -424,7 +424,7 @@ Do Nastavení (Úrovně) přibudou **Nesmrtelný středař 4000**, **Ludgeřovic
 
 1. **Apps Script**: nahraď **Profil** a **Statistiky**. Uložit.
 2. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
-3. Pak se nahraje web (sloučení do `main`). Sdílené soubory mají `?v=12n` a service worker `behy-v14`.
+3. Pak se nahraje web (sloučení do `main`). Sdílené soubory mají `?v=12o` a service worker `behy-v14`.
 
 ## Zálohy a návrat zpět („Když se něco pokazí“)
 

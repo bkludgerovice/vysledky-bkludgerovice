@@ -125,8 +125,13 @@
     a01: ['🏃', '#c71720', 'Běžec'], a02: ['🚶', '#1d4f91', 'Chodec'], a03: ['🦊', '#d0661c', 'Liška'], a04: ['⚡', '#7a3e9d', 'Blesk'],
     a05: ['🔥', '#9e0f1c', 'Oheň'], a06: ['🦌', '#7a5230', 'Jelen'], a07: ['🐺', '#4f5b66', 'Vlk'], a08: ['🦅', '#2f5d50', 'Orel'],
     a09: ['⛰️', '#3f6e8c', 'Hora'], a10: ['🌙', '#2b2d6e', 'Noc'], a11: ['☀️', '#c98a00', 'Slunce'], a12: ['🐢', '#3c7d4f', 'Želva'],
-    a13: ['🦁', '#a8641a', 'Lev'], a14: ['🐝', '#8a6d00', 'Včela'], a15: ['🌲', '#1f5f36', 'Les'], a16: ['❤️', '#b0123a', 'Srdce']
+    a13: ['🦁', '#a8641a', 'Lev'], a14: ['🐝', '#8a6d00', 'Včela'], a15: ['🌲', '#1f5f36', 'Les'], a16: ['❤️', '#b0123a', 'Srdce'],
+    // Znamení zvěrokruhu (a17–a28)
+    a17: ['♈\uFE0F', '#c0392b', 'Beran'], a18: ['♉\uFE0F', '#6d8b3a', 'Býk'], a19: ['♊\uFE0F', '#d4a017', 'Blíženci'], a20: ['♋\uFE0F', '#5b7fa6', 'Rak'],
+    a21: ['♌\uFE0F', '#d0661c', 'Lev (znamení)'], a22: ['♍\uFE0F', '#7a8a4a', 'Panna'], a23: ['♎\uFE0F', '#8e5ea2', 'Váhy'], a24: ['♏\uFE0F', '#7b1e2e', 'Štír'],
+    a25: ['♐\uFE0F', '#3a5ba0', 'Střelec'], a26: ['♑\uFE0F', '#5a4a3a', 'Kozoroh'], a27: ['♒\uFE0F', '#1f8a9e', 'Vodnář'], a28: ['♓\uFE0F', '#2f6f8f', 'Ryby']
   };
+  B.AVATAR_SKUPINY = { a17: 'Znamení zvěrokruhu' };   // nadpis před avatarem ve výběru
   var BARVY_INICIAL = ['#c71720', '#1d4f91', '#2f5d50', '#7a3e9d', '#a8641a', '#3f6e8c', '#9e0f1c', '#4f5b66'];
   B.inicialy = function (j) {
     var c = String(j || '?').trim().split(/\s+/);
