@@ -15,7 +15,7 @@
  * POST {akce:'trenerOdebrat', klic, cislo, clen}          – odebere účast (ne QR)
  */
 
-var AVATAR_PLATNY = /^a(0[1-9]|1[0-6])$/;
+var AVATAR_PLATNY = /^a(0[1-9]|1[0-9]|2[0-8])$/;   // a01–a16 + znamení zvěrokruhu a17–a28
 var CACHE_VYBEHY = 'vybehy-v2';
 var NAHLED_SIRKA = 1200;
 var NAHLED_CACHE_S = 21600;   // 6 h
