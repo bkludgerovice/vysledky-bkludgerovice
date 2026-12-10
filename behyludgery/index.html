@@ -186,10 +186,11 @@ footer a{color:inherit}
 .shrnuti .dlazdice span{color:rgba(255,255,255,.88)}
 .shrnuti ul{list-style:none;margin:0 0 14px;padding:0;font-weight:600}
 .shrnuti li{padding:4px 0}
+.shrnuti .tl{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid #fff;cursor:pointer;font:inherit;font-weight:700}
 .shrnuti .tl.hl{background:#fff;border-color:#fff;color:var(--red-deep)}
 </style>
 <script src="config.js"></script>
-<script src="spolecne.js?v=12m"></script>
+<script src="spolecne.js?v=12n"></script>
 <script src="cesta.js"></script>
 <link rel="stylesheet" href="cesta.css">
 </head>
@@ -208,6 +209,16 @@ footer a{color:inherit}
 <main id="obsah">
   <p class="nacitani" id="nacitani">Načítám žebříček…</p>
   <div id="data" hidden>
+
+    <section class="card shrnuti" id="klubRok" hidden>
+      <p class="kicker">Klub na #BehyLudgery</p>
+      <h2 id="klubRokNadpis"></h2>
+      <div class="dlazdice" id="klubRokDlazdice"></div>
+      <ul id="klubRokRadky"></ul>
+      <button type="button" class="tl hl" id="btnKlubRok">Sdílet rok klubu</button>
+      <p style="margin:12px 0 0;font-size:15px"><a href="profil/" style="color:#fff;font-weight:700">Tvůj vlastní rok najdeš na svém profilu →</a></p>
+    </section>
+
 
     <section class="card cesta vyzva" id="cesta" hidden>
       <p class="kicker">Virtuální cesta klubu <span id="cestaRok"></span></p>
@@ -236,15 +247,6 @@ footer a{color:inherit}
       <div class="cisla"><span class="velke num" id="vyzvaKm"></span><span class="muted num" id="vyzvaCil"></span></div>
       <div class="pruh" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="vyzvaPruh"><span></span></div>
       <p class="muted" style="margin:8px 0 0;font-size:14px">Počítají se km všech na středečních výbězích – i těch, kdo se nezapsali (podle počtu na fotce).</p>
-    </section>
-
-    <section class="card shrnuti" id="klubRok" hidden>
-      <p class="kicker">Klub na #BehyLudgery</p>
-      <h2 id="klubRokNadpis"></h2>
-      <div class="dlazdice" id="klubRokDlazdice"></div>
-      <ul id="klubRokRadky"></ul>
-      <button type="button" class="tl hl" id="btnKlubRok">Sdílet rok klubu</button>
-      <p style="margin:12px 0 0;font-size:15px"><a href="profil/" style="color:#fff;font-weight:700">Tvůj vlastní rok najdeš na svém profilu →</a></p>
     </section>
 
     <div class="dlazdice" id="dlazdice"></div>

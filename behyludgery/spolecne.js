@@ -44,7 +44,12 @@
   B.post = function (data) {
     if (B.TEST) { data.test = true; if (B.CAS) data.cas = B.CAS; }
     var k = B.klic(); if (k && data.clen && k.id === data.clen && !data.klicClena) data.klicClena = k.klic;   // klíč jen ke svému profilu
-    return fetch(B.api, { method: 'POST', body: JSON.stringify(data) }).then(function (r) { return r.json(); });
+    return fetch(B.api, { method: 'POST', body: JSON.stringify(data) }).then(function (r) { return r.json(); })
+      .then(function (o) { if (o && o.ok && !o.test) B.zapomenoutUlozena(); return o; });
+  };
+  /* Po každé úspěšné změně (avatar, km, zápis, fotka…) zahodit uložená data, ať se příště neukáže starý stav. */
+  B.zapomenoutUlozena = function () {
+    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('behy-c-') === 0) localStorage.removeItem(k); }); } catch (e) {}
   };
 
   /* ---------- zapamatovaný člověk (stejný klíč jako stránka zápisu) ---------- */
