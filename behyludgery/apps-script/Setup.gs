@@ -36,6 +36,7 @@ function onOpen() {
     .addItem('Vygenerovat výběhy do dneška', 'vygenerovatVybehy')
     .addItem('Stáhnout počasí k výběhům (i historii)', 'stahnoutPocasiMenu')
     .addItem('Nahrát data za rok 2023', 'nahratRok2023')
+    .addItem('Obnovit list Losování', 'obnovitPrehledLosovaniMenu')
     .addSeparator()
     .addItem('Obnovit ze zálohy…', 'obnovitZeZalohy');
   ui.createMenu('#BehyLudgery')
@@ -46,7 +47,7 @@ function onOpen() {
     .addItem('Vypnout režim trenéra', 'vypnoutRezimTrenera')
     .addSeparator()
     .addItem('Zálohovat teď', 'zalohovatTed')
-    .addItem('Vylosovat výherce sezóny', 'vylosovatVyherce')
+    .addItem('Vylosovat výherce kvartálu', 'vylosovatVyherce')
     .addSeparator()
     .addSubMenu(clenove)
     .addSubMenu(fotky)
@@ -270,12 +271,14 @@ function vychoziNastaveni() {
     ['Úrovně', 'Ludgeřovická ikona', '6500', 'PŘÍKLAD'],
     ['Úrovně', 'Strážce středy', '10000', 'PŘÍKLAD'],
 
-    ['Odměny', 'kral_ucasti', 'startovné zdarma', 'Nejvíc účastí v sezóně – zvlášť běh a NW. PŘÍKLAD odměny.'],
-    ['Odměny', 'kral_km', 'startovné zdarma', 'Nejvíc km v sezóně – zvlášť běh a NW.'],
+    ['Odměny', 'kral_ucasti', '', 'Odměna za nejvíc účastí v sezóně – zvlášť běh a NW. Prázdné = na webu se nezobrazí.'],
+    ['Odměny', 'kral_km', '', 'Odměna za nejvíc km v sezóně – zvlášť běh a NW. Prázdné = na webu se nezobrazí.'],
     ['Odměny', 'nejdelsi_serie', 'klubové triko', 'Nejdelší série v sezóně. PŘÍKLAD.'],
     ['Odměny', 'objev_sezony', 'klubová čelenka', 'Nejvíc účastí z těch, kdo v sezóně přišli poprvé. PŘÍKLAD.'],
-    ['Odměny', 'losovani_min_ucasti', '20', 'Losování o startovné mezi všemi s aspoň tolika účastmi v sezóně – šanci má každý, ne jen nejrychlejší.'],
-    ['Odměny', 'losovani_cena', 'startovné zdarma', 'PŘÍKLAD.'],
+    ['Odměny', 'losovani_kvartal_min', '9', 'Kvartální losování o ceny: v osudí je každý, kdo má v kvartálu aspoň tolik účastí (běh i NW dohromady). Losuje se v menu #BehyLudgery → Vylosovat výherce kvartálu.'],
+    ['Odměny', 'losovani_od', '2027', 'Od které sezóny (nebo kvartálu, např. 2027-2) se losuje. Dřív web jen oznámí první losování.'],
+    ['Odměny', 'losovani_zapnuto', 'ano', 'ne = losování se na webu vůbec neukáže a nechodí připomínky.'],
+    ['Odměny', 'partneri_odkaz', 'https://www.bkludgerovice.cz/kontakt/', 'Kam vede výzva „Chcete nás podpořit? Darujte ceny do losování“ v žebříčku. Prázdné = výzva se neukáže. Žádný osobní e-mail – web je veřejný.'],
     ['Odměny', 'klubova_vyzva_km', '5000', 'Společný cíl klubu na sezónu v km (ukazatel na webu). PŘÍKLAD.'],
     ['Odměny', 'klubova_vyzva_nazev', 'Společně kolem republiky', 'Název klubové výzvy. PŘÍKLAD.'],
     ['Odměny', 'klubova_cesta', 'maratony', 'Virtuální cesta klubu po mapě: maratony = po maratonských městech až do Athén (7 126 km), evropa = okruh Evropou (7 053 km), afrika = na Kilimandžáro (8 053 km). Prázdné = jen ukazatel podle klubova_vyzva_km.'],
@@ -499,4 +502,4 @@ function schvalitHosty() {
   ui.alert('Schváleno hostů: ' + cekaji.length + '. V žebříčku budou do pár minut.');
 }
 
-var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Setup'] = '4f1ae93d';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Setup'] = 'f9585384';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

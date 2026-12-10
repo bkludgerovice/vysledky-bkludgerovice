@@ -16,8 +16,10 @@ const C = ss.getSheetByName('Členové'), U = ss.getSheetByName('Účasti');
 // vlastnosti: jen losování, nikdy klíče
 props.set('losovani_2026', '{"id":"M001"}'); props.set('trener_klic', 'TAJNE'); props.set('strava_client_secret', 'TAJNE');
 props.set('strava_M001', '{"t":1}'); props.set('fotky_klic', 'TAJNE'); props.set('losovani_xx', 'x');
+props.set('losovani_2027-1', '{"vyherci":["M001"]}'); props.set('losovani_pripominka_2027-1', 'x');
 const vl = run('vlastnostiKZaloze_(PropertiesService.getScriptProperties().getProperties())');
-assert(vl.length === 1 && vl[0][0] === 'losovani_2026', 'do zálohy jde jen losování');
+assert(vl.length === 2 && vl[0][0] === 'losovani_2026' && vl[1][0] === 'losovani_2027-1', 'do zálohy jde jen losování (sezónní i kvartální)');
+props.delete('losovani_2027-1'); props.delete('losovani_pripominka_2027-1');
 assert(!JSON.stringify(vl).includes('TAJNE'), 'žádný tajný klíč v záloze');
 
 // úklid: ponechá 12 nejnovějších
