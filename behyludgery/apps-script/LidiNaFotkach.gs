@@ -75,14 +75,24 @@ function pokusuGemini_(stav) {
   return m ? +m[1] : 0;
 }
 
-/** Fotka zmenšená na 1600 px (náhled z Drivu), base64 JPEG. */
+/** Typ obrázku podle prvních bajtů (náhled z Drivu je JPEG; když náhled ještě není, přijde originál – PNG, WEBP, HEIC z mobilu). */
+function mimeZBase64_(data) {
+  var z = String(data).substring(0, 16);
+  if (z.indexOf('/9j/') === 0) return 'image/jpeg';
+  if (z.indexOf('iVBOR') === 0) return 'image/png';
+  if (z.indexOf('UklGR') === 0) return 'image/webp';
+  if (/^AAAA..Z0eX/.test(z)) return 'image/heic';   // „ftyp“ kontejner (HEIC z iPhonu)
+  return 'image/jpeg';
+}
+
+/** Fotka zmenšená na 1600 px (náhled z Drivu), base64. */
 function obrazekProPocitani_(id) { return stahnoutNahled_(id, 1600); }
 
 /** Jedna fotka → počet lidí (celé číslo). Při chybě vyhodí výjimku s lidskou hláškou. */
 function zeptatSeGemini_(klic, model, data) {
   var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
   var telo = {
-    contents: [{ parts: [{ text: GEMINI_ZADANI }, { inline_data: { mime_type: 'image/jpeg', data: data } }] }],
+    contents: [{ parts: [{ text: GEMINI_ZADANI }, { inline_data: { mime_type: mimeZBase64_(data), data: data } }] }],
     generationConfig: { temperature: 0, responseMimeType: 'application/json',
       responseSchema: { type: 'OBJECT', properties: { lidi: { type: 'INTEGER' } }, required: ['lidi'] } }
   };
