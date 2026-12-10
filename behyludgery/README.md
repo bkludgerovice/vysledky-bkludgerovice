@@ -52,7 +52,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 
 1. Ze svého seznamu zkopíruj celá jména a vlož je do listu **Členové** do sloupce **Celé jméno** (od prvního volného řádku).
 2. Ke každému vyber **Výchozí aktivitu** (běh / NW). Když máš e-maily, vlož je do sloupce **E-mail**.
-3. **#BehyLudgery → Servis → Doplnit ID a výchozí hodnoty členům.** Každý dostane ID (M001…), stav „člen“ a zaškrtnuté Aktivní.
+3. **#BehyLudgery → Členové a klíče → Doplnit ID a výchozí hodnoty členům.** Každý dostane ID (M001…), stav „člen“ a zaškrtnuté Aktivní.
 4. Skript hned vypíše kontrolu: neúplná jména, chybějící aktivitu a možné duplicity (porovnává bez diakritiky a bez ohledu na pořadí jména a příjmení). Opravy udělej ručně a kontrolu kdykoli zopakuj přes **Zkontrolovat seznam členů**.
 
 Menu jde spustit opakovaně – nic nesmaže, jen doplní chybějící listy, sloupce, nastavení a odznaky. Tvoje úpravy nepřepíše.
@@ -193,7 +193,7 @@ Přepočítává se každou noc i pro historii. Lidé z fotky bez jména (Neiden
 
 1. **Rozšíření → Apps Script**: nahraď obsah souborů **Api** a **Setup** novými verzemi, přidej soubor **Kilometry** (+ → Skript) s obsahem [`apps-script/Kilometry.gs`](apps-script/Kilometry.gs). Uložit.
 2. **Nasadit → Spravovat nasazení → tužka → Verze: Nová verze → Nasadit.**
-3. V tabulce F5, pak **#BehyLudgery → Servis → Zapnout automatický přepočet (21:00 a 2:00)**. Google požádá o nové povolení (spouštění podle času) – povolit.
+3. V tabulce F5, pak **#BehyLudgery → Automatické úlohy → Zapnout automatický přepočet (21:00 a 2:00)**. Google požádá o nové povolení (spouštění podle času) – povolit.
 4. Pak se nahraje nová stránka na web (sloučení do `main`).
 
 Zkouška bez zápisu: `…/behyludgery/zapis/?test=1&cas=2026-12-09T20:00` (večer – karta km), `cas=2026-12-09T19:00` (dodatečný zápis).
@@ -206,7 +206,7 @@ Zkouška bez zápisu: `…/behyludgery/zapis/?test=1&cas=2026-12-09T20:00` (več
 - **Vypnout:** Nastavení `pripominka_zapnuta = ne`. Kdo připomínky nechce, odpoví na e-mail → admin mu smaže e-mail v listu Členové.
 - Limit Googlu: 100 e-mailů denně (běžný Gmail) / 1 500 (Google Workspace).
 
-Nasazení: do Apps Scriptu přidat soubor **`Pripominky.gs`**, nahradit **`Setup.gs`** → uložit → obnovit tabulku → **#BehyLudgery → Servis → Zapnout připomínky km e-mailem (středa večer)** → pro kontrolu **Poslat mi ukázku připomínky km** (přijde na `admin_email`). Nové nasazení webové aplikace není potřeba.
+Nasazení: do Apps Scriptu přidat soubor **`Pripominky.gs`**, nahradit **`Setup.gs`** → uložit → obnovit tabulku → **#BehyLudgery → Automatické úlohy → Zapnout připomínky km e-mailem (středa večer)** → pro kontrolu **Poslat mi ukázku připomínky km** (přijde na `admin_email`). Nové nasazení webové aplikace není potřeba.
 
 ## Fáze 9 – žebříčky a statistiky
 
@@ -254,7 +254,7 @@ Počítá se vše z existujících účastí (i zpětně za 2023–2026), nic se
 
 1. **Apps Script**: nahraď **Api**, **Setup**, **Kilometry**, **Statistiky**, přidej nový soubor **Profil**. Uložit.
 2. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
-3. V tabulce F5 → menu **#BehyLudgery → Servis → Vyzkoušet fotky na webu**. Poprvé se Google zeptá na nové oprávnění (*připojení k externí službě* – náhledy fotek z Drivu) → Povolit. Má se ukázat „Náhled fotky výběhu č. … funguje“.
+3. V tabulce F5 → menu **#BehyLudgery → Fotky → Vyzkoušet fotky na webu**. Poprvé se Google zeptá na nové oprávnění (*připojení k externí službě* – náhledy fotek z Drivu) → Povolit. Má se ukázat „Náhled fotky výběhu č. … funguje“.
 4. Pak se nahrají stránky na web (sloučení do `main`).
 
 ## Fáze 7 – hosté
@@ -297,7 +297,7 @@ Admin může na stránce „Najdi se na fotce“ připsat k výběhu kohokoli (t
 
 ### Nasazení
 1. Apps Script: nahraď **Api**, **Profil**, **Statistiky**, **Setup**, přidej nový soubor **FotkyClenu** → uložit → **Nová verze**.
-2. Nahraď i **Setup**. V tabulce F5 → **#BehyLudgery → Servis → Vyzkoušet fotky od členů**: založí složku na Drivu a ověří zápis. (Oprávnění k Drivu skript má už od fáze 11, takže se Google většinou nic neptá.)
+2. Nahraď i **Setup**. V tabulce F5 → **#BehyLudgery → Fotky → Vyzkoušet fotky od členů**: založí složku na Drivu a ověří zápis. (Oprávnění k Drivu skript má už od fáze 11, takže se Google většinou nic neptá.)
 3. Nahrát web.
 
 ## Soukromí a losování
@@ -401,9 +401,15 @@ Do Nastavení (Úrovně) přibudou **Nesmrtelný středař 4000**, **Ludgeřovic
 - **Hlavní fotka z Disku** (206.jpg → Výběhy, *Odkaz na fotku*) = společná fotka **běžců**. Počítá se od výběhu `gemini_od_vybehu` (Nastavení, výchozí 206), výsledek ve Výběhách *Lidí na hlavní fotce (AI)* a *Hlavní fotka – stav*. Další fotky z Disku (206b.jpg) jdou do listu Fotky bez druhu = nepočítají se, dokud admin nevyplní *Co je na fotce*.
 - **Noční přepočet** (21:00 a 2:00) pošle společné fotky (běh / NW, neskryté, ještě nespočítané) do Gemini API a číslo zapíše do *Lidí na fotce (AI)*, čas nebo chybu do *Počítání – stav* (po 3 chybách konec, smazáním buňky znovu). Max. 8 fotek za běh. Fotka jde jako náhled 1600 px.
 - **Počty ve Výběhách**: *Odhad z fotek – běh / NW* – za skupinu vždy jedno číslo, fotky se nesčítají: běh = hlavní fotka z Disku, když je spočítaná (fotky běžců z webu se pak nezohlední), jinak nejvyšší z webových fotek běžců; NW = nejvyšší z webových fotek NW. *Jiná* a fotky bez druhu se nepočítají. Počet běh = víc z (zápisy běh) a (odhad běh + fotografové běh), stejně NW, celkem = součet. Přepočet počty dál jen zvyšuje. Zaškrtnuté *Počet ručně* = přepočet výběh nemění.
-- **Klíč**: Vlastnosti skriptu → `gemini_klic` (nikdy do tabulky ani repozitáře), jen placená verze Gemini API (fotky se pak nepoužívají k trénování). Nastavení, sekce *Lidé na fotkách*: `gemini_pocitat` (ano/ne), `gemini_model` (výchozí `gemini-flash-latest`). Menu **Servis → Spočítat lidi na fotkách teď (Gemini)** spočítá hned a přepočítá.
+- **Klíč**: Vlastnosti skriptu → `gemini_klic` (nikdy do tabulky ani repozitáře), jen placená verze Gemini API (fotky se pak nepoužívají k trénování). Nastavení, sekce *Lidé na fotkách*: `gemini_pocitat` (ano/ne), `gemini_model` (výchozí `gemini-flash-latest`). Menu **Fotky → Spočítat lidi na fotkách teď (Gemini)** spočítá hned a přepočítá.
 - Osobní km, body a odznaky dostávají dál jen zapsaní; vyšší počet zvedne jen klubové km (nepojmenovaní dostanou medián km výběhu) a rekordy účasti.
 - Test: `test/lidi.test.js`.
+
+## Fáze 12l – rychlejší načítání
+
+- **Uložená data v telefonu:** `B.rychle(akce, params, hotovo)` (spolecne.js) ukáže hned poslední známá data (`localStorage` `behy-c-…`) a po odpovědi API stránku překreslí. Používá žebříček (`index.html`), Jak to funguje a profil. Zápis, stav okna a režim trenéra jdou dál vždy jen živě.
+- **Snímek pro první návštěvu:** GitHub Action `.github/workflows/snimek.yml` každých ~15 minut stáhne `?akce=zebricek` a `?akce=vybehy` a nahraje je přes FTP do `behyludgery/snimek/` (jen platná odpověď s `ok:true`). Bez uložených dat stránka nejdřív ukáže snímek. Service worker snímek neukládá. Žádné nové klíče – používá FTP tajemství z nasazení.
+- Nic v Apps Scriptu se nemění.
 
 ## Zálohy a návrat zpět („Když se něco pokazí“)
 
@@ -419,7 +425,7 @@ Systém má tři části a každá se vrací zpět jinak.
 - Navíc vždy funguje Google: **Soubor → Historie verzí** (celá tabulka k libovolnému okamžiku). Před zásahem jde verzi pojmenovat.
 - Když automatická záloha selže, Google pošle správci e-mail o chybě skriptu.
 
-Nasazení: do Apps Scriptu přidat soubor **`Zaloha.gs`**, nahradit **`Setup.gs`** → uložit → obnovit tabulku → **#BehyLudgery → Servis → Zapnout automatické zálohy (čtvrtek 3:00)**. Hned se udělá první záloha (Google se může zeptat na oprávnění). Nové nasazení webové aplikace není potřeba, web zálohy nepoužívá.
+Nasazení: do Apps Scriptu přidat soubor **`Zaloha.gs`**, nahradit **`Setup.gs`** → uložit → obnovit tabulku → **#BehyLudgery → Automatické úlohy → Zapnout automatické zálohy (čtvrtek 3:00)**. Hned se udělá první záloha (Google se může zeptat na oprávnění). Nové nasazení webové aplikace není potřeba, web zálohy nepoužívá.
 
 ### Apps Script – návrat na předchozí verzi
 
@@ -441,7 +447,7 @@ Každá změna je commit v GitHubu. Návrat = `git revert` posledního sloučen�
 
 Sloupec *Počet celkem* ve Výbězích je pro roky 2024–2026 prázdný. Lidi na fotkách spočítá Claude:
 
-1. V tabulce menu **#BehyLudgery → Servis → Povolit Claudovi stáhnout fotky (3 hodiny)** – ukáže jednorázový klíč, ten pošli Claudovi.
+1. V tabulce menu **#BehyLudgery → Fotky → Povolit Claudovi stáhnout fotky (3 hodiny)** – ukáže jednorázový klíč, ten pošli Claudovi.
 2. Claude přes API (`?akce=fotky&klic=…`, `?akce=foto&cislo=N&klic=…`) stáhne fotky, spočítá lidi a zapíše je do *Počet celkem* – jen do prázdných buněk, s poznámkou „spočítáno z fotky automaticky“.
 3. Klíč po 3 hodinách sám vyprší, dřív ho zruší **Zrušit klíč pro fotky**. Bez klíče API žádnou fotku nevydá; fotky na Drivu zůstávají soukromé.
 

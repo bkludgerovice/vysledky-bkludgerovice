@@ -259,7 +259,7 @@ function dalsiVybeh_(ted, nast) {
 /* ------------------------------------------------------------------ */
 // Telefon dostane tajný klíč při prvním vlastním zápisu u kontejneru. V tabulce je jen jeho otisk (SHA-256).
 // Úpravy za konkrétního člena (avatar, km, Najdi se na fotce, fotky) server bez platného klíče odmítne.
-// Další zařízení: na profilu v mobilu „Přidat zařízení“ → kód na 10 minut. Admin: menu Servis.
+// Další zařízení: na profilu v mobilu „Přidat zařízení“ → kód na 10 minut. Admin: menu Členové a klíče.
 
 var PAROVANI_PREDPONA = 'parovani-', PAROVANI_POKUSY = 'parovani-pokusy', PAROVANI_MAX_POKUSU = 30;
 var HLASKA_KLIC_ = 'Profil jde upravit jen ze zařízení, kterým ses zapsal/a u kontejneru. Na dalším zařízení zadej kód z mobilu (profil → Přidat zařízení), nebo řekni trenérovi.';
@@ -331,7 +331,7 @@ function sparovatZarizeni_(p) {
   return { ok: true, clen: verejnyClen_(clen), klicClena: o.klic, zprava: 'Hotovo, ' + osloveni_(clen.jmeno) + '! Tohle zařízení teď může upravovat tvůj profil.' };
 }
 
-/** Menu Servis: nový klíč členovi (např. nový telefon) – ukáže kód pro jeho zařízení, platí 6 hodin. */
+/** Menu Členové a klíče: nový klíč členovi (např. nový telefon) – ukáže kód pro jeho zařízení, platí 6 hodin. */
 function vydatKlicMenu() {
   var ui = SpreadsheetApp.getUi();
   var a = ui.prompt('Vydat nový klíč členovi', 'ID člena (např. M005). Staré zařízení tím ztratí možnost upravovat profil.', ui.ButtonSet.OK_CANCEL);
@@ -344,7 +344,7 @@ function vydatKlicMenu() {
   ui.alert('Kód pro ' + clen.jmeno, 'Kód: ' + kod.slice(0, 3) + ' ' + kod.slice(3) + '\n\nČlen otevře na svém telefonu svůj profil, klepne na „Jsi to ty?“ a zadá kód. Platí 6 hodin a jen jednou.', ui.ButtonSet.OK);
 }
 
-/** Menu Servis: zneplatnit klíč – člen dostane nový při příštím vlastním zápisu u kontejneru. */
+/** Menu Členové a klíče: zneplatnit klíč – člen dostane nový při příštím vlastním zápisu u kontejneru. */
 function zneplatnitKlicMenu() {
   var ui = SpreadsheetApp.getUi();
   var a = ui.prompt('Zneplatnit klíč členovi', 'ID člena (např. M005). Všechna jeho zařízení ztratí možnost upravovat profil; nový klíč dostane při příštím zápisu u kontejneru.', ui.ButtonSet.OK_CANCEL);

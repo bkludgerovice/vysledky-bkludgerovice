@@ -14,6 +14,33 @@
     if (B.TEST && B.CAS) q += '&cas=' + encodeURIComponent(B.CAS);
     return fetch(B.api + q, { cache: 'no-store' }).then(function (r) { return r.json(); });
   };
+  /* Rychlé načtení veřejných dat: hned poslední známá data z telefonu (nebo snímek z webu, který
+     každých ~15 minut ukládá GitHub Action do snimek/), a čerstvá z API se dokreslí, až dorazí.
+     hotovo(o) se tak může zavolat dvakrát – stránka musí umět vykreslit znovu. */
+  var ZAKLAD = (document.currentScript && document.currentScript.src) ? new URL('./', document.currentScript.src).href : '/behyludgery/';
+  var SNIMKY = { zebricek: 1, vybehy: 1 };
+  B.rychle = function (akce, params, hotovo, chyba) {
+    params = params || {};
+    var bezParam = !Object.keys(params).length, klic = 'behy-c-' + akce + (bezParam ? '' : '-' + JSON.stringify(params));
+    var ukazano = '', ziva = false;
+    var ukaz = function (o, text) { if (!o || !o.ok || text === ukazano) return; ukazano = text; hotovo(o); };
+    if (!B.TEST) {
+      var c = null; try { c = localStorage.getItem(klic); } catch (e) {}
+      if (c) { try { ukaz(JSON.parse(c), c); } catch (e) {} }
+      else if (SNIMKY[akce] && bezParam) {
+        fetch(ZAKLAD + 'snimek/' + akce + '.json', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (t) { if (t && !ziva) { try { var o = JSON.parse(t); ukaz(o, JSON.stringify(o)); } catch (e) {} } })
+          .catch(function () {});
+      }
+    }
+    return B.get(akce, params).then(function (o) {
+      if (!o || !o.ok) { if (!ukazano) hotovo(o); return; }   // chyba serveru: když už něco ukazujeme, nechat to být
+      var t = JSON.stringify(o); ziva = true;
+      if (!B.TEST) { try { localStorage.setItem(klic, t); } catch (e) {} }
+      ukaz(o, t);
+    }).catch(function (e) { if (!ukazano && chyba) chyba(e); });
+  };
   B.post = function (data) {
     if (B.TEST) { data.test = true; if (B.CAS) data.cas = B.CAS; }
     var k = B.klic(); if (k && data.clen && k.id === data.clen && !data.klicClena) data.klicClena = k.klic;   // klíč jen ke svému profilu

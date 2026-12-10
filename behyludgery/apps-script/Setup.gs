@@ -13,29 +13,29 @@ function onOpen() {
     return;
   }
   var ui = SpreadsheetApp.getUi();
-  // Servis: zakládání, import, automatické úlohy, zkoušky a obnova – běžně není potřeba.
-  var servis = ui.createMenu('Servis')
-    .addItem('Založit / opravit strukturu', 'zalozitStrukturu')
+  // Podmenu, ať se menu vejde na obrazovku. Běžně stačí hlavní položky nahoře.
+  var clenove = ui.createMenu('Členové a klíče')
     .addItem('Doplnit ID a výchozí hodnoty členům', 'doplnitIdClenum')
     .addItem('Zkontrolovat seznam členů', 'zkontrolovatClenyMenu')
     .addItem('Vydat nový klíč členovi (kód pro telefon)…', 'vydatKlicMenu')
-    .addItem('Zneplatnit klíč členovi…', 'zneplatnitKlicMenu')
-    .addSeparator()
-    .addItem('Vygenerovat výběhy do dneška', 'vygenerovatVybehy')
+    .addItem('Zneplatnit klíč členovi…', 'zneplatnitKlicMenu');
+  var fotky = ui.createMenu('Fotky')
+    .addItem('Spočítat lidi na fotkách teď (Gemini)', 'spocitatLidiMenu')
     .addItem('Doplnit odkazy na fotky z Google Drive', 'doplnitFotkyZDrive')
-    .addItem('Stáhnout počasí k výběhům (i historii)', 'stahnoutPocasiMenu')
-    .addItem('Nahrát data za rok 2023', 'nahratRok2023')
-    .addSeparator()
+    .addItem('Vyzkoušet fotky na webu', 'vyzkousetNahledFotky')
+    .addItem('Vyzkoušet fotky od členů', 'vyzkousetFotkyClenu')
+    .addItem('Povolit Claudovi stáhnout fotky (3 hodiny)', 'povolitStazeniFotek')
+    .addItem('Zrušit klíč pro fotky', 'zrusitKlicFotek');
+  var auto = ui.createMenu('Automatické úlohy')
     .addItem('Zapnout automatický přepočet (21:00 a 2:00)', 'zapnoutAutomatickyPrepocet')
     .addItem('Zapnout připomínky km e-mailem (středa večer)', 'zapnoutPripominkyKm')
     .addItem('Zapnout automatické zálohy (čtvrtek 3:00)', 'zapnoutAutomatickeZalohy')
-    .addItem('Poslat mi ukázku připomínky km', 'ukazkaPripominkyKm')
-    .addSeparator()
-    .addItem('Vyzkoušet fotky na webu', 'vyzkousetNahledFotky')
-    .addItem('Vyzkoušet fotky od členů', 'vyzkousetFotkyClenu')
-    .addItem('Spočítat lidi na fotkách teď (Gemini)', 'spocitatLidiMenu')
-    .addItem('Povolit Claudovi stáhnout fotky (3 hodiny)', 'povolitStazeniFotek')
-    .addItem('Zrušit klíč pro fotky', 'zrusitKlicFotek')
+    .addItem('Poslat mi ukázku připomínky km', 'ukazkaPripominkyKm');
+  var servis = ui.createMenu('Servis')
+    .addItem('Založit / opravit strukturu', 'zalozitStrukturu')
+    .addItem('Vygenerovat výběhy do dneška', 'vygenerovatVybehy')
+    .addItem('Stáhnout počasí k výběhům (i historii)', 'stahnoutPocasiMenu')
+    .addItem('Nahrát data za rok 2023', 'nahratRok2023')
     .addSeparator()
     .addItem('Obnovit ze zálohy…', 'obnovitZeZalohy');
   ui.createMenu('#BehyLudgery')
@@ -48,6 +48,9 @@ function onOpen() {
     .addItem('Zálohovat teď', 'zalohovatTed')
     .addItem('Vylosovat výherce sezóny', 'vylosovatVyherce')
     .addSeparator()
+    .addSubMenu(clenove)
+    .addSubMenu(fotky)
+    .addSubMenu(auto)
     .addSubMenu(servis)
     .addToUi();
 }
