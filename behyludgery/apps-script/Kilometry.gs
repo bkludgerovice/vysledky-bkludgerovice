@@ -220,6 +220,13 @@ function prepocitatUcasti_() {
   var nZa = SCHEMA.vybehy.zaVzorci.length, zaOd = SCHEMA.vybehy.sloupce.length + SCHEMA.vybehy.vzorce.length + 1;
   var sZa = nv > 0 && lv.getMaxColumns() >= zaOd + nZa - 1;
   var za = sZa ? lv.getRange(2, zaOd, nv, nZa).getValues() : [], zmenaZa = false;
+  // Hlavní fotka z Disku = společná fotka běžců (sloupec „Lidí na hlavní fotce (AI)“).
+  za.forEach(function (z, i) {
+    var cislo = +vData[i][cv.cislo], n = z[3];
+    if (!(cislo > 0) || n === '' || n === null || isNaN(+n)) return;
+    var x = odhady[cislo] || (odhady[cislo] = { beh: null, nw: null });
+    x.beh = Math.max(x.beh === null ? 0 : x.beh, +n);
+  });
 
   var zmenVybehu = 0, cisla = {};
   Object.keys(pocty).concat(Object.keys(odhady)).forEach(function (k) { cisla[k] = true; });
