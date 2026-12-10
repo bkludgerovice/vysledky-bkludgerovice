@@ -1,7 +1,7 @@
 /* #BehyLudgery – service worker. Platí jen pro /behyludgery/, zbytek webu neovlivní.
    Stránky: nejdřív síť, bez signálu poslední uložená verze. Styly, skripty, ikony: z mezipaměti a na pozadí obnovit.
    API (script.google.com) se neukládá nikdy – zápis musí vždy jít na server. */
-var VERZE = 'behy-v13';
+var VERZE = 'behy-v14';
 var ZAKLAD = ['./', './zapis/', './profil/', './fotky/', './jak-to-funguje/', './spolecne.css', './spolecne.js', './config.js', './ikona-192.png', '../logo.png'];
 
 self.addEventListener('install', function (e) {
@@ -18,6 +18,7 @@ self.addEventListener('fetch', function (e) {
   var stejny = u.origin === self.location.origin, fonty = /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
   if (!stejny && !fonty) return;                       // API a ostatní cizí adresy: beze změny
   if (stejny && u.pathname.indexOf('/behyludgery/') !== 0 && u.pathname !== '/logo.png') return;
+  if (u.pathname.indexOf('/behyludgery/snimek/') === 0) return;   // snímek dat: vždy ze sítě
   if (r.mode === 'navigate') {
     e.respondWith(fetch(r).then(function (odp) {
       var kopie = odp.clone(); caches.open(VERZE).then(function (c) { c.put(r, kopie); }); return odp;

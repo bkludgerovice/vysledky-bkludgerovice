@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../spolecne.css?v=12l">
+<link rel="stylesheet" href="../spolecne.css?v=12m">
 <link rel="stylesheet" href="../cesta.css">
 <style>
 .mojeCesta .cStav{font-size:17px;font-weight:600;margin:0 0 4px}
@@ -77,7 +77,7 @@ td.r,th.r{text-align:right}
 .shrnuti .tl.hl{background:#fff;border-color:#fff;color:var(--red-deep)}
 </style>
 <script src="../config.js"></script>
-<script src="../spolecne.js?v=12l"></script>
+<script src="../spolecne.js?v=12m"></script>
 <script src="../cesta.js"></script>
 </head>
 <body>
@@ -213,10 +213,10 @@ td.r,th.r{text-align:right}
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   if (!id) { chyba('Profil se otevírá kliknutím na jméno v žebříčku. Svůj profil uvidíš, až se zapíšeš na výběh.'); return; }
-  B.get('profil', { clen: id }).then(function (o) {
+  B.rychle('profil', { clen: id }, function (o) {
     if (!o || !o.ok) { chyba((o && o.zprava) || 'Nepodařilo se načíst profil.'); return; }
     P = o; vykreslit();
-  }).catch(function () { chyba('Nepodařilo se spojit se serverem. Zkus obnovit stránku.'); });
+  }, function () { chyba('Nepodařilo se spojit se serverem. Zkus obnovit stránku.'); });
 
   function chyba(t) { $('nacitani').hidden = true; $('chyba').hidden = false; $('chybaText').textContent = t; }
 
@@ -379,7 +379,9 @@ td.r,th.r{text-align:right}
   function nazevObdobi(druh, k) { return druh === 'rok' ? k : MESICE[+k.slice(5) - 1] + ' ' + k.slice(0, 4); }
   function pripravitShrnuti() {
     var S = P.shrnuti;
-    if (!S || !Object.keys(S.roky || {}).length) return;
+    if (!S || !Object.keys(S.roky || {}).length) { $('sShrnuti').hidden = true; return; }
+    // stránka se kreslí i dvakrát (uložená data, pak živá) – zvolené období zůstává
+    if (sh.klic && (sh.druh === 'rok' ? S.roky : S.mesice)[sh.klic]) { $('sShrnuti').hidden = false; vykreslitShrnuti(); return; }
     var ted = new Date(), m = ted.getMonth() + 1, d = ted.getDate();
     var pad = function (x) { return (x < 10 ? '0' : '') + x; };
     var mesice = Object.keys(S.mesice).sort().reverse(), roky = Object.keys(S.roky).sort().reverse();
@@ -392,17 +394,17 @@ td.r,th.r{text-align:right}
       if (!S.mesice[sh.klic]) sh.klic = mesice[0];
     }
     if (!sh.klic) { sh.druh = 'rok'; sh.klic = roky[0]; }
-    document.querySelectorAll('#sShrnuti .shVolba button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        sh.druh = b.getAttribute('data-v');
-        sh.klic = sh.druh === 'rok' ? roky[0] : mesice[0];
-        vykreslitShrnuti();
-      });
-    });
-    $('shObdobi').addEventListener('change', function () { sh.klic = this.value; vykreslitShrnuti(); });
     $('sShrnuti').hidden = false;
     vykreslitShrnuti();
   }
+  document.querySelectorAll('#sShrnuti .shVolba button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      sh.druh = b.getAttribute('data-v');
+      sh.klic = Object.keys(sh.druh === 'rok' ? P.shrnuti.roky : P.shrnuti.mesice).sort().reverse()[0];
+      vykreslitShrnuti();
+    });
+  });
+  $('shObdobi').addEventListener('change', function () { sh.klic = this.value; vykreslitShrnuti(); });
   /** Data karty pro obrázek i stránku. */
   function dataShrnuti() {
     var x = (sh.druh === 'rok' ? P.shrnuti.roky : P.shrnuti.mesice)[sh.klic], rok = sh.druh === 'rok';

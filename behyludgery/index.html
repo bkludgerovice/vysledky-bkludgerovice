@@ -189,7 +189,7 @@ footer a{color:inherit}
 .shrnuti .tl.hl{background:#fff;border-color:#fff;color:var(--red-deep)}
 </style>
 <script src="config.js"></script>
-<script src="spolecne.js?v=12l"></script>
+<script src="spolecne.js?v=12m"></script>
 <script src="cesta.js"></script>
 <link rel="stylesheet" href="cesta.css">
 </head>
@@ -687,7 +687,10 @@ footer a{color:inherit}
   }
   function ulozitFiltr() { try { sessionStorage.setItem('behy-filtr', JSON.stringify(filtr)); } catch (e) {} }
 
+  var spusteno = false;
   function start(o) {
+    if (spusteno) { D = o; prekreslit(); return; }   // čerstvá data po zobrazení uložených
+    spusteno = true;
     D = o;
     var roky = Object.keys(D.klub.roky).sort().reverse();
     if (roky.indexOf(String(D.rok)) < 0) roky.unshift(String(D.rok));
@@ -707,16 +710,18 @@ footer a{color:inherit}
     $('fNovacci').addEventListener('click', function () { filtr.nov = !filtr.nov; this.setAttribute('aria-pressed', String(filtr.nov)); vse = false; vykreslitZebricek(); ulozitFiltr(); });
     $('btnVice').addEventListener('click', function () { vse = true; vykreslitZebricek(); });
     $('nacitani').hidden = true; $('data').hidden = false;
-    vykreslitKlub(); vykreslitKlubRok(); vykreslitZebricek(); vykreslitOdznaky(); vykreslitGraf(); vykreslitTempo();
-    $('aktualizovano').textContent = 'Aktualizováno ' + D.aktualizovano + ' (obnovuje se každých 10 minut).';
+    prekreslit();
     var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { vykreslitGraf(); vykreslitTempo(); }, 150); });
   }
 
+  function prekreslit() {
+    vykreslitKlub(); vykreslitKlubRok(); vykreslitZebricek(); vykreslitOdznaky(); vykreslitGraf(); vykreslitTempo();
+    $('aktualizovano').textContent = 'Aktualizováno ' + D.aktualizovano + ' (obnovuje se každých 10 minut).';
+  }
+
   if (!API) { $('nacitani').textContent = 'Chybí adresa API v behyludgery/config.js.'; return; }
-  fetch(API + '?akce=zebricek' + (CAS ? '&cas=' + encodeURIComponent(CAS) : ''), { cache: 'no-store' })
-    .then(function (r) { return r.json(); })
-    .then(function (o) { if (!o || !o.ok) throw new Error(o && o.zprava); start(o); })
-    .catch(function () { $('nacitani').textContent = 'Žebříček se nepodařilo načíst. Zkontroluj připojení a obnov stránku.'; });
+  var neslo = function () { $('nacitani').textContent = 'Žebříček se nepodařilo načíst. Zkontroluj připojení a obnov stránku.'; };
+  window.BEHY.rychle('zebricek', null, function (o) { if (!o || !o.ok) return neslo(); start(o); }, neslo);
 })();
 </script>
 </body>
