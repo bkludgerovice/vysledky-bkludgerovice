@@ -170,6 +170,7 @@ function spocitatZebricek_(ted) {
     cesta: nastaveniCesty_(nast),
     losovaniMin: +nast.losovani_min_ucasti || 0,
     losovani: vylosovani_(d),
+    charita: typeof spocitatCharitu_ === 'function' ? spocitatCharitu_(d, ted) : null,   // Charita.gs
     odznaky: katalogOdznaku_(hod.odznaky),
     urovne: hod.urovne,
     odmeny: odmeny,

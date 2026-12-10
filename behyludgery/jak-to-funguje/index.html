@@ -132,6 +132,17 @@
     </ul>
   </section>
 
+  <section class="card" id="charita" hidden>
+    <h2><span id="charitaNazev">Kilometry pro dobrou věc</span></h2>
+    <ul>
+      <li><b>Každý kilometr pomáhá:</b> dárci (klub, obec, firmy) dají za každý kilometr ze středečních výběhů určitou částku. Na <a href="../">žebříčku</a> vidíš, kolik už jsme spolu vyběhali korun, a seznam dárců.</li>
+      <li><b>Počítají se jen středeční výběhy a jen km ze zapsaných účastí.</b> Lidé jen na společné fotce se nepočítají. <span id="charitaOdhad">Kdo km nezadá, tomu počítáme odhad podle jeho dřívějších zápisů.</span> Zapiš se a doplň km, ať se počítá každý tvůj kilometr.</li>
+      <li><b>Dvě pololetí:</b> leden až červen a červenec až prosinec. Na konci každého se hlasuje a peníze se předají.</li>
+      <li><b>Hlasování:</b> o tom, komu peníze pošleme, rozhodují účastníci. Hlasuje se na posledních středách pololetí přímo při zápisu přes QR, jen v okně zápisu. Hlasovat může, kdo má v pololetí aspoň <span id="charitaMin">5</span> účastí. Kdo jak hlasoval, se nikde neukazuje.</li>
+      <li><b>Peníze nejdou přes klub:</b> každý dárce pošle svou částku přímo vybrané organizaci.</li>
+    </ul>
+  </section>
+
   <section class="card" id="soukromi">
     <h2>7. Kdy se co přepočítá a soukromí</h2>
     <ul>
@@ -162,6 +173,13 @@
     var p = D.pravidla || {};
     ['ucast', 'km', 'serieOd', 'serieBonus', 'parta', 'partaPrvni'].forEach(function (k) { nastavit(k, p[k]); });
     if (D.losovaniMin) nastavit('losovaniMin', D.losovaniMin);
+    if (D.charita) {   // Kilometry pro dobrou věc – jen když běží (je aktivní dárce)
+      document.getElementById('charita').hidden = false;
+      document.getElementById('charitaNazev').textContent = D.charita.nazev;
+      document.getElementById('charitaMin').textContent = D.charita.ted.hlasovani.minUcasti;
+      if (!D.charita.odhad) document.getElementById('charitaOdhad').textContent = 'Počítají se jen km, které sám/sama zadáš.';
+      if (location.hash === '#charita') document.getElementById('charita').scrollIntoView();
+    }
     if (D.urovne && D.urovne.length) {
       var t = document.getElementById('urovne'); t.innerHTML = '';
       D.urovne.forEach(function (u) {

@@ -8,7 +8,7 @@ const {ss,sheets,run}=M;
 const assert=(c,m)=>{ if(!c){console.error('FAIL',m);process.exitCode=1} else console.log('ok  ',m) };
 
 run('zalozitStrukturu()');
-assert(sheets.map(s=>s.name).join()==='Členové,Výběhy,Účasti,Odznaky,Nastavení,Fotky,Počasí','listy ve správném pořadí, List 1 smazán: '+sheets.map(s=>s.name));
+assert(sheets.map(s=>s.name).join()==='Členové,Výběhy,Účasti,Odznaky,Nastavení,Fotky,Počasí,Dárci,Hlasy','listy ve správném pořadí, List 1 smazán: '+sheets.map(s=>s.name));
 const g=(n,r,c)=>ss.getSheetByName(n).cells.get(r+','+c);
 assert(g('Členové',1,2).v==='Celé jméno','hlavička Členové');
 assert(g('Výběhy',1,14).f.startsWith('={"Pojmenovaných";ARRAYFORMULA('),'vzorec v hlavičce Výběhy: '+g('Výběhy',1,14).f);

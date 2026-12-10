@@ -177,8 +177,40 @@ var SCHEMA = {
       { klic: 'poznamka', nazev: 'Poznámka',          sirka: 200 }
     ],
     ukazka: []
+  },
+
+  /* Kilometry pro dobrou věc (Charita.gs): kdo kolik dá za km a hlasy o příjemci. */
+  darci: {
+    nazev: 'Dárci',
+    barva: '#b8860b',
+    volitelnyVZaloze: true,
+    sloupce: [
+      { klic: 'jmeno',     nazev: 'Dárce',              sirka: 200, popis: 'Jméno nebo název firmy / obce.' },
+      { klic: 'sazba',     nazev: 'Kč za km',           sirka: 80,  format: '0.00', popis: 'Kolik dárce dá za každý kilometr.' },
+      { klic: 'strop',     nazev: 'Strop Kč za pololetí', sirka: 110, format: '0', popis: 'Nejvýš tolik zaplatí za jedno pololetí. Prázdné = bez stropu.' },
+      { klic: 'pololeti',  nazev: 'Pololetí',           sirka: 110, format: '@', popis: 'Pro která pololetí platí, např. 2027/1 nebo 2027/1; 2027/2. Prázdné = všechna.' },
+      { klic: 'logo',      nazev: 'Logo (odkaz)',       sirka: 160, popis: 'Nepovinné. Odkaz na obrázek loga (https://…).' },
+      { klic: 'zverejnit', nazev: 'Zveřejnit jméno',    sirka: 90,  zaskrtavatko: true, popis: 'Jen se souhlasem dárce. Bez zaškrtnutí se na webu ukáže „Nejmenovaný dárce“.' },
+      { klic: 'aktivni',   nazev: 'Aktivní',            sirka: 70,  zaskrtavatko: true, popis: 'Počítá se jen aktivní dárce. Karta na webu se ukáže, až je aspoň jeden aktivní.' },
+      { klic: 'poznamka',  nazev: 'Poznámka (neveřejná)', sirka: 220 }
+    ],
+    ukazka: []
+  },
+
+  hlasy: {
+    nazev: 'Hlasy',
+    barva: '#6b4f8c',
+    volitelnyVZaloze: true,
+    sloupce: [
+      { klic: 'pololeti', nazev: 'Pololetí',   sirka: 80, format: '@' },
+      { klic: 'clen',     nazev: 'Člen (ID)',  sirka: 80 },
+      { klic: 'volba',    nazev: 'Volba',      sirka: 220 },
+      { klic: 'vybeh',    nazev: 'Výběh',      sirka: 70, format: '0' },
+      { klic: 'cas',      nazev: 'Čas',        sirka: 130, format: 'd.m.yyyy H:mm' }
+    ],
+    ukazka: []
   }
 };
 
 /** Pořadí listů v sešitu. */
-var PORADI_LISTU = ['clenove', 'vybehy', 'ucasti', 'odznaky', 'nastaveni', 'fotky', 'pocasi'];
+var PORADI_LISTU = ['clenove', 'vybehy', 'ucasti', 'odznaky', 'nastaveni', 'fotky', 'pocasi', 'darci', 'hlasy'];
