@@ -40,7 +40,8 @@ assert(z.klub.roky[2026].lidi === 2 && z.klub.celkem.lidi === 2, 'pojmenovaní l
 const p205 = z.prubeh.find(x => x[0] === 205);
 assert(p205[2] === 20 && p205[3] === 8 + 6 + 18 * 7, 'výběh 205: 20 lidí, km = 8 + 6 + 18 nepojmenovaných × 7 = ' + p205[3]);
 assert(!z.prubeh.some(x => x[0] === 204) && !z.prubeh.some(x => x[0] === 207), 'zrušený a budoucí výběh se nepočítá');
-assert(z.klub.celkem.rekord.cislo === 205 && z.vyzva && z.vyzva.km === 5000 && z.losovaniMin === 20, 'rekord, klubová výzva, losování');
+assert(z.klub.celkem.rekord.cislo === 205 && z.vyzva && z.vyzva.km === 5000 && z.losovaniMin === 9, 'rekord, klubová výzva, losování');
+assert(z.kvartal && z.kvartal.pristi && z.kvartal.pristi.k === '2027-1' && !z.kvartal.n && z.partneri === 'https://www.bkludgerovice.cz/kontakt/', 'před rokem 2027 web jen oznámí první losování – ' + JSON.stringify(z.kvartal));
 
 let m = get({ akce: 'moje', clen: 'M001', cas: '2026-12-10T09:00' });
 assert(m.souhrn.serie === jana.s && m.parta.length === 1 && m.parta[0].jmeno === 'Petr Pokusný' && m.parta[0].spolu === 1, 'moje: série a parta (bez neschváleného hosta)');
@@ -53,19 +54,31 @@ run('nacistNastaveni = (function (f) { return function () { var o = f(); o.klubo
 c = get({ akce: 'cesta', cas: '2026-12-10T09:00' });
 assert(c.km === z.klub.roky[2026].km && c.km > 0, 'cesta od 2026: km klubu v sezóně = ' + c.km);
 
-/* losování o sezónní cenu */
-run('nacistNastaveni = (function (f) { return function () { var o = f(); o.losovani_min_ucasti = "2"; return o; }; })(nacistNastaveni)');
-let kand = run('kandidatiLosovani_(2026, nacistData_(new Date(2026, 11, 10)))');
-assert(kand.length === 1 && kand[0].id === 'M001' && kand[0].n === 5, 'losování 2026 (min 2): v osudí jen Jana s 5 účastmi – ' + JSON.stringify(kand));
-assert(run('kandidatiLosovani_(2025, nacistData_(new Date(2026, 11, 10)))').length === 0, 'losování 2025: Petr má jen 1 účast → nikdo');
-run('nacistNastaveni = (function (f) { return function () { var o = f(); o.losovani_min_ucasti = "1"; return o; }; })(nacistNastaveni)');
-kand = run('kandidatiLosovani_(2026, nacistData_(new Date(2026, 11, 10)))');
-assert(kand.length === 2 && !kand.some(x => x.id === 'H002'), 'min 1: Jana a Petr, neschválený host ne');
+/* kvartální losování */
+assert(run('kvartalZTextu_("2027-1")').nazev === '1. čtvrtletí 2027' && run('kvartalZTextu_("Q3/2027")').klic === '2027-3' && run('kvartalZTextu_("2027")') === null, 'kvartál z textu');
+assert(run('kvartalProDatum_(new Date(2026, 9, 1))').klic === '2026-4' && run('predchoziKvartal_(kvartal_(2027, 1))').klic === '2026-4', 'kvartál z data a předchozí');
+run('nacistNastaveni = (function (f) { return function () { var o = f(); o.losovani_kvartal_min = "2"; o.losovani_od = "2026"; return o; }; })(nacistNastaveni)');
+let kand = run('kandidatiLosovani_("2026-4", nacistData_(new Date(2026, 11, 10)))');
+assert(kand.length === 1 && kand[0].id === 'M001' && kand[0].n === 5, 'Q4 2026 (min 2): v osudí jen Jana s 5 účastmi, zrušený výběh se nepočítá – ' + JSON.stringify(kand));
+assert(run('kandidatiLosovani_("2025-1", nacistData_(new Date(2026, 11, 10)))').length === 0, 'Q1 2025: nikdo');
+run('nacistNastaveni = (function (f) { return function () { var o = f(); o.losovani_kvartal_min = "1"; return o; }; })(nacistNastaveni)');
+kand = run('kandidatiLosovani_("2026-4", nacistData_(new Date(2026, 11, 10)))');
+assert(kand.length === 2 && !kand.some(x => x.id === 'H002'), 'min 1: Jana a Petr (běh i NW dohromady), neschválený host ne');
 assert(run('vybratVyherce_(' + JSON.stringify(kand) + ', 0.99)').id === kand[1].id && run('vybratVyherce_(' + JSON.stringify(kand) + ', 0)').id === kand[0].id, 'výběr podle náhody');
-const vyhra = run('vybratVyherce_(' + JSON.stringify(kand) + ')');
-assert(kand.some(x => x.id === vyhra.id), 'náhodný výherce je z osudí');
-M.props.set('losovani_2026', JSON.stringify({ id: 'H001', jmeno: 'x', pocet: 2, datum: '' }));
-M.props.set('losovani_2025', JSON.stringify({ id: 'H002', jmeno: 'y', pocet: 1, datum: '' }));
+const dva = run('vybratVyherce2_(' + JSON.stringify(kand) + ', 5)');
+assert(dva.length === 2 && dva[0].id !== dva[1].id, 'víc cen: každý vyhraje nejvýš jednou, víc výherců než lidí nejde');
+M.props.set('losovani_2026-4', JSON.stringify({ vyherci: ['H001'], jmena: ['x'], pocet: 2, cena: 'poukaz', datum: '' }));
+M.props.set('losovani_2026-3', JSON.stringify({ vyherci: ['H002'], jmena: ['y'], pocet: 1, datum: '' }));
 run('smazatMezipameti_()');
 z = get({ akce: 'zebricek', cas: '2026-12-10T09:00' });
-assert(z.losovani['2026'] && z.losovani['2026'].j === 'Jana Zkušební' && !z.losovani['2025'], 'žebříček: výherce přes sloučené ID, neschválený host se neukáže – ' + JSON.stringify(z.losovani));
+assert(z.losovani['2026-4'] && z.losovani['2026-4'].v[0] === 'Jana Zkušební' && z.losovani['2026-4'].c === 'poukaz' && !z.losovani['2026-3'], 'žebříček: výherce přes sloučené ID, neschválený host se neukáže – ' + JSON.stringify(z.losovani));
+assert(z.kvartal.k === '2026-4' && z.kvartal.n === 2 && z.kvartal.min === 1 && !z.kvartal.ucasti, 'aktuální kvartál pro web – ' + JSON.stringify(z.kvartal));
+assert(z.lide.find(l => l.j === 'Jana Zkušební').q === 5 && z.lide.find(l => l.j === 'Petr Pokusný').q === 1, 'účasti v kvartálu u lidí (q)');
+const L = run('obnovitPrehledLosovani_(nacistData_(new Date(2026, 11, 10)), new Date(2026, 11, 10))');
+const prehled = ss.getSheetByName('Losování').getRange(1, 1, 30, 5).getValues().map(r => r.join('|')).join('\n');
+assert(/Aktuální kvartál: 4\. čtvrtletí 2026/.test(prehled) && /Jana Zkušební\|5/.test(prehled) && /4\. čtvrtletí 2026\|\|2\|x\|poukaz/.test(prehled), 'list Losování: osudí a historie');
+M.props.delete('losovani_2026-4'); M.props.delete('losovani_2026-3');
+run('nacistNastaveni = (function (f) { return function () { var o = f(); o.admin_email = "admin@example.org"; return o; }; })(nacistNastaveni)');
+const mailu = M.maily.length;
+assert(run('pripomenoutLosovani_(new Date(2027, 0, 1, 2), nacistData_(new Date(2026, 11, 10)))').includes('odeslána') && M.maily.length === mailu + 1 && /4\. čtvrtletí 2026/.test(M.maily[mailu][1]), 'po konci kvartálu přijde adminovi připomínka');
+assert(run('pripomenoutLosovani_(new Date(2027, 0, 2, 2), nacistData_(new Date(2026, 11, 10)))') === '' && M.maily.length === mailu + 1, 'připomínka jen jednou');

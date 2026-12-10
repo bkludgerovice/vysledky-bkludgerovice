@@ -160,8 +160,13 @@ function spocitatZebricek_(ted) {
     return l;
   }).sort(function (a, b) { return a.j.localeCompare(b.j, 'cs'); });
 
+  var kvartal = stavLosovani_(d, ted);
+  if (kvartal && kvartal.ucasti) {
+    seznam.forEach(function (l) { if (kvartal.ucasti[l.id]) l.q = kvartal.ucasti[l.id]; });
+    delete kvartal.ucasti;
+  }
   var odmeny = {};
-  ['kral_ucasti', 'kral_km', 'nejdelsi_serie', 'objev_sezony', 'losovani_cena'].forEach(function (k) { if (nast[k]) odmeny[k] = nast[k]; });
+  ['kral_ucasti', 'kral_km', 'nejdelsi_serie', 'objev_sezony'].forEach(function (k) { if (nast[k]) odmeny[k] = nast[k]; });
   return {
     ok: true,
     aktualizovano: Utilities.formatDate(ted, 'Europe/Prague', 'd. M. yyyy HH:mm'),
@@ -172,8 +177,10 @@ function spocitatZebricek_(ted) {
     prubeh: prubeh,   // [číslo, datum, lidí, km klubu, pojmenovaných]
     vyzva: nast.klubova_vyzva_km ? { nazev: nast.klubova_vyzva_nazev || 'Klubová výzva', km: +String(nast.klubova_vyzva_km).replace(/\s/g, '') || 0 } : null,
     cesta: nastaveniCesty_(nast),
-    losovaniMin: +nast.losovani_min_ucasti || 0,
+    losovaniMin: kvartal ? kvartal.min : 0,
+    kvartal: kvartal,   // aktuální kvartální losování: {k, nazev, mesice, min, n} nebo {min, pristi}; účasti v kvartálu jsou u lidí jako q
     losovani: vylosovani_(d),
+    partneri: nast.partneri_odkaz || '',
     odznaky: katalogOdznaku_(hod.odznaky),
     urovne: hod.urovne,
     odmeny: odmeny,
@@ -210,4 +217,4 @@ function cesta_(ted) {
   return { ok: true, cesta: c, rok: z.rok, km: z.rok >= c.od ? r.km : 0, vybehu: z.rok >= c.od ? r.vybehu : 0 };
 }
 
-var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Statistiky'] = '6c44af78';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Statistiky'] = 'b9561590';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

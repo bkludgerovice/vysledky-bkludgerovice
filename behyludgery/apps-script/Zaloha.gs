@@ -16,7 +16,7 @@ var LIST_VLASTNOSTI = '_Vlastnosti skriptu';   // stejný text je v onOpen (Setu
 
 /** Které vlastnosti skriptu patří do zálohy: jen výsledky losování. Žádné klíče ani tokeny. */
 function vlastnostiKZaloze_(vse) {
-  return Object.keys(vse).filter(function (k) { return /^losovani_\d{4}$/.test(k); }).sort()
+  return Object.keys(vse).filter(function (k) { return /^losovani_\d{4}(-[1-4])?$/.test(k); }).sort()
     .map(function (k) { return [k, vse[k]]; });
 }
 
@@ -120,7 +120,7 @@ function nacistZalohu_(z) {
   });
   var vl = z.getSheetByName(LIST_VLASTNOSTI);
   if (vl && vl.getLastRow() > 1) o.vlastnosti = vl.getRange(2, 1, vl.getLastRow() - 1, 2).getValues()
-    .filter(function (r) { return /^losovani_\d{4}$/.test(r[0]); });
+    .filter(function (r) { return /^losovani_\d{4}(-[1-4])?$/.test(r[0]); });
   return o;
 }
 
@@ -140,7 +140,7 @@ function zapsatData_(ss, data) {
     }
   });
   var pr = PropertiesService.getScriptProperties(), vse = pr.getProperties();
-  Object.keys(vse).forEach(function (k) { if (/^losovani_\d{4}$/.test(k)) pr.deleteProperty(k); });
+  Object.keys(vse).forEach(function (k) { if (/^losovani_\d{4}(-[1-4])?$/.test(k)) pr.deleteProperty(k); });
   data.vlastnosti.forEach(function (r) { pr.setProperty(r[0], String(r[1])); });
 }
 
@@ -177,4 +177,4 @@ function oZaloze() {
     'Chceš-li se k ní vrátit, otevři hlavní tabulku a dej #BehyLudgery → Obnovit ze zálohy.');
 }
 
-var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Zaloha'] = '5efd8d84';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Zaloha'] = '85f66e7e';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

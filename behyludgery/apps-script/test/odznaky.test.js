@@ -60,10 +60,10 @@ assert(!get({ akce: 'vybeh', cislo: 200, cas: '2026-12-10T09:00' }).lide.some(l 
 const pp = get({ akce: 'profil', clen: 'M002', cas: '2026-12-10T09:00' });
 assert(pp.ok && pp.body > 0 && pp.odznaky.some(o => o.kod === 'navrat'), 'skrytý má svůj profil s body a odznaky');
 assert(!get({ akce: 'profil', clen: 'M001', cas: '2026-12-10T09:00' }).parta.some(p => p.jmeno === 'Petr Pokusný'), 'skrytý není v partě ostatních');
-nastav('losovani_min_ucasti', '1');
-assert(run("kandidatiLosovani_(2026, nacistData_(new Date('2026-12-10T09:00:00')))").some(k => k.id === 'M002'), 'skrytý je v osudí');
-run("PropertiesService.getScriptProperties().setProperty('losovani_2026', JSON.stringify({ id: 'M002', jmeno: 'Petr Pokusný', pocet: 2 }))");
-assert(run("vylosovani_(nacistData_(new Date('2026-12-10T09:00:00')))")[2026].j === 'vylosovaný člen', 'skrytý výherce bez jména');
+nastav('losovani_kvartal_min', '1');
+assert(run("kandidatiLosovani_('2026-4', nacistData_(new Date('2026-12-10T09:00:00')))").some(k => k.id === 'M002'), 'skrytý je v osudí');
+run("PropertiesService.getScriptProperties().setProperty('losovani_2026-4', JSON.stringify({ vyherci: ['M002'], jmena: ['Petr Pokusný'], pocet: 2 }))");
+assert(run("vylosovani_(nacistData_(new Date('2026-12-10T09:00:00')))")['2026-4'].v[0] === 'vylosovaný člen', 'skrytý výherce bez jména');
 C.getRange(3, sk, 1, 1).setValues([[false]]);
 
 /* dočasný klíč k fotkám */
