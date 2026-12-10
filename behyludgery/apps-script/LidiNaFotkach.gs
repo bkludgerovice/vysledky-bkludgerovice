@@ -119,3 +119,5 @@ function spocitatLidiMenu() {
   try { t += '\n\n' + prepocitatUcasti_(); } finally { zamek.releaseLock(); }
   oznamit_(t);
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['LidiNaFotkach'] = '0624be50';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

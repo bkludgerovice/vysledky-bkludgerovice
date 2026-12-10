@@ -155,3 +155,5 @@ function vyzkousetFotkyClenu() {
     oznamit_('Na Drive se zapsat nepodařilo: ' + e.message);
   }
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['FotkyClenu'] = '262e7d9d';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

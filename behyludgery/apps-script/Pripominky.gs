@@ -108,3 +108,5 @@ function ukazkaPripominkyKm() {
   MailApp.sendEmail(nast.admin_email, '[UKÁZKA] ' + t.predmet, t.text, { name: 'BK Ludgeřovice – #BehyLudgery', htmlBody: t.html });
   oznamit_('Ukázka odeslána na ' + nast.admin_email + '.');
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Pripominky'] = '4e83d241';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

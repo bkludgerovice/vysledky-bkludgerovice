@@ -498,3 +498,5 @@ function schvalitHosty() {
   smazatMezipameti_();
   ui.alert('Schváleno hostů: ' + cekaji.length + '. V žebříčku budou do pár minut.');
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Setup'] = '4f1ae93d';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

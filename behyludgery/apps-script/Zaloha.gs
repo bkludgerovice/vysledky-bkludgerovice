@@ -176,3 +176,5 @@ function oZaloze() {
   SpreadsheetApp.getUi().alert('Tohle je záloha tabulky #BehyLudgery. Needituj ji – web s ní nepracuje.\n\n' +
     'Chceš-li se k ní vrátit, otevři hlavní tabulku a dej #BehyLudgery → Obnovit ze zálohy.');
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Zaloha'] = '5efd8d84';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

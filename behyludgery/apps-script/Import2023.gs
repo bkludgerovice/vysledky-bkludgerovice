@@ -98,3 +98,5 @@ function nahratRok2023() {
   if (chybi.length) zprava.push('V listu chybí výběhy č. ' + chybi.join(', ') + '.');
   return oznamit_(zprava.join('\n'));
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Import2023'] = '5ab9df6d';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

@@ -268,3 +268,5 @@ function zapnoutAutomatickyPrepocet() {
   });
   oznamit_('Automatický přepočet zapnutý: každý den kolem 21:00 a 2:00. Ručně ho spustíš přes menu „Přepočítat účasti a počty“.');
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Kilometry'] = 'e799ddbd';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

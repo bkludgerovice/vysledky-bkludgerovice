@@ -37,7 +37,7 @@ post({ akce: 'zapis', clen: 'M002', aktivita: 'NW' });
 /* moje účasti */
 let m = get({ akce: 'moje', clen: 'M001', cas: '2026-12-09T20:00' });
 assert(m.ok && m.ucasti.length === 1 && m.ucasti[0].vybeh === 206 && m.ucasti[0].odhad && m.ucasti[0].lzeUpravit && m.ucasti[0].dnes, 'moje: dnešní účast s odhadem, jde upravit');
-assert(m.clen.osloveni === 'Jane' && m.clen.rod === 'm' && m.souhrn.ucasti === 1 && m.souhrn.km === 8, 'moje: oslovení, rod, souhrn');
+assert(m.clen.osloveni === 'Jene' && m.clen.rod === 'm' && m.souhrn.ucasti === 1 && m.souhrn.km === 8, 'moje: oslovení, rod, souhrn');
 assert(!JSON.stringify(m).includes('@'), 'moje: žádné e-maily');
 assert(get({ akce: 'moje', clen: 'H001', cas: '2026-12-09T20:00' }).ucasti.length === 1, 'sloučené ID vidí účasti cílového člena');
 assert(get({ akce: 'moje', clen: 'M999' }).kod === 'neznamy_clen', 'moje: neznámý člen');
