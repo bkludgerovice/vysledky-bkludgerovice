@@ -281,6 +281,12 @@ function vychoziNastaveni() {
     ['Odměny', 'klubova_cesta', 'maratony', 'Virtuální cesta klubu po mapě: maratony = po maratonských městech až do Athén (7 126 km), evropa = okruh Evropou (7 053 km), afrika = na Kilimandžáro (8 053 km). Prázdné = jen ukazatel podle klubova_vyzva_km.'],
     ['Odměny', 'klubova_cesta_od', '2027', 'Od které sezóny se cesta počítá. Dřív web ukáže jen mapu se startem.'],
 
+    ['Charita', 'charita_nazev', 'Kilometry pro dobrou věc', 'Název akce na webu. Karta se ukáže, až je v listu Dárci aspoň jeden aktivní dárce.'],
+    ['Charita', 'charita_od', '2027', 'Od kterého roku se km pro dobrou věc počítají (po pololetích: leden–červen, červenec–prosinec).'],
+    ['Charita', 'charita_odhad', 'ano', 'ano = u zapsaného, kdo nezadal km, se počítá odhad (podle jeho dřívějších zápisů); ne = jen zadané km.'],
+    ['Charita', 'charita_hlas_min_ucasti', '5', 'Kolik účastí v pololetí je potřeba k hlasování.'],
+    ['Charita', 'charita_hlas_stred', '3', 'Na kolika posledních středách pololetí se hlasuje (přes QR v okně zápisu).'],
+    ['Charita', 'charita_moznosti', '', 'Možnosti hlasování pro aktuální pololetí, oddělené středníkem (např. Hospic; Útulek; Dětský domov). Prázdné = hlasování se neukáže.'],
     ['Počasí', 'pocasi_zapnuto', 'ano', 'ano / ne. Večerní přepočet stáhne z Open-Meteo (zdarma, bez registrace) počasí během výběhu do listu Počasí.'],
     ['Počasí', 'pocasi_od', '17:00', 'Začátek výběhu pro počasí (HH:MM).'],
     ['Počasí', 'pocasi_do', '18:30', 'Konec výběhu pro počasí (HH:MM).'],

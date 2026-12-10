@@ -405,6 +405,25 @@ Do Nastavení (Úrovně) přibudou **Nesmrtelný středař 4000**, **Ludgeřovic
 - Osobní km, body a odznaky dostávají dál jen zapsaní; vyšší počet zvedne jen klubové km (nepojmenovaní dostanou medián km výběhu) a rekordy účasti.
 - Test: `test/lidi.test.js`.
 
+## Fáze 13 – Kilometry pro dobrou věc (charita po pololetích)
+
+Dárci dají za každý km ze středečních výběhů určitou částku, o příjemci hlasují účastníci. Návrh pravidel schválil předseda (jen středeční výběhy, jen km ze zapsaných účastí).
+
+- **Nový soubor `Charita.gs`**, nové listy **Dárci** (jméno, Kč za km, strop za pololetí, pololetí, logo, zveřejnit, aktivní) a **Hlasy** (neveřejné), Nastavení sekce **Charita** (`charita_nazev`, `charita_od` = 2027, `charita_odhad`, `charita_hlas_min_ucasti` = 5, `charita_hlas_stred` = 3, `charita_moznosti`).
+- **Pololetí:** leden–červen (2027: výběhy 210–235) a červenec–prosinec (236–261). Počítají se km všech řádků v Účastech konaných výběhů pololetí (zapsané účasti, ne neschválení hosté, ne lidé jen z fotky). U zapsaného bez zadaných km se počítá odhad, jen když `charita_odhad = ano`. Každý dárce nejvýš do svého stropu.
+- **Web:** karta na žebříčku (částka, km × sazba, graf km po středách, dárci; bez souhlasu „Nejmenovaný dárce“) se ukáže, až je v listu Dárci aspoň jeden aktivní dárce. Odstavec na stránce Jak to funguje, řádek v Soukromí.
+- **Hlasování:** jen na posledních `charita_hlas_stred` středách pololetí, jen v okně zápisu, jen kdo je dnes zapsaný (poloha, klíč člena) a má v pololetí aspoň `charita_hlas_min_ucasti` účastí; nabídka se ukáže po zápisu na stránce zápisu (`stav` nese `hlasovani`). POST `{akce:'hlas'}`, nový hlas přepíše starý. Průběžné výsledky se nezveřejňují, po skončení jen součty.
+- Před rokem `charita_od` karta ukazuje 1. pololetí s 0 km („Startujeme 6. 1. 2027“).
+
+### Nasazení
+
+1. Tabulka: **#BehyLudgery → Zálohovat teď**.
+2. Apps Script: nahraď **Schema, Setup, Api, Statistiky**, přidej nový soubor **Charita** → uložit.
+3. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
+4. Tabulka F5 → **Založit / opravit strukturu** (listy Dárci a Hlasy, Nastavení Charita).
+5. Do listu **Dárci** zapiš dárce (karta na webu se ukáže až s prvním aktivním), do Nastavení `charita_moznosti` organizace k hlasování.
+6. Web (sloučení do `main`): mění se `index.html`, `zapis/index.html`, `jak-to-funguje/index.html`, `soukromi/index.html`, `sw.js`.
+
 ## Zálohy a návrat zpět („Když se něco pokazí“)
 
 Systém má tři části a každá se vrací zpět jinak.

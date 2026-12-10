@@ -55,6 +55,14 @@ p{margin:0 0 10px}
 /* výzva */
 .vyzva .cisla{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .vyzva .velke{font-family:var(--display);font-weight:800;font-size:40px;line-height:1}
+.charita .cisla{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.charita .velke{font-family:var(--display);font-weight:800;font-size:40px;line-height:1;color:var(--red)}
+.sloupce{display:flex;align-items:flex-end;gap:2px;height:90px;margin:10px 0 4px;border-bottom:1px solid var(--line)}
+.sloupce span{flex:1;background:var(--red);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.sloupce span.prazdny{background:var(--grid);opacity:1}
+.darci{list-style:none;margin:10px 0 0;padding:0}
+.darci li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--grid);font-size:15px;align-items:center}
+.darci img{height:22px;max-width:70px;object-fit:contain;vertical-align:middle;margin-right:8px}
 .pruh{height:14px;border-radius:999px;background:var(--grid);overflow:hidden}
 .pruh span{display:block;height:100%;background:var(--red);border-radius:999px;min-width:14px;transition:width .8s ease}
 
@@ -229,6 +237,17 @@ footer a{color:inherit}
       <p class="muted" style="margin:8px 0 0;font-size:14px">Počítají se km všech na středečních výbězích – i těch, kdo se nezapsali (podle počtu na fotce).</p>
     </section>
 
+    <section class="card charita" id="charita" hidden>
+      <p class="kicker" id="charitaPololeti"></p>
+      <h2 id="charitaNazev"></h2>
+      <div class="cisla"><span class="velke num" id="charitaKc"></span><span class="muted num" id="charitaKm"></span></div>
+      <div class="sloupce" id="charitaGraf" role="img"></div>
+      <p class="muted" style="margin:0;font-size:13px" id="charitaGrafPopis"></p>
+      <ul class="darci" id="charitaDarci"></ul>
+      <p style="margin:10px 0 0;font-size:15px" id="charitaHlas"></p>
+      <p class="muted" style="margin:8px 0 0;font-size:14px"><span id="charitaPravidlo"></span> Peníze posílají dárci přímo vybrané organizaci. <a href="jak-to-funguje/#charita">Jak to funguje</a></p>
+    </section>
+
     <div class="dlazdice" id="dlazdice"></div>
 
     <section class="card">
@@ -401,6 +420,39 @@ footer a{color:inherit}
       (mojePoradi < 0 && ja ? 'Sebe tu zatím nevidíš – zapiš se ve středu přes QR.' : '');
   }
 
+  /* ---------- Kilometry pro dobrou věc ---------- */
+  function vykreslitCharitu(c) {
+    var t = c.ted, kc = function (x) { return fmt(x, 0) + ' Kč'; };
+    $('charita').hidden = false;
+    $('charitaPololeti').textContent = t.nazev;
+    $('charitaNazev').textContent = c.nazev;
+    $('charitaKc').textContent = kc(t.castka);
+    $('charitaKm').textContent = fmt(t.km, 0) + ' km × ' + fmt(t.sazba, 2) + ' Kč';
+    var g = $('charitaGraf'); g.innerHTML = '';
+    var max = Math.max.apply(null, t.graf.map(function (x) { return x[2]; }).concat([1]));
+    t.graf.forEach(function (x) {
+      var s = el('span', x[2] ? '' : 'prazdny'); s.style.height = Math.max(2, Math.round(x[2] / max * 100)) + '%';
+      s.title = 'Výběh č. ' + x[0] + ': ' + fmt(x[2], 1) + ' km'; g.appendChild(s);
+    });
+    g.hidden = !t.graf.length;
+    g.setAttribute('aria-label', 'Km po středách: ' + t.graf.map(function (x) { return 'č. ' + x[0] + ' ' + fmt(x[2], 0) + ' km'; }).join(', '));
+    $('charitaGrafPopis').textContent = t.graf.length ? 'Kilometry po středách v pololetí.' : 'Startujeme ' + t.zacina + '. Každý kilometr se počítá!';
+    var ul = $('charitaDarci'); ul.innerHTML = '';
+    t.darci.forEach(function (x) {
+      var li = el('li'), j = el('span');
+      if (x.logo) { var i = el('img'); i.src = x.logo; i.alt = ''; i.loading = 'lazy'; j.appendChild(i); }
+      j.appendChild(document.createTextNode(x.jmeno));
+      li.appendChild(j);
+      li.appendChild(el('span', 'num muted', fmt(x.sazba, 2) + ' Kč/km' + (x.strop ? ' (max ' + kc(x.strop) + ')' : '') + ' · ' + kc(x.castka)));
+      ul.appendChild(li);
+    });
+    var h = t.hlasovani, text = '';
+    if (c.moznosti && h.stav !== 'skonceno') text = '🗳 Komu peníze pošleme, rozhodnou účastníci: ' + c.moznosti.join(', ') + '. Hlasuje se ' + (h.stav === 'probiha' ? 'teď' : 'od ' + h.od) + ' při zápisu přes QR (do ' + h.do + '), kdo má v pololetí aspoň ' + h.minUcasti + ' účastí.';
+    if (c.minule && c.minule.hlasovani.vysledek && c.minule.hlasovani.vysledek.length) text = '🎉 ' + c.minule.nazev + ': ' + kc(c.minule.castka) + ' za ' + fmt(c.minule.km, 0) + ' km pro ' + c.minule.hlasovani.vysledek[0].volba + '. Díky všem! ' + text;
+    $('charitaHlas').hidden = !text; $('charitaHlas').textContent = text;
+    $('charitaPravidlo').textContent = 'Počítají se jen km ze zapsaných účastí na středečních výbězích' + (c.odhad ? ' (kdo km nezadá, tomu počítáme odhad).' : '.');
+  }
+
   /* ---------- klub ---------- */
   function vykreslitKlub() {
     var rok = D.rok, r = D.klub.roky[rok] || { vybehu: 0, ucasti: 0, km: 0, lidi: 0 };
@@ -415,6 +467,7 @@ footer a{color:inherit}
       $('vyzvaPruh').setAttribute('aria-valuenow', pct);
       requestAnimationFrame(function () { $('vyzvaPruh').firstChild.style.width = pct + '%'; });
     }
+    if (D.charita) vykreslitCharitu(D.charita);
     var d = $('dlazdice'); d.innerHTML = '';
     [[r.vybehu, 'výběhů ' + rok], [fmt(r.ucasti, 0), 'účastí ' + rok], [r.vybehu ? fmt(r.ucasti / r.vybehu, 1) : '–', 'lidí v průměru'],
      [D.klub.celkem.rekord ? D.klub.celkem.rekord.pocet : '–', D.klub.celkem.rekord ? 'rekord (č. ' + D.klub.celkem.rekord.cislo + ')' : 'rekord']]

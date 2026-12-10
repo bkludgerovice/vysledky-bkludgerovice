@@ -151,6 +151,11 @@ label.popis{display:block;font-weight:600;margin-bottom:6px}
 .blizko{margin:10px 0 0;padding:0;list-style:none;font-size:14px}
 .blizko li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin-top:6px}
 .blizko .bar{margin:0;height:6px}
+.hlas{margin:14px 0 4px;padding:12px;border-radius:14px;background:var(--soft);text-align:left}
+.hlas h3{margin:0 0 4px;font-size:18px}
+.hlas p{margin:0 0 10px;font-size:15px}
+.hlas .vedlejsi{margin:6px 0}
+.hlas .vedlejsi[aria-pressed="true"]{border-color:var(--red);color:var(--red);font-weight:700}
 .oslava{margin:14px 0 4px;padding:12px;border-radius:14px;background:var(--soft);text-align:left}
 .oslava p{margin:0 0 6px;font-weight:700}
 .cestaOslava div{display:block;font-size:15px;margin:0 0 8px}
@@ -254,6 +259,12 @@ footer a{color:inherit}
     <p class="muted" id="hotovoKm"></p>
     <div class="oslava" id="oslava" hidden aria-live="polite"></div>
     <div class="oslava cestaOslava" id="cestaOslava" hidden aria-live="polite"></div>
+    <div class="hlas" id="hlas" hidden>
+      <h3 id="hlasNadpis">🗳 Komu pošleme peníze?</h3>
+      <p id="hlasPopis"></p>
+      <div id="hlasMoznosti"></div>
+      <div id="hlasHlaska" aria-live="polite"></div>
+    </div>
     <button class="vedlejsi" id="btnZpetDomu" type="button" hidden>Hotovo – moje kilometry</button>
     <button class="vedlejsi" id="btnDalsi" type="button">Zapsat někoho dalšího</button>
   </section>
@@ -539,8 +550,41 @@ footer a{color:inherit}
     $('oslava').hidden = true; $('cestaOslava').hidden = true;
     if (o.vybeh && !o.test) { var f = $('odkazFotky'); f.href = '../fotky/?cislo=' + o.vybeh; f.textContent = '📷 Přidej fotku z dnešního výběhu →'; }
     ukaz('vHotovo');
+    zobrazHlasovani(o);
     if (!o.test && o.clen && o.clen.id) setTimeout(function () { nacistOslavu(o.clen.id); }, 1500);
     if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+  }
+
+  /* ---------- hlasování Kilometrů pro dobrou věc (jen na hlasovacích středách, jen za sebe) ---------- */
+  function zobrazHlasovani(o) {
+    var h = stav && stav.hlasovani, box = $('hlas');
+    box.hidden = true;
+    if (!h || !stav.otevreno || jinyClovek || !o.clen || !o.clen.id) return;
+    $('hlasNadpis').textContent = '🗳 ' + h.nazev + ': komu pošleme peníze?';
+    $('hlasPopis').textContent = 'Hlasuje se o ' + h.pololeti + '. Hlasovat může, kdo má v pololetí aspoň ' + h.minUcasti + ' účastí. Hlas jde změnit do konce hlasování.';
+    var m = $('hlasMoznosti'); m.innerHTML = ''; hlaska('hlasHlaska', '');
+    h.moznosti.forEach(function (v) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'vedlejsi'; b.textContent = v; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { hlasovat(o.clen.id, v, b); });
+      m.appendChild(b);
+    });
+    box.hidden = false;
+  }
+  function hlasovat(clenId, volba, tl) {
+    var tlacitka = $('hlasMoznosti').querySelectorAll('button');
+    tlacitka.forEach(function (b) { b.disabled = true; });
+    hlaska('hlasHlaska', '');
+    var data = { akce: 'hlas', clen: clenId, volba: volba };
+    (polohaPotreba() ? ziskatPolohu() : Promise.resolve(null)).then(function (p) {
+      if (p) data.poloha = { sirka: p.sirka, delka: p.delka, presnost: p.presnost };
+      return apiPost(data);
+    }).then(function (r) {
+      tlacitka.forEach(function (b) { b.disabled = false; if (r.ok) b.setAttribute('aria-pressed', String(b === tl)); });
+      hlaska('hlasHlaska', r.zprava || (r.ok ? 'Hlas je uložený.' : 'Něco se pokazilo.'), r.ok ? 'info' : 'chyba');
+    }).catch(function () {
+      tlacitka.forEach(function (b) { b.disabled = false; });
+      hlaska('hlasHlaska', 'Nepodařilo se spojit se serverem. Zkus to znovu.');
+    });
   }
 
   /* ---------- události ---------- */

@@ -19,6 +19,7 @@
  * GET  ?akce=zebricek                    – žebříčky a klubové statistiky (Statistiky.gs)
  * GET  ?akce=cesta                       – km klubu v sezóně pro virtuální cestu
  * POST {"akce":"km","clen":"M001","ucast":"U00012","km":9.4} – skutečné km (do 7 dní)
+ * POST {"akce":"hlas","clen":"M001","volba":"…"}     – hlas o příjemci Kilometrů pro dobrou věc (Charita.gs)
  *
  * Skutečný zápis jde jen přes POST a jen v časovém okně. Server kontroluje vše
  * sám (čas, jedna účast na výběh, aktivita), prohlížeči se nevěří.
@@ -43,6 +44,7 @@ function doGet(e) {
     if (p.akce === 'foto') return json_(fotkaVybehu_(p));        // jen s dočasným klíčem (FotkyPocet.gs)
     if (p.akce === 'fotky') return json_(seznamFotek_(p));
     if (p.akce === 'km') return json_(ulozitKm_(p, true));   // přes GET jen zkouška
+    if (p.akce === 'hlas') return json_(hlasovat_(p, true));  // přes GET jen zkouška (Charita.gs)
     if (p.akce === 'zapis' || p.akce === 'host') {
       // Přes GET jen zkouška – skutečný zápis musí přijít POSTem.
       return json_(zpracovat_(p, true));
@@ -58,6 +60,7 @@ function doPost(e) {
     var data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var test = data.test === true || data.test === 1 || data.test === '1';
     if (data.akce === 'km') return json_(ulozitKm_(data, test));
+    if (data.akce === 'hlas') return json_(hlasovat_(data, test));
     if (data.akce === 'avatar') return json_(ulozitAvatar_(data, test));
     if (data.akce === 'kodZarizeni') return json_(kodZarizeni_(data));
     if (data.akce === 'sparovat') return json_(sparovatZarizeni_(data));
@@ -165,6 +168,7 @@ function stavZapisu_(ted) {
   o.datum = Utilities.formatDate(datumVybehu(vybeh, nast), tz, 'd. M. yyyy');
   o.zapisOd = od; o.zapisDo = dO;
   o.nw = jeNw_(vybeh, nast);
+  if (typeof hlasovaniDnes_ === 'function') { var h = hlasovaniDnes_(vybeh, nast); if (h) o.hlasovani = h; }   // Charita.gs
 
   if (radek && radek.stav === 'zrušen') {
     o.zprava = 'Dnešní výběh č. ' + vybeh + ' je zrušený.';
