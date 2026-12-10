@@ -26,6 +26,7 @@ Zadání: [`docs/behyludgery-zadani.md`](../docs/behyludgery-zadani.md).
 | 12e | Stránka Soukromí + losování o sezónní cenu | ✅ nasazeno |
 | 12f | Automatické zálohy tabulky + obnova, postup „Když se něco pokazí“ | ✅ nasazeno 4. 12. 2026 |
 | 12g | Počasí k výběhům (Open-Meteo), odznak „Ani pes by nevyšel“, úrovně nad Legendou | ⏳ připraveno, nasazení po pilotu |
+| 12m | Sdílené shrnutí „Můj rok / Můj měsíc na #BehyLudgery“ + „Klub v roce“ | ⏳ připraveno |
 | 13 | Sdílení obrázků | ✅ nasazeno |
 | 14 | PWA (přidat na plochu, ikona) | ✅ nasazeno |
 | 15 | Strava | ⏸ odloženo – API Stravy je jen pro předplatitele (rozepsáno v `Strava.gs`, nezapojeno) |
@@ -410,6 +411,20 @@ Do Nastavení (Úrovně) přibudou **Nesmrtelný středař 4000**, **Ludgeřovic
 - **Uložená data v telefonu:** `B.rychle(akce, params, hotovo)` (spolecne.js) ukáže hned poslední známá data (`localStorage` `behy-c-…`) a po odpovědi API stránku překreslí. Používá žebříček (`index.html`), Jak to funguje a profil. Zápis, stav okna a režim trenéra jdou dál vždy jen živě.
 - **Snímek pro první návštěvu:** GitHub Action `.github/workflows/snimek.yml` každých ~15 minut stáhne `?akce=zebricek` a `?akce=vybehy` a nahraje je přes FTP do `behyludgery/snimek/` (jen platná odpověď s `ok:true`). Bez uložených dat stránka nejdřív ukáže snímek. Service worker snímek neukládá. Žádné nové klíče – používá FTP tajemství z nasazení.
 - Nic v Apps Scriptu se nemění.
+
+## Fáze 12m – „Můj rok / Můj měsíc na #BehyLudgery“ a „Klub v roce“
+
+- **Profil**: nová červená karta nahoře s přepínačem **Rok / Měsíc** a výběrem období. Ukazuje účasti z konaných střed, km, nejdelší sérii v období, nové odznaky (nebo docházku), nejdrsnější středu (nejdřív „Ani pes by nevyšel“, pak nejnižší teplota), s kým nejčastěji (jen křestní jména) a seznam odznaků. Tlačítko **Sdílet můj rok / měsíc** udělá obrázek 4:5 nebo 9:16 s patičkou „Každou středu startujeme v Ludgeřovicích“ a adresou aplikace; k obrázku se přidá text s odkazem.
+- Výchozí období: v prosinci letošní rok, v lednu loňský, jinak měsíc (první týden toho minulého). Dokud v období zbývá středa, je u něj **ZATÍM**.
+- **Hlavní stránka**: v prosinci a lednu karta **Klub v roce** (společné středy, km, zapsaní lidé, nováčci, rekordní a nejdrsnější středa) s tlačítkem Sdílet.
+- **Zápis**: v prosinci, první lednový týden a první týden každého měsíce je po zápisu odkaz na vlastní shrnutí.
+- Data počítá Apps Script v `profil_` (`shrnuti`) a v žebříčku (`klub.roky[rok].novacku`, `.drsna`, `pristiStreda`). Mezipaměť žebříčku má nový klíč `zebricek-v3`.
+
+### Nasazení
+
+1. **Apps Script**: nahraď **Profil** a **Statistiky**. Uložit.
+2. **Nasadit → Spravovat nasazení → tužka → Nová verze → Nasadit.**
+3. Pak se nahraje web (sloučení do `main`). Sdílené soubory mají `?v=12m` a service worker `behy-v14`.
 
 ## Zálohy a návrat zpět („Když se něco pokazí“)
 

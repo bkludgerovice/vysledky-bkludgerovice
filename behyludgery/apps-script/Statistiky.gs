@@ -8,7 +8,7 @@
  * sloučená ID se započítají cílovému člověku. Nikdy žádné e-maily.
  */
 
-var CACHE_ZEBRICEK = 'zebricek-v2';
+var CACHE_ZEBRICEK = 'zebricek-v3';
 var CACHE_ZEBRICEK_S = 600;
 
 /** Načte vše potřebné jednou: výběhy, členy (se sloučením) a účasti. */
@@ -116,17 +116,19 @@ function spocitatZebricek_(ted) {
   d.cisla.forEach(function (cislo) {
     var v = d.vybehy[cislo];
     if (!v.konalSe) return;
-    var k = kmVybehuKlub_(v, nast), rok = klub.roky[v.rok] || (klub.roky[v.rok] = { vybehu: 0, ucasti: 0, km: 0, lidi: {}, rekord: null });
+    var k = kmVybehuKlub_(v, nast), rok = klub.roky[v.rok] || (klub.roky[v.rok] = { vybehu: 0, ucasti: 0, km: 0, lidi: {}, rekord: null, novacku: 0, drsna: null });
     rok.vybehu++; rok.ucasti += k.lidi; rok.km += k.km;
     klub.celkem.vybehu++; klub.celkem.ucasti += k.lidi; klub.celkem.km += k.km;
     var zaznam = { cislo: cislo, datum: Utilities.formatDate(v.datum, 'Europe/Prague', 'd. M. yyyy'), pocet: k.lidi };
     if (!rok.rekord || k.lidi > rok.rekord.pocet) rok.rekord = zaznam;
     if (!klub.celkem.rekord || k.lidi > klub.celkem.rekord.pocet) klub.celkem.rekord = zaznam;
+    if (v.pocasi && horsiPocasi_(v.pocasi, rok.drsna && rok.drsna.p)) rok.drsna = { p: v.pocasi, cislo: cislo, datum: Utilities.formatDate(v.datum, 'Europe/Prague', 'd. M.'), pocet: k.lidi };
     prubeh.push([cislo, Utilities.formatDate(v.datum, 'Europe/Prague', 'yyyy-MM-dd'), k.lidi, km1_(k.km), v.ucasti.length]);
 
     v.ucasti.forEach(function (x) {
       var c = d.clenove[x.clen];
       if (!verejny_(c)) return;
+      if (!vsichniLide[x.clen]) rok.novacku++;   // první účast vůbec = nováček toho roku
       rok.lidi[x.clen] = true; vsichniLide[x.clen] = true;
       if (c.skryt) return;   // skrytý: v klubových číslech ano, v žebříčku ne
       var l = lide[x.clen] || (lide[x.clen] = { id: x.clen, j: c.jmeno, r: {} });
@@ -139,6 +141,7 @@ function spocitatZebricek_(ted) {
 
   Object.keys(klub.roky).forEach(function (r) {
     var x = klub.roky[r]; x.km = Math.round(x.km); x.lidi = Object.keys(x.lidi).length;
+    if (x.drsna) x.drsna = { cislo: x.drsna.cislo, datum: x.drsna.datum, pocet: x.drsna.pocet, pocasi: pocasiProWeb_(x.drsna.p) };
   });
   klub.celkem.km = Math.round(klub.celkem.km); klub.celkem.lidi = Object.keys(vsichniLide).length;
 
@@ -163,6 +166,7 @@ function spocitatZebricek_(ted) {
     ok: true,
     aktualizovano: Utilities.formatDate(ted, 'Europe/Prague', 'd. M. yyyy HH:mm'),
     rok: +Utilities.formatDate(ted, 'Europe/Prague', 'yyyy'),
+    pristiStreda: pristiStreda_(ted, nast),
     lide: seznam,
     klub: klub,
     prubeh: prubeh,   // [číslo, datum, lidí, km klubu, pojmenovaných]
