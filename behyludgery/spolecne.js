@@ -34,8 +34,11 @@
           .catch(function () {});
       }
     }
+    var zmen = zmenOdNacteni;
     return B.get(akce, params).then(function (o) {
       if (!o || !o.ok) { if (!ukazano) hotovo(o); return; }   // chyba serveru: když už něco ukazujeme, nechat to být
+      // Mezitím se něco změnilo (např. avatar) → tahle odpověď je starší než změna, nepřekreslovat ani neukládat.
+      if (zmen !== zmenOdNacteni) return;
       var t = JSON.stringify(o); ziva = true;
       if (!B.TEST) { try { localStorage.setItem(klic, t); } catch (e) {} }
       ukaz(o, t);
@@ -48,7 +51,9 @@
       .then(function (o) { if (o && o.ok && !o.test) B.zapomenoutUlozena(); return o; });
   };
   /* Po každé úspěšné změně (avatar, km, zápis, fotka…) zahodit uložená data, ať se příště neukáže starý stav. */
+  var zmenOdNacteni = 0;
   B.zapomenoutUlozena = function () {
+    zmenOdNacteni++;
     try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('behy-c-') === 0) localStorage.removeItem(k); }); } catch (e) {}
   };
 
