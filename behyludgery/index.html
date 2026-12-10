@@ -178,9 +178,18 @@ th{font-weight:700;color:var(--muted);font-size:13px}
 .nacitani{padding:40px 0;text-align:center;color:var(--muted)}
 footer{max-width:760px;margin:0 auto;padding:0 16px 28px;font-size:14px;color:var(--muted)}
 footer a{color:inherit}
+.shrnuti{background:linear-gradient(160deg,#d01c26,#6e0912);color:#fff;border:0}
+.shrnuti .kicker{color:rgba(255,255,255,.85)}
+.shrnuti h2{color:#fff;font-size:44px;margin:0 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.shrnuti h2 small{font-size:15px;letter-spacing:.06em;background:rgba(255,255,255,.2);border-radius:999px;padding:4px 12px}
+.shrnuti .dlazdice div{background:rgba(255,255,255,.13);border:0}
+.shrnuti .dlazdice span{color:rgba(255,255,255,.88)}
+.shrnuti ul{list-style:none;margin:0 0 14px;padding:0;font-weight:600}
+.shrnuti li{padding:4px 0}
+.shrnuti .tl.hl{background:#fff;border-color:#fff;color:var(--red-deep)}
 </style>
 <script src="config.js"></script>
-<script src="spolecne.js?v=12k"></script>
+<script src="spolecne.js?v=12l"></script>
 <script src="cesta.js"></script>
 <link rel="stylesheet" href="cesta.css">
 </head>
@@ -227,6 +236,15 @@ footer a{color:inherit}
       <div class="cisla"><span class="velke num" id="vyzvaKm"></span><span class="muted num" id="vyzvaCil"></span></div>
       <div class="pruh" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="vyzvaPruh"><span></span></div>
       <p class="muted" style="margin:8px 0 0;font-size:14px">Počítají se km všech na středečních výbězích – i těch, kdo se nezapsali (podle počtu na fotce).</p>
+    </section>
+
+    <section class="card shrnuti" id="klubRok" hidden>
+      <p class="kicker">Klub na #BehyLudgery</p>
+      <h2 id="klubRokNadpis"></h2>
+      <div class="dlazdice" id="klubRokDlazdice"></div>
+      <ul id="klubRokRadky"></ul>
+      <button type="button" class="tl hl" id="btnKlubRok">Sdílet rok klubu</button>
+      <p style="margin:12px 0 0;font-size:15px"><a href="profil/" style="color:#fff;font-weight:700">Tvůj vlastní rok najdeš na svém profilu →</a></p>
     </section>
 
     <div class="dlazdice" id="dlazdice"></div>
@@ -429,6 +447,35 @@ footer a{color:inherit}
       });
       tb.appendChild(tr);
     });
+  }
+
+  /* ---------- Klub v roce (prosinec a leden) ---------- */
+  function vykreslitKlubRok() {
+    var B = window.BEHY;
+    var m = new Date().getMonth() + 1;
+    if (m !== 12 && m !== 1) return;
+    var rok = String(m === 1 ? D.rok - 1 : D.rok), x = D.klub.roky[rok];
+    if (!x || !x.vybehu) return;
+    var zatim = !D.pristiStreda || D.pristiStreda.slice(0, 4) <= rok;
+    var o = { kicker: 'Klub na #BehyLudgery', velke: rok, zatim: zatim, podtitul: 'Středeční výběhy BK Ludgeřovice', kresli: B.vytvoritShrnuti, soubor: 'klub-' + rok };
+    o.dlazdice = [[x.vybehu, B.slovo(x.vybehu, 'společná středa', 'společné středy', 'společných střed')], [fmt(x.km, 0), 'km dohromady'],
+      [x.lidi, B.slovo(x.lidi, 'člověk se zapsal', 'lidé se zapsali', 'lidí se zapsalo')], [x.novacku || 0, B.slovo(x.novacku || 0, 'nováček', 'nováčci', 'nováčků')]];
+    o.radky = [];
+    if (x.rekord) o.radky.push(['🎉', 'Rekordní středa: ' + x.rekord.datum.replace(/ \d{4}$/, '') + ', ' + x.rekord.pocet + ' ' + B.slovo(x.rekord.pocet, 'člověk', 'lidé', 'lidí')]);
+    if (x.drsna) {
+      var p = x.drsna.pocasi, t = p && p[1] !== null && p[1] !== undefined ? ', ' + String(p[1]).replace('-', '−') + ' °C' : '';
+      o.radky.push([p && p[0] ? p[0] : '🥶', 'Nejdrsnější středa: ' + x.drsna.datum + t + ', i tak nás bylo ' + x.drsna.pocet]);
+    }
+    o.radky.push(['🏃', fmt(x.ucasti, 0) + ' účastí, v průměru ' + fmt(x.ucasti / x.vybehu, 1) + ' lidí na středu']);
+    o.nadpis = 'Klub v roce ' + rok;
+    o.text = 'Rok ' + rok + ' na středečních výbězích BK Ludgeřovice 🏃 ' + B.POZVANKA + ', přidej se: https://' + B.WEB + '/';
+    var h = $('klubRokNadpis'); h.textContent = rok; if (zatim) h.appendChild(el('small', '', 'ZATÍM'));
+    var dl = $('klubRokDlazdice'); dl.innerHTML = '';
+    o.dlazdice.forEach(function (d) { var b = el('div'); b.appendChild(el('b', 'num', d[0])); b.appendChild(el('span', '', d[1])); dl.appendChild(b); });
+    var ul = $('klubRokRadky'); ul.innerHTML = '';
+    o.radky.forEach(function (r) { ul.appendChild(el('li', '', r[0] + ' ' + r[1])); });
+    $('btnKlubRok').onclick = function () { B.sdilet(o); };
+    $('klubRok').hidden = false;
   }
 
   /* ---------- odznaky a úrovně ---------- */
@@ -660,7 +707,7 @@ footer a{color:inherit}
     $('fNovacci').addEventListener('click', function () { filtr.nov = !filtr.nov; this.setAttribute('aria-pressed', String(filtr.nov)); vse = false; vykreslitZebricek(); ulozitFiltr(); });
     $('btnVice').addEventListener('click', function () { vse = true; vykreslitZebricek(); });
     $('nacitani').hidden = true; $('data').hidden = false;
-    vykreslitKlub(); vykreslitZebricek(); vykreslitOdznaky(); vykreslitGraf(); vykreslitTempo();
+    vykreslitKlub(); vykreslitKlubRok(); vykreslitZebricek(); vykreslitOdznaky(); vykreslitGraf(); vykreslitTempo();
     $('aktualizovano').textContent = 'Aktualizováno ' + D.aktualizovano + ' (obnovuje se každých 10 minut).';
     var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { vykreslitGraf(); vykreslitTempo(); }, 150); });
   }

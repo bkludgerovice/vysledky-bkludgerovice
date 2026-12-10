@@ -59,8 +59,77 @@ function profil_(clenId, ted) {
     body: h ? h.body : 0, letos: h ? h.roky[rok] || 0 : 0, uroven: h ? h.uroven : '', urovenOd: h ? h.urovenOd : 0, dalsi: h ? h.dalsi : null,
     odznaky: h ? h.odznaky.map(popsat).reverse() : [],
     blizko: h ? h.blizko.map(function (x) { var p = popsat(x); p.ma = x.ma; p.cil = x.cil; return p; }) : [],
-    ucasti: ucasti
+    ucasti: ucasti,
+    shrnuti: shrnutiClena_(clen.id, d, h, popsat, ted)
   };
+}
+
+/* ---------- roční a měsíční shrnutí („Můj rok na #BehyLudgery“) ---------- */
+
+/** Rok a měsíc („2026-12“) příští středy po dnešku – podle ní se pozná, které období už skončilo. */
+function pristiStreda_(ted, nast) {
+  var prvni = denniIndex_(nast.prvni_vybeh_datum || '2023-01-04'), dnes = denniIndex_(ted || new Date());
+  var cislo = (+nast.prvni_vybeh_cislo || 1) + Math.floor((dnes - prvni) / 7) + 1;
+  return Utilities.formatDate(datumVybehu(cislo, nast), 'Europe/Prague', 'yyyy-MM-dd');
+}
+
+/** Je počasí a horší než b? Nejdřív „Ani pes by nevyšel“, pak nižší teplota. */
+function horsiPocasi_(a, b) {
+  if (!a || !a.i) return false;
+  if (!b) return true;
+  if (!!a.n !== !!b.n) return !!a.n;
+  var ta = a.t === null || a.t === undefined ? 99 : a.t, tb = b.t === null || b.t === undefined ? 99 : b.t;
+  return ta < tb;
+}
+
+/**
+ * Shrnutí člena po letech a měsících: účasti, z kolika konaných střed, km, nejdelší série v období,
+ * nejdrsnější středa, s kým nejčastěji (jen křestní jména viditelných lidí) a odznaky získané v období.
+ * hotovo = v období už žádná středa nezbývá (jinak web ukáže „zatím“).
+ */
+function shrnutiClena_(clenId, d, h, popsat, ted) {
+  var obdobi = {}, dalsi = pristiStreda_(ted, d.nast);
+  var nove = function () { return { n: 0, z: 0, km: 0, kmOdhad: 0, serie: 0, s: 0, byl: false, drsna: null, spolu: {} }; };
+  d.cisla.forEach(function (cislo) {
+    var v = d.vybehy[cislo];
+    if (!v.konalSe) return;   // zrušená středa se nepočítá a sérii nepřeruší
+    var mes = Utilities.formatDate(v.datum, 'Europe/Prague', 'yyyy-MM'), x = null;
+    v.ucasti.forEach(function (u) { if (u.clen === clenId) x = u; });
+    [String(v.rok), mes].forEach(function (k) {
+      var p = obdobi[k] || (obdobi[k] = nove());
+      p.z++;
+      if (!x) { p.byl = false; return; }
+      p.n++; p.km += x.km; if (x.odhad) p.kmOdhad += x.km;
+      p.s = p.byl ? p.s + 1 : 1; p.serie = Math.max(p.serie, p.s); p.byl = true;
+      if (v.pocasi && horsiPocasi_(v.pocasi, p.drsna && p.drsna.p)) p.drsna = { p: v.pocasi, cislo: cislo, datum: Utilities.formatDate(v.datum, 'Europe/Prague', 'd. M.') };
+      v.ucasti.forEach(function (u) {
+        var c = d.clenove[u.clen];
+        if (u.clen === clenId || !viditelny_(c)) return;
+        var j = String(c.jmeno || '').trim().split(/\s+/)[0];
+        if (j) p.spolu[j] = (p.spolu[j] || 0) + 1;
+      });
+    });
+  });
+  var odznaky = {};
+  (h ? h.odznaky : []).forEach(function (o) {
+    var v = d.vybehy[o.cislo]; if (!v) return;
+    var p = popsat(o), z = { kod: p.kod, nazev: p.nazev, ikona: p.ikona };
+    [String(v.rok), Utilities.formatDate(v.datum, 'Europe/Prague', 'yyyy-MM')].forEach(function (k) { (odznaky[k] = odznaky[k] || []).push(z); });
+  });
+  var roky = {}, mesice = {};
+  Object.keys(obdobi).forEach(function (k) {
+    var p = obdobi[k];
+    if (!p.n) return;
+    var jeRok = k.length === 4;
+    var parta = Object.keys(p.spolu).sort(function (a, b) { return p.spolu[b] - p.spolu[a] || a.localeCompare(b, 'cs'); }).slice(0, 3);
+    (jeRok ? roky : mesice)[k] = {
+      n: p.n, z: p.z, km: km1_(p.km), kmOdhad: km1_(p.kmOdhad), serie: p.serie, parta: parta,
+      drsna: p.drsna ? { cislo: p.drsna.cislo, datum: p.drsna.datum, pocasi: pocasiProWeb_(p.drsna.p) } : null,
+      odznaky: odznaky[k] || [],
+      hotovo: jeRok ? dalsi.slice(0, 4) > k : dalsi.slice(0, 7) > k
+    };
+  });
+  return { roky: roky, mesice: mesice, pristiStreda: dalsi };
 }
 
 /* ---------- avatar ---------- */

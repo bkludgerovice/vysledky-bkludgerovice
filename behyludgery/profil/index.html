@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../spolecne.css?v=12k">
+<link rel="stylesheet" href="../spolecne.css?v=12l">
 <link rel="stylesheet" href="../cesta.css">
 <style>
 .mojeCesta .cStav{font-size:17px;font-weight:600;margin:0 0 4px}
@@ -62,9 +62,22 @@ td.r,th.r{text-align:right}
 .vyber button[aria-pressed=true]{border-color:var(--red);color:var(--ink)}
 .parta{display:flex;flex-wrap:wrap;gap:8px}
 .parta a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;text-decoration:none;color:var(--ink);font-weight:600}
+.shrnuti{background:linear-gradient(160deg,#d01c26,#6e0912);color:#fff;border:0}
+.shrnuti .kicker{color:rgba(255,255,255,.85)}
+.shrnuti h2{color:#fff;font-size:44px;margin:0 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.shrnuti h2 small{font-size:15px;letter-spacing:.06em;background:rgba(255,255,255,.2);border-radius:999px;padding:4px 12px}
+.shrnuti .shVolba{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.shrnuti .shVolba button,.shrnuti select{min-height:40px;border-radius:999px;border:2px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:inherit;font-weight:700;padding:0 14px;cursor:pointer}
+.shrnuti .shVolba button[aria-pressed=true]{background:#fff;color:var(--red-deep);border-color:#fff}
+.shrnuti select option{color:#1b1918}
+.shrnuti .dlazdice div{background:rgba(255,255,255,.13);border:0}
+.shrnuti .dlazdice span{color:rgba(255,255,255,.88)}
+.shrnuti ul{list-style:none;margin:0 0 14px;padding:0;font-weight:600}
+.shrnuti li{padding:4px 0}
+.shrnuti .tl.hl{background:#fff;border-color:#fff;color:var(--red-deep)}
 </style>
 <script src="../config.js"></script>
-<script src="../spolecne.js?v=12k"></script>
+<script src="../spolecne.js?v=12l"></script>
 <script src="../cesta.js"></script>
 </head>
 <body>
@@ -118,6 +131,18 @@ td.r,th.r{text-align:right}
         <div class="vyber" id="avatary" role="group" aria-label="Avatary"></div>
         <div class="hlaska" id="avatarHlaska" hidden></div>
       </div>
+    </section>
+
+    <section class="card shrnuti" id="sShrnuti" hidden>
+      <p class="kicker" id="shKicker">Můj rok na #BehyLudgery</p>
+      <div class="shVolba">
+        <span role="group" aria-label="Období" style="display:flex;gap:6px"><button type="button" data-v="rok" aria-pressed="true">Rok</button><button type="button" data-v="mesic" aria-pressed="false">Měsíc</button></span>
+        <select id="shObdobi" aria-label="Vyber období"></select>
+      </div>
+      <h2 id="shNadpis"></h2>
+      <div class="dlazdice" id="shDlazdice"></div>
+      <ul id="shRadky"></ul>
+      <button type="button" class="tl hl" id="btnShrnuti">Sdílet můj rok</button>
     </section>
 
     <div class="dlazdice">
@@ -253,6 +278,7 @@ td.r,th.r{text-align:right}
     $('jsiToTy').hidden = mojeZarizeni || (!!ja && !jeJa);   // cizí profil u zapamatovaného člověka: nic neukazovat
 
     vykreslitCestu();
+    pripravitShrnuti();
     $('tUcasti').textContent = P.celkem.n; $('tUcastiS').textContent = B.slovo(P.celkem.n, 'účast', 'účasti', 'účastí');
     $('tKm').textContent = (P.celkem.kmOdhad >= P.celkem.km && P.celkem.km ? '≈ ' : '') + B.fmt(P.celkem.km, 0);
     $('tKmS').textContent = P.celkem.kmOdhad > 0 && P.celkem.kmOdhad < P.celkem.km ? 'km, z toho ≈ ' + B.fmt(P.celkem.kmOdhad, 0) : 'km';
@@ -346,6 +372,81 @@ td.r,th.r{text-align:right}
     $('btnUcastiVice').textContent = 'Zobrazit všech ' + P.ucasti.length;
   }
   $('btnUcastiVice').addEventListener('click', function () { vse = true; vykreslitUcasti(); });
+
+  /* ---------- Můj rok / Můj měsíc na #BehyLudgery ---------- */
+  var MESICE = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+  var sh = { druh: 'rok', klic: '' };
+  function nazevObdobi(druh, k) { return druh === 'rok' ? k : MESICE[+k.slice(5) - 1] + ' ' + k.slice(0, 4); }
+  function pripravitShrnuti() {
+    var S = P.shrnuti;
+    if (!S || !Object.keys(S.roky || {}).length) return;
+    var ted = new Date(), m = ted.getMonth() + 1, d = ted.getDate();
+    var pad = function (x) { return (x < 10 ? '0' : '') + x; };
+    var mesice = Object.keys(S.mesice).sort().reverse(), roky = Object.keys(S.roky).sort().reverse();
+    // prosinec a leden = rok (v lednu ten loňský), jinak měsíc (první týden ten minulý)
+    if (m === 12 || m === 1) { sh.druh = 'rok'; sh.klic = String(ted.getFullYear() - (m === 1 ? 1 : 0)); if (!S.roky[sh.klic]) sh.klic = roky[0]; }
+    else {
+      sh.druh = 'mesic';
+      var pm = d <= 7 ? new Date(ted.getFullYear(), m - 2, 1) : ted;
+      sh.klic = pm.getFullYear() + '-' + pad(pm.getMonth() + 1);
+      if (!S.mesice[sh.klic]) sh.klic = mesice[0];
+    }
+    if (!sh.klic) { sh.druh = 'rok'; sh.klic = roky[0]; }
+    document.querySelectorAll('#sShrnuti .shVolba button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        sh.druh = b.getAttribute('data-v');
+        sh.klic = sh.druh === 'rok' ? roky[0] : mesice[0];
+        vykreslitShrnuti();
+      });
+    });
+    $('shObdobi').addEventListener('change', function () { sh.klic = this.value; vykreslitShrnuti(); });
+    $('sShrnuti').hidden = false;
+    vykreslitShrnuti();
+  }
+  /** Data karty pro obrázek i stránku. */
+  function dataShrnuti() {
+    var x = (sh.druh === 'rok' ? P.shrnuti.roky : P.shrnuti.mesice)[sh.klic], rok = sh.druh === 'rok';
+    var o = { kicker: rok ? 'Můj rok na #BehyLudgery' : 'Můj měsíc na #BehyLudgery', velke: nazevObdobi(sh.druh, sh.klic).toUpperCase(),
+      zatim: !x.hotovo, jmeno: P.clen.jmeno, avatar: P.clen.avatar, podtitul: P.uroven || 'Nováček' };
+    var vsechnyOdhad = x.kmOdhad >= x.km && x.km;
+    o.dlazdice = [
+      [x.n, B.slovo(x.n, 'účast', 'účasti', 'účastí') + ' z ' + x.z + ' ' + B.slovo(x.z, 'středy', 'střed', 'střed')],
+      [(vsechnyOdhad ? '≈ ' : '') + B.fmt(x.km), 'km'],
+      [x.serie, 'nejdelší série', '🔥'],
+      x.odznaky.length ? [x.odznaky.length, B.slovo(x.odznaky.length, 'nový odznak', 'nové odznaky', 'nových odznaků')]
+        : [Math.round(x.n / Math.max(1, x.z) * 100) + ' %', 'docházka']
+    ];
+    o.radky = [];
+    if (x.drsna) {
+      var p = x.drsna.pocasi, t = p && p[1] !== null && p[1] !== undefined ? ', ' + String(p[1]).replace('-', '−') + ' °C' : '';
+      o.radky.push([p && p[0] ? p[0] : '🥶', 'Nejdrsnější středa: ' + x.drsna.datum + t, p && p[2] ? ', ani pes by nevyšel 🐕' : '']);
+    }
+    if (x.parta.length) o.radky.push(['👟', 'Nejčastěji s: ' + x.parta.join(', ')]);
+    if (x.odznaky.length) o.radky.push(['🏅', 'Odznaky: ' + x.odznaky.map(function (z) { return z.nazev; }).join(', ')]);
+    return o;
+  }
+  function vykreslitShrnuti() {
+    var S = P.shrnuti, rok = sh.druh === 'rok', klice = Object.keys(rok ? S.roky : S.mesice).sort().reverse().slice(0, rok ? 10 : 24);
+    document.querySelectorAll('#sShrnuti .shVolba button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === sh.druh)); });
+    var sel = $('shObdobi'); sel.innerHTML = '';
+    klice.forEach(function (k) { var op = el('option', '', nazevObdobi(sh.druh, k)); op.value = k; op.selected = k === sh.klic; sel.appendChild(op); });
+    var o = dataShrnuti();
+    $('shKicker').textContent = o.kicker;
+    var h = $('shNadpis'); h.textContent = nazevObdobi(sh.druh, sh.klic);
+    if (o.zatim) h.appendChild(el('small', '', 'ZATÍM'));
+    var dl = $('shDlazdice'); dl.innerHTML = '';
+    o.dlazdice.forEach(function (x) { var b = el('div'); b.appendChild(el('b', 'num', x[0] + (x[2] ? ' ' + x[2] : ''))); b.appendChild(el('span', '', x[1])); dl.appendChild(b); });
+    var ul = $('shRadky'); ul.innerHTML = '';
+    o.radky.forEach(function (r) { ul.appendChild(el('li', '', r[0] + ' ' + r[1] + (r[2] || ''))); });
+    $('btnShrnuti').textContent = rok ? 'Sdílet můj rok' : 'Sdílet můj měsíc';
+  }
+  $('btnShrnuti').addEventListener('click', function () {
+    var o = dataShrnuti();
+    o.kresli = B.vytvoritShrnuti; o.soubor = (sh.druh === 'rok' ? 'muj-rok-' : 'muj-mesic-') + sh.klic; o.nadpis = o.kicker;
+    o.text = (sh.druh === 'rok' ? 'Můj rok ' : 'Můj ' + nazevObdobi(sh.druh, sh.klic).split(' ')[0] + ' ') + (sh.druh === 'rok' ? sh.klic + ' ' : '') +
+      'na středečních výbězích BK Ludgeřovice 🏃 ' + B.POZVANKA + ', přidej se: https://' + B.WEB + '/';
+    B.sdilet(o);
+  });
 
   /* ---------- sdílení ---------- */
   function zaklad() { return { jmeno: P.clen.jmeno, avatar: P.clen.avatar }; }

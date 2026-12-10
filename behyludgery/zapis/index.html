@@ -167,7 +167,7 @@ footer a{color:inherit}
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../ikona-180.png">
 <script src="../config.js"></script>
-<script src="../spolecne.js?v=12k"></script>
+<script src="../spolecne.js?v=12l"></script>
 <script src="../cesta.js"></script>
 <link rel="stylesheet" href="../cesta.css">
 </head>
@@ -254,6 +254,7 @@ footer a{color:inherit}
     <p class="muted" id="hotovoKm"></p>
     <div class="oslava" id="oslava" hidden aria-live="polite"></div>
     <div class="oslava cestaOslava" id="cestaOslava" hidden aria-live="polite"></div>
+    <div class="oslava cestaOslava" id="shrnutiOslava" hidden></div>
     <button class="vedlejsi" id="btnZpetDomu" type="button" hidden>Hotovo – moje kilometry</button>
     <button class="vedlejsi" id="btnDalsi" type="button">Zapsat někoho dalšího</button>
   </section>
@@ -536,7 +537,7 @@ footer a{color:inherit}
     $('hotovoKm').textContent = !uz && o.km ? 'Kilometry zatím odhadem ≈ ' + String(o.km).replace('.', ',') + ' km. Po doběhu sem znovu zajdi (nebo naskenuj QR) a doplň skutečné.' : '';
     $('btnZpetDomu').hidden = !ja || jinyClovek;
     if (o.novyHost) $('hotovoKm').textContent += (o.km ? ' ' : '') + 'Vítej poprvé! Trenér tvé jméno ještě potvrdí.';
-    $('oslava').hidden = true; $('cestaOslava').hidden = true;
+    $('oslava').hidden = true; $('cestaOslava').hidden = true; $('shrnutiOslava').hidden = true;
     if (o.vybeh && !o.test) { var f = $('odkazFotky'); f.href = '../fotky/?cislo=' + o.vybeh; f.textContent = '📷 Přidej fotku z dnešního výběhu →'; }
     ukaz('vHotovo');
     if (!o.test && o.clen && o.clen.id) setTimeout(function () { nacistOslavu(o.clen.id); }, 1500);
@@ -669,6 +670,7 @@ footer a{color:inherit}
       if (ja && ja.id === id) moje = o;
       var nove = o.hodnoceni.dnes || [], box = $('oslava');
       osobniCesta(o, true);
+      nabidnoutShrnuti(o.clen);
       if (!nove.length) return;
       box.innerHTML = '';
       var p = document.createElement('p');
@@ -689,6 +691,18 @@ footer a{color:inherit}
       });
       box.hidden = false;
     }).catch(function () {});
+  }
+  /* první středa měsíce: odkaz na „Můj měsíc“; v prosinci a první lednový týden na „Můj rok“ */
+  function nabidnoutShrnuti(clen) {
+    var t = new Date(), m = t.getMonth() + 1, d = t.getDate(), box = $('shrnutiOslava'), text = '';
+    var MES = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+    if (m === 12) text = '📅 Tvůj rok ' + t.getFullYear() + ' na #BehyLudgery je připravený. Podívej se a pošli ho dál';
+    else if (m === 1 && d <= 7) text = '📅 Tvůj rok ' + (t.getFullYear() - 1) + ' na #BehyLudgery je hotový. Podívej se a pošli ho dál';
+    else if (d <= 7) text = '📅 Tvůj ' + MES[(m + 10) % 12] + ' na #BehyLudgery je hotový. Podívej se a pošli ho dál';
+    if (!text || !clen || !clen.id) return;
+    box.innerHTML = '';
+    var a = document.createElement('a'); a.href = '../profil/?id=' + encodeURIComponent(clen.id); a.textContent = text + ' →';
+    box.appendChild(a); box.hidden = false;
   }
   /* osobní cesta republikou: po zápisu oslava, když člověk dorazil do další zastávky */
   var republika = null;
