@@ -1,0 +1,55 @@
+# #BehyLudgery – snímek veřejných dat (žebříček, výběhy) jako statické JSON na WEDOS.
+# Stránky ho ukážou hned při první návštěvě, než odpoví Google Apps Script (to trvá i několik sekund).
+# Čerstvá data si stránky stejně hned potom stáhnou z API, snímek je jen rychlý první náhled.
+name: Snímek dat #BehyLudgery
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: snimek
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  snimek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Stáhnout adresu API z config.js
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: behyludgery/config.js
+          sparse-checkout-cone-mode: false
+
+      - name: Stáhnout data z API
+        run: |
+          set -euo pipefail
+          API=$(grep -o "https://script.google.com/macros/s/[A-Za-z0-9_-]*/exec" behyludgery/config.js | head -1)
+          mkdir -p snimek
+          for akce in zebricek vybehy; do
+            curl -sSL --retry 3 --max-time 60 "$API?akce=$akce" -o "snimek/$akce.tmp"
+            # jen platná odpověď s ok:true, jinak zůstane na webu předchozí snímek
+            if jq -e '.ok == true' "snimek/$akce.tmp" > /dev/null; then
+              jq -c 'del(.test)' "snimek/$akce.tmp" > "snimek/$akce.json"
+            else
+              echo "::warning::$akce: API nevrátilo platná data, snímek se nemění"
+            fi
+            rm -f "snimek/$akce.tmp"
+          done
+          ls -la snimek
+
+      - name: Nahrát snímek přes FTP
+        if: hashFiles('snimek/*.json') != ''
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./snimek/
+          server-dir: ${{ secrets.FTP_SLOZKA }}behyludgery/snimek/

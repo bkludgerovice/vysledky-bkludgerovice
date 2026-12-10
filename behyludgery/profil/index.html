@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../spolecne.css?v=12k">
+<link rel="stylesheet" href="../spolecne.css?v=12l">
 <link rel="stylesheet" href="../cesta.css">
 <style>
 .mojeCesta .cStav{font-size:17px;font-weight:600;margin:0 0 4px}
@@ -64,7 +64,7 @@ td.r,th.r{text-align:right}
 .parta a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;text-decoration:none;color:var(--ink);font-weight:600}
 </style>
 <script src="../config.js"></script>
-<script src="../spolecne.js?v=12k"></script>
+<script src="../spolecne.js?v=12l"></script>
 <script src="../cesta.js"></script>
 </head>
 <body>
@@ -188,10 +188,10 @@ td.r,th.r{text-align:right}
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   if (!id) { chyba('Profil se otevírá kliknutím na jméno v žebříčku. Svůj profil uvidíš, až se zapíšeš na výběh.'); return; }
-  B.get('profil', { clen: id }).then(function (o) {
+  B.rychle('profil', { clen: id }, function (o) {
     if (!o || !o.ok) { chyba((o && o.zprava) || 'Nepodařilo se načíst profil.'); return; }
     P = o; vykreslit();
-  }).catch(function () { chyba('Nepodařilo se spojit se serverem. Zkus obnovit stránku.'); });
+  }, function () { chyba('Nepodařilo se spojit se serverem. Zkus obnovit stránku.'); });
 
   function chyba(t) { $('nacitani').hidden = true; $('chyba').hidden = false; $('chybaText').textContent = t; }
 
