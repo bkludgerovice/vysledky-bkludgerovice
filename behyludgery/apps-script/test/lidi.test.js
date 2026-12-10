@@ -144,3 +144,7 @@ assert(rv(16) === 30 && rv(17) === 6 && rv(7) === 31, 'odhad běh = max(fotky z 
 dotazy = [];
 run('spocitatLidiNaFotkach_()');
 assert(!dotazy.some(d => /HLAVNI/.test(d.img)), 'spočítaná hlavní fotka se znovu neposílá');
+
+// Typ obrázku (originál z Disku, když Drive ještě nemá náhled – OneDrive synchronizace)
+assert(run('mimeZBase64_("/9j/4AAQ")') === 'image/jpeg' && run('mimeZBase64_("iVBORw0KGgo")') === 'image/png' &&
+  run('mimeZBase64_("UklGRiQAAABXRUJQ")') === 'image/webp' && run('mimeZBase64_("AAAAGGZ0eXBoZWljLi4uLg==")') === 'image/heic', 'typ obrázku JPEG / PNG / WEBP / HEIC');
