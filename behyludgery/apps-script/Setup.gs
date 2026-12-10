@@ -293,6 +293,7 @@ function vychoziNastaveni() {
     ['Poloha', 'poloha_i_dodatecne', 'ano', 'ano = polohu chtít i u dodatečného zápisu po skončení okna (do půlnoci). ne = dodatečný zápis jde i z domu.'],
 
     ['Lidé na fotkách', 'gemini_pocitat', 'ano', 'ano = noční přepočet spočítá lidi na společných fotkách běžců a NW přes Gemini (AI od Googlu). Klíč patří do Vlastností skriptu jako gemini_klic, NIKDY ne sem. ne = vypnuto.'],
+    ['Lidé na fotkách', 'gemini_od_vybehu', '206', 'Hlavní fotky z Disku (Odkaz na fotku ve Výběhách) se počítají jako fotka běžců až od tohoto výběhu – starší mají počty z dřívějška.'],
     ['Lidé na fotkách', 'gemini_model', 'gemini-flash-latest', 'Model Gemini. Měnit jen když Google model zruší (hláška v listu Fotky, sloupec „Počítání – stav“).']
   ];
 }

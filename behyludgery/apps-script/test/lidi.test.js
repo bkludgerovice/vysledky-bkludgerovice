@@ -127,3 +127,20 @@ assert(post({ akce: 'nahratFotku', clen: 'M004', cislo: C, data: jpeg, druh: 'NW
 t = run('prepocitatUcasti()');
 assert(/Drive nedostupný/.test(t) && /Přepočet hotový/.test(t), 'chyba stažení přepočet nezastaví');
 
+
+// Hlavní fotka z Disku (Výběhy, Odkaz na fotku) = fotka běžců, jen od gemini_od_vybehu
+assert(v('Výběhy', 1, 19) === 'Lidí na hlavní fotce (AI)' && v('Výběhy', 1, 20) === 'Hlavní fotka – stav', 'Výběhy: sloupce S–T pro hlavní fotku');
+run('obrazekProPocitani_ = function (id) { return "IMG-" + id; }');
+const VR100 = run('najitVybeh_(100).radek');
+[[VR, 'HLAVNI206'], [VR2, 'HLAVNI205'], [VR100, 'HLAVNI100']].forEach(x => { g('Výběhy', x[0], 12).v = 'https://drive.google.com/file/d/' + x[1] + 'XXXXXXXXXXXXXXXX/view'; });
+nastav('gemini_od_vybehu', String(C));
+odpovedi.HLAVNI206 = 30; dotazy = [];
+run('spocitatLidiNaFotkach_()');
+const hlavni = dotazy.filter(d => /HLAVNI/.test(d.img)).map(d => d.img.match(/HLAVNI\d+/)[0]);
+assert(hlavni.length === 1 && hlavni[0] === 'HLAVNI206', 'spočítána jen hlavní fotka od gemini_od_vybehu: ' + hlavni.join(','));
+assert(rv(19) === 30 && /^Gemini /.test(rv(20)), 'počet z hlavní fotky zapsán ve Výběhách');
+run('prepocitatUcasti_()');
+assert(rv(16) === 30 && rv(17) === 6 && rv(7) === 31, 'odhad běh = max(fotky z webu, hlavní fotka) = 30, běh 30 + fotograf');
+dotazy = [];
+run('spocitatLidiNaFotkach_()');
+assert(!dotazy.some(d => /HLAVNI/.test(d.img)), 'spočítaná hlavní fotka se znovu neposílá');
