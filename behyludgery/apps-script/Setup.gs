@@ -33,6 +33,7 @@ function onOpen() {
     .addSeparator()
     .addItem('Vyzkoušet fotky na webu', 'vyzkousetNahledFotky')
     .addItem('Vyzkoušet fotky od členů', 'vyzkousetFotkyClenu')
+    .addItem('Spočítat lidi na fotkách teď (Gemini)', 'spocitatLidiMenu')
     .addItem('Povolit Claudovi stáhnout fotky (3 hodiny)', 'povolitStazeniFotek')
     .addItem('Zrušit klíč pro fotky', 'zrusitKlicFotek')
     .addSeparator()
@@ -180,7 +181,10 @@ function nastavitFormaty_(list, def) {
   (def.zaVzorci || []).forEach(function (s, j) {
     var sloupec = def.sloupce.length + (def.vzorce || []).length + 1 + j;
     list.setColumnWidth(sloupec, s.sirka || 100);
-    if (s.format) list.getRange(2, sloupec, radku, 1).setNumberFormat(s.format);
+    var rozsah = list.getRange(2, sloupec, radku, 1);
+    if (s.format) rozsah.setNumberFormat(s.format);
+    if (s.volby) rozsah.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(s.volby, true).setAllowInvalid(false).build());
+    if (s.zaskrtavatko) rozsah.setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build());
     var hlav = list.getRange(1, sloupec);
     if (s.popis && hlav.getNote() !== s.popis) hlav.setNote(s.popis);
   });
@@ -286,7 +290,10 @@ function vychoziNastaveni() {
     ['Poloha', 'poloha_delka', '', 'Zeměpisná délka kontejneru, např. 18.241234.'],
     ['Poloha', 'poloha_okruh_m', '150', 'Zápis přes QR jen do této vzdálenosti od kontejneru (metry).'],
     ['Poloha', 'poloha_presnost_m', '100', 'Zápis jen když telefon zná polohu přesněji než na tolik metrů.'],
-    ['Poloha', 'poloha_i_dodatecne', 'ano', 'ano = polohu chtít i u dodatečného zápisu po skončení okna (do půlnoci). ne = dodatečný zápis jde i z domu.']
+    ['Poloha', 'poloha_i_dodatecne', 'ano', 'ano = polohu chtít i u dodatečného zápisu po skončení okna (do půlnoci). ne = dodatečný zápis jde i z domu.'],
+
+    ['Lidé na fotkách', 'gemini_pocitat', 'ano', 'ano = noční přepočet spočítá lidi na společných fotkách běžců a NW přes Gemini (AI od Googlu). Klíč patří do Vlastností skriptu jako gemini_klic, NIKDY ne sem. ne = vypnuto.'],
+    ['Lidé na fotkách', 'gemini_model', 'gemini-flash-latest', 'Model Gemini. Měnit jen když Google model zruší (hláška v listu Fotky, sloupec „Počítání – stav“).']
   ];
 }
 

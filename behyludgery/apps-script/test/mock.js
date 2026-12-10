@@ -63,7 +63,7 @@ const ctx={ SpreadsheetApp:{ flush(){}, getActiveSpreadsheet:()=>ss, getUi(){thr
   CacheService:{ getScriptCache:()=>({get:k=>cache.get(k)||null,put:(k,v)=>cache.set(k,v),remove:k=>cache.delete(k)}) },
   MailApp:{ sendEmail:(...a)=>maily.push(a) },
   // Open-Meteo a jiné HTTP: test si nastaví ctx.odpovedUrl = url => ({kod, text}); jinak prázdná data.
-  UrlFetchApp:{ fetch(url){ fetche.push(url); const o=ctx.odpovedUrl?ctx.odpovedUrl(url):{kod:200,text:'{"hourly":{}}'};
+  UrlFetchApp:{ fetch(url,opt){ fetche.push(url); const o=ctx.odpovedUrl?ctx.odpovedUrl(url,opt):{kod:200,text:'{"hourly":{}}'};
     return { getResponseCode:()=>o.kod, getContentText:()=>o.text }; } },
   ContentService:{ MimeType:{JSON:'json'}, createTextOutput:t=>({text:t,setMimeType(){return this}}) } };
 const cache=new Map(), maily=[], fetche=[];
