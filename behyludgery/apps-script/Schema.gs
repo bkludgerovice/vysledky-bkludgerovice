@@ -182,3 +182,5 @@ var SCHEMA = {
 
 /** Pořadí listů v sešitu. */
 var PORADI_LISTU = ['clenove', 'vybehy', 'ucasti', 'odznaky', 'nastaveni', 'fotky', 'pocasi'];
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Schema'] = '66c4606c';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

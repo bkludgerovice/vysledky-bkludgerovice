@@ -1,0 +1,46 @@
+# #BehyLudgery – testy při každé změně ve vývojové větvi (nic nenasazuje).
+name: Testy #BehyLudgery
+
+on:
+  pull_request:
+    branches: [behyludgery, main]
+    paths: ['behyludgery/**', '.github/workflows/testy.yml']
+  push:
+    branches: [behyludgery]
+    paths: ['behyludgery/**', '.github/workflows/testy.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Europe/Prague
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Otisky souborů Apps Scriptu
+        run: node behyludgery/apps-script/test/verze.js --kontrola
+
+      - name: Testy skriptů (napodobená tabulka)
+        run: |
+          set -e
+          for t in behyludgery/apps-script/test/*.test.js; do
+            echo "::group::$t"; node "$t" > out.txt 2>&1 || { cat out.txt; exit 1; }; grep -E '^(ok|FAIL)' out.txt | tail -n 3; echo "::endgroup::"
+            if grep -q '^FAIL' out.txt; then grep '^FAIL' out.txt; exit 1; fi
+          done
+
+      - name: Playwright
+        run: npm install --no-save --no-package-lock playwright@1
+
+      - name: Test v prohlížeči (zápis, km, avatar, párování, fotky, trenér, kontrola)
+        run: node behyludgery/apps-script/test/e2e/e2e.test.js
+
+      - name: Service worker
+        run: node behyludgery/apps-script/test/e2e/sw.test.js

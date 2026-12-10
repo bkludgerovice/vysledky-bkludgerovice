@@ -113,3 +113,5 @@ function projitSlozku_(slozka, fn) {
   var podslozky = slozka.getFolders();
   while (podslozky.hasNext()) projitSlozku_(podslozky.next(), fn);
 }
+
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['FotkyDrive'] = 'df48a36e';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js
