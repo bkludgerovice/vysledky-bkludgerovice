@@ -157,3 +157,21 @@ const zb = get({ akce: 'zebricek', cas: '2026-12-10T10:00' });
 assert(zb.lide.find(l => l.id === 'M001').o.includes('fotograf'), 'odznak Fotograf za schválenou fotku');
 run('vypnoutRezimTrenera()');
 assert(!get({ akce: 'trener', klic }).ok && post({ akce: 'trenerPridat', klic, cislo: 150, clen: 'M003' }).kod === 'klic', 'po vypnutí klíč neplatí');
+
+/* ---------- roční a měsíční shrnutí ---------- */
+{
+  const p = get({ akce: 'profil', clen: 'M001', cas: '2026-12-10T10:00' }), s = p.shrnuti;
+  const r26 = s.roky['2026'], nov = s.mesice['2026-11'];
+  assert(r26 && r26.n === p.roky['2026'].n && r26.km === p.roky['2026'].km, 'shrnutí roku sedí s tabulkou sezón: ' + JSON.stringify(r26));
+  assert(r26.z >= 48 && r26.z <= 53 && r26.n <= r26.z, 'konaných střed v roce: ' + r26.z);
+  assert(r26.hotovo === false && s.pristiStreda === '2026-12-16', 'rok 2026 ještě běží (zatím)');
+  assert(nov && nov.n >= 1 && nov.hotovo === true, 'listopad je uzavřený a je v něm účast');
+  assert(s.roky['2025'] && s.roky['2025'].hotovo === true, 'starší rok (výběh 150) je hotový');
+  assert(r26.parta.every(j => !/\s/.test(j)), 'parťáci jen křestními jmény');
+  assert(!JSON.stringify(s).includes('@'), 'shrnutí bez e-mailů');
+  const zb2 = get({ akce: 'zebricek', cas: '2026-12-10T10:00' });
+  const k26 = zb2.klub.roky['2026'];
+  assert(typeof k26.novacku === 'number' && zb2.klub.roky['2025'].novacku >= 1 && zb2.pristiStreda === '2026-12-16', 'klubové shrnutí: nováčci ' + k26.novacku);
+}
+assert(run('horsiPocasi_({i:"🌧️",t:5,n:true},{i:"☀️",t:-3,n:false})') === true && run('horsiPocasi_({i:"❄️",t:-4,n:true},{i:"🌧️",t:2,n:true})') === true &&
+  run('horsiPocasi_({i:"",t:-10,n:true},null)') === false, 'nejdrsnější středa: nejdřív „Ani pes“, pak nižší teplota, bez počasí nic');

@@ -222,6 +222,91 @@
     });
   };
 
+  /* ---------- shrnutí roku / měsíce (osobní i klubové) ---------- */
+  function zaoblit(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function zkratit(c, text, maxW) {
+    var t = String(text);
+    if (c.measureText(t).width <= maxW) return t;
+    while (t.length > 1 && c.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t.replace(/[\s,]+$/, '') + '…';
+  }
+  B.POZVANKA = 'Každou středu startujeme v Ludgeřovicích';
+  B.WEB = 'vysledky.bkludgerovice.cz/behyludgery';
+  /**
+   * o = { format, kicker ('MŮJ ROK NA #BEHYLUDGERY'), velke ('2026'), zatim (bool), jmeno, avatar, podtitul (úroveň),
+   *       dlazdice: [[číslo, popis, emoji?] ×4], radky: [[emoji, text], …] (příspěvek ukáže první 2, příběh všechny) }
+   * Bez jména (klubová karta) se místo avataru ukáže podtitul samostatně. Vrací Promise<canvas>.
+   */
+  B.vytvoritShrnuti = function (o) {
+    var S = o.format === 'story', W = 1080, H = S ? 1920 : 1350;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var c = cv.getContext('2d'), E = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    var cesta = document.querySelector('link[rel=icon]') ? document.querySelector('link[rel=icon]').href : '/logo.png';
+    return Promise.all([fonty(), obrazek(cesta)]).then(function (x) {
+      var logo = x[1], D = '"Barlow Condensed","Arial Narrow",Arial,sans-serif', T = '"Barlow",Arial,sans-serif', ok = 84, y = S ? 150 : 64;
+      var g = c.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, '#d01c26'); g.addColorStop(1, '#6e0912');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.save(); c.globalAlpha = 0.07; c.strokeStyle = '#fff'; c.lineWidth = 34;
+      for (var k = -H; k < W + H; k += 120) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k - H * 0.6, H); c.stroke(); }
+      c.restore();
+      // hlavička
+      if (logo) { var lh = 130; c.drawImage(logo, ok, y, logo.width * lh / logo.height, lh); }
+      c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+      c.font = '800 36px ' + D; c.globalAlpha = 0.9; c.fillText('BK LUDGEŘOVICE', ok + 125, y + 54); c.globalAlpha = 1;
+      c.font = '800 70px ' + D; c.fillText('#BehyLudgery', ok + 125, y + 120);
+      // nadpis období
+      var yy = y + (S ? 360 : 330);
+      c.font = '700 40px ' + D; c.globalAlpha = 0.85; c.fillText(String(o.kicker || '').toUpperCase(), ok, yy - 112); c.globalAlpha = 1;
+      var px = velikostPisma(c, o.velke, '800 {}px ' + D, 150, W - ok * 2 - (o.zatim ? 230 : 0));
+      c.font = '800 ' + px + 'px ' + D; c.fillText(o.velke, ok, yy + 20);
+      if (o.zatim) {
+        var zx = ok + c.measureText(o.velke).width + 28;
+        c.font = '800 40px ' + D; var zw = c.measureText('ZATÍM').width + 44;
+        zaoblit(c, zx, yy - 52, zw, 62, 31); c.fillStyle = 'rgba(255,255,255,.2)'; c.fill();
+        c.fillStyle = '#fff'; c.fillText('ZATÍM', zx + 22, yy - 6);
+      }
+      // kdo
+      yy += S ? 110 : 84;
+      if (o.jmeno) {
+        var r = 40, a = B.AVATARY[o.avatar];
+        c.beginPath(); c.arc(ok + r, yy - 14, r, 0, Math.PI * 2); c.fillStyle = a ? a[1] : B.barvaJmena(o.jmeno); c.fill();
+        c.lineWidth = 5; c.strokeStyle = 'rgba(255,255,255,.85)'; c.stroke();
+        c.fillStyle = '#fff'; c.textAlign = 'center';
+        if (a) { c.font = '44px ' + E; c.fillText(a[0], ok + r, yy + 2); } else { c.font = '800 36px ' + D; c.fillText(B.inicialy(o.jmeno), ok + r, yy - 2); }
+        c.textAlign = 'left'; c.font = '700 46px ' + T; c.fillText(zkratit(c, o.jmeno, W - ok * 2 - 110), ok + r * 2 + 22, yy);
+        if (o.podtitul) { c.font = '600 32px ' + T; c.globalAlpha = 0.8; c.fillText(o.podtitul, ok + r * 2 + 22, yy + 40); c.globalAlpha = 1; }
+      } else if (o.podtitul) { c.font = '700 46px ' + T; c.fillText(o.podtitul, ok, yy + 10); }
+      // dlaždice 2×2
+      yy += S ? 110 : 80;
+      var gap = 24, tw = (W - ok * 2 - gap) / 2, th = S ? 250 : 186;
+      (o.dlazdice || []).slice(0, 4).forEach(function (d, i) {
+        var tx = ok + (i % 2) * (tw + gap), ty = yy + Math.floor(i / 2) * (th + gap);
+        zaoblit(c, tx, ty, tw, th, 28); c.fillStyle = 'rgba(255,255,255,.13)'; c.fill(); c.fillStyle = '#fff';
+        velikostPisma(c, String(d[0]), '800 {}px ' + D, S ? 120 : 104, tw - 68 - (d[2] ? 80 : 0));
+        c.fillText(String(d[0]), tx + 34, ty + th * 0.58);
+        if (d[2]) { var w = c.measureText(String(d[0])).width; c.font = '64px ' + E; c.fillText(d[2], tx + 44 + w, ty + th * 0.56); }
+        c.font = '600 32px ' + T; c.globalAlpha = 0.88; c.fillText(zkratit(c, d[1], tw - 60), tx + 36, ty + th * 0.58 + 52); c.globalAlpha = 1;
+      });
+      yy += th * 2 + gap + (S ? 110 : 70);
+      // řádky
+      (S ? o.radky || [] : (o.radky || []).slice(0, 2)).forEach(function (rw) {
+        c.font = '44px ' + E; c.fillText(rw[0], ok, yy);
+        c.font = '600 38px ' + T; c.fillText(zkratit(c, rw[1], W - ok * 2 - 72), ok + 72, yy - 4);
+        yy += S ? 78 : 66;
+      });
+      // patička: pozvánka a adresa
+      var fy = H - (S ? 250 : 120);
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(ok, fy - 62); c.lineTo(W - ok, fy - 62); c.stroke();
+      c.textAlign = 'center';
+      velikostPisma(c, B.POZVANKA.toUpperCase(), '800 {}px ' + D, 47, W - ok * 2); c.fillText(B.POZVANKA.toUpperCase(), W / 2, fy);
+      c.font = '700 36px ' + T; c.fillText('Přidej se → ' + B.WEB, W / 2, fy + 58);
+      return cv;
+    });
+  };
+
   /* ---------- dialog Sdílet ---------- */
   var dlg;
   function pripravitDialog() {
@@ -255,7 +340,7 @@
       nahled.innerHTML = '<span>Připravuju obrázek…</span>'; blob = null;
       d.querySelectorAll('.fmt button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-f') === format)); });
       o.format = format;
-      B.vytvoritObrazek(o).then(function (cv) {
+      (o.kresli ? o.kresli(o) : B.vytvoritObrazek(o)).then(function (cv) {
         cv.toBlob(function (b) {
           blob = b;
           var u = URL.createObjectURL(b), img = new Image(); img.src = u; img.alt = o.nadpis || 'Obrázek ke sdílení';
