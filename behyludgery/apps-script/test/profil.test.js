@@ -88,7 +88,9 @@ assert(get({ akce: 'profil', clen: 'H001' }).kod === 'neznamy_clen', 'čekajíc�
 
 /* ---------- avatar ---------- */
 assert(post({ akce: 'avatar', clen: 'M002', avatar: 'a16' }).ok && g('Členové', 3, 9).v === 'a16', 'avatar uložen');
-assert(post({ akce: 'avatar', clen: 'M002', avatar: 'a17' }).kod === 'avatar' && post({ akce: 'avatar', clen: 'M002', avatar: '<b>' }).kod === 'avatar', 'neplatný avatar ne');
+assert(post({ akce: 'avatar', clen: 'M002', avatar: 'a28' }).ok && g('Členové', 3, 9).v === 'a28', 'znamení zvěrokruhu (a28) uloženo');
+post({ akce: 'avatar', clen: 'M002', avatar: 'a16' });
+assert(post({ akce: 'avatar', clen: 'M002', avatar: 'a29' }).kod === 'avatar' && post({ akce: 'avatar', clen: 'M002', avatar: '<b>' }).kod === 'avatar', 'neplatný avatar ne');
 assert(post({ akce: 'avatar', clen: 'M002', avatar: '' }).ok && g('Členové', 3, 9).v === '', 'zpět na iniciály');
 const z = get({ akce: 'zebricek', cas: '2026-12-03T12:00' });
 assert(z.lide.find(l => l.id === 'M001').a === 'a03', 'avatar v žebříčku');
