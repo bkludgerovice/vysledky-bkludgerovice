@@ -15,7 +15,7 @@ var SCHEMA = {
     nazev: 'Členové',
     barva: '#c71720',
     sloupce: [
-      { klic: 'id',               nazev: 'ID',                 sirka: 70,  popis: 'M001… pro členy, H001… pro hosty. Doplní menu Servis → „Doplnit ID a výchozí hodnoty členům“.' },
+      { klic: 'id',               nazev: 'ID',                 sirka: 70,  popis: 'M001… pro členy, H001… pro hosty. Doplní menu Členové a klíče → „Doplnit ID a výchozí hodnoty členům“.' },
       { klic: 'jmeno',            nazev: 'Celé jméno',         sirka: 190, popis: 'Jméno a příjmení. Tohle se zobrazuje všude.' },
       { klic: 'prezdivka',        nazev: 'Přezdívka (interní)', sirka: 120, popis: 'Jen pomůcka pro přiřazení jmen z fotek. Nikde se nezobrazuje.' },
       { klic: 'aktivita',         nazev: 'Výchozí aktivita',   sirka: 110, volby: AKTIVITY, popis: 'Předvybere se při odpípnutí.' },
@@ -30,7 +30,7 @@ var SCHEMA = {
       { klic: 'pridano',          nazev: 'Přidáno',            sirka: 130, format: 'd.m.yyyy H:mm' },
       { klic: 'poznamka',         nazev: 'Poznámka',           sirka: 200 },
       { klic: 'skryt',            nazev: 'Skrýt v žebříčku',   sirka: 90,  zaskrtavatko: true, popis: 'Člověk si nepřeje být veřejně vidět. Body, odznaky i losování se mu počítají dál, jen jeho jméno se neukáže v žebříčku, u výběhů ani u ostatních.' },
-      { klic: 'klic_hash',        nazev: 'Klíč zařízení (otisk)', sirka: 110, popis: 'Neveřejné. Otisk tajného klíče, se kterým člen upravuje svůj profil. Vznikne při prvním zápisu u kontejneru. Nepřepisovat – vydat nový nebo zneplatnit jde přes menu Servis.' }
+      { klic: 'klic_hash',        nazev: 'Klíč zařízení (otisk)', sirka: 110, popis: 'Neveřejné. Otisk tajného klíče, se kterým člen upravuje svůj profil. Vznikne při prvním zápisu u kontejneru. Nepřepisovat – vydat nový nebo zneplatnit jde přes menu Členové a klíče.' }
     ],
     ukazka: [
       ['M001', 'Jan Ukázka', 'Honza', 'běh', 'člen', '', true, '', '', '', false, '', '', 'UKÁZKOVÝ ŘÁDEK – smaž', false, ''],

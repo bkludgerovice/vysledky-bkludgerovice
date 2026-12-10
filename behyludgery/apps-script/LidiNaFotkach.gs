@@ -110,7 +110,7 @@ function zeptatSeGemini_(klic, model, data) {
   return n;
 }
 
-/** Menu Servis: spočítat teď (i jako zkouška klíče) a hned přepočítat počty. */
+/** Menu Fotky: spočítat teď (i jako zkouška klíče) a hned přepočítat počty. */
 function spocitatLidiMenu() {
   if (!PropertiesService.getScriptProperties().getProperty('gemini_klic'))
     return oznamit_('Chybí klíč Gemini.\n\nApps Script → Nastavení projektu (ozubené kolo) → Vlastnosti skriptu → Přidat:\nnázev gemini_klic, hodnota = klíč z aistudio.google.com.');
