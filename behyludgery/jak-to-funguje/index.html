@@ -22,6 +22,9 @@
 .pravidla table{border-collapse:collapse;width:100%;font-size:16px;margin:6px 0 10px}
 .pravidla td{padding:7px 4px;border-bottom:1px solid var(--line,#e6dede);vertical-align:top}
 .pravidla td.num{text-align:right;white-space:nowrap;font-weight:600}
+.hra{border:2px solid var(--red)}
+.hra ol{margin:0 0 8px;padding-left:22px}
+.hra li{margin:6px 0}
 .odznak{margin:0 0 12px}
 .odznak b{font-weight:700}
 .odznak .bonus{color:var(--muted);font-size:15px;white-space:nowrap}
@@ -44,6 +47,17 @@
     <p class="kicker">Jak to funguje</p>
     <p class="motto">Nejde o rychlost, jde o to přijít.</p>
     <p>Každou středu běháme a chodíme Nordic walking spolu. Aplikace #BehyLudgery hlídá tvoje účasti, kilometry, série a odznaky. Body dostaneš hlavně za to, že přijdeš. Tempo nikdo neměří.</p>
+  </section>
+
+  <section class="card hra" id="jak-hrat">
+    <h2>🎟 Jak hrát o ceny – v kostce</h2>
+    <ol>
+      <li><b>Přijď ve středu a zapiš se</b> přes QR kód u kontejneru (běh i Nordic walking).</li>
+      <li><b>Sbírej účasti a body.</b> Body máš za každou účast (+<span data-n="ucast">10</span>), za každý kilometr (+<span data-n="km">1</span>), za sérii střed v řadě, za přivedeného kamaráda a za odznaky.</li>
+      <li><b>Dostaň se do osudí.</b> Za čtvrtletí stačí <b><span data-n="losovaniMin">9</span> účastí</b>, nebo <b><span data-n="losovaniMinBody">150</span> bodů</b>. Splníš jedno = 1 lístek, splníš obojí = 2 lístky a dvojnásobná šance.</li>
+      <li><b>Po konci čtvrtletí losujeme o 3 ceny.</b> Každý může vyhrát jen jednou. Ceny, dárce i výherce uvidíš v <a href="../">žebříčku</a>.</li>
+    </ol>
+    <p>Kolik ti do osudí chybí, ukazuje kartička „Losování“ na tvém <a href="../profil/">profilu</a>. Podrobnosti jsou níž v části <a href="#losovani">5. Losování</a>.</p>
   </section>
 
   <section class="card" id="zapis">
@@ -126,7 +140,7 @@
       <li>Do osudí se dostaneš dvěma cestami. Stačí splnit <b>aspoň jednu</b> za kvartál (leden–březen, duben–červen, červenec–září, říjen–prosinec):
         <ol>
           <li><b>Účasti:</b> aspoň <b><span data-n="losovaniMin">9</span> účastí</b> v kvartálu. Běh i Nordic walking se počítají dohromady.</li>
-          <li><b>Body:</b> aspoň <b><span data-n="losovaniMinBody">150</span> bodů</b> získaných v kvartálu. Počítají se stejně jako v žebříčku: účast, kilometry, série, přivedený kamarád i odznaky.</li>
+          <li><b>Body:</b> aspoň <b><span data-n="losovaniMinBody">150</span> bodů</b> získaných v kvartálu. Počítají se stejně jako v žebříčku (viz <a href="#body">2. Body a úrovně</a>): účast, kilometry, série, přivedený kamarád i odznaky. Do kvartálu se počítají body ze střed v tom kvartálu. Příklad: 8 účastí po 8 km = 8 × 10 + 64 = 144 bodů, se sérií a odznaky snadno přes 150. Kdo chodí pravidelně, splní většinou obě podmínky.</li>
         </ol>
       </li>
       <li><b>Lístky:</b> každá splněná podmínka = 1 lístek v osudí. Kdo splní obě, má <b>2 lístky</b> a tím dvojnásobnou šanci.</li>

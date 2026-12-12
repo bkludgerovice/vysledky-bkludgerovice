@@ -466,6 +466,8 @@ footer a{color:inherit}
         boxRadky.push(el('p', '', t));
       }
       boxRadky.push(cenyOdstavec(kv.ceny || [], null, kv.pristi ? kv.pristi.nazev : kv.nazev));
+      var jak = el('p', 'ceny'), ja2 = el('a', '', 'Jak hrát o ceny →'); ja2.href = 'jak-to-funguje/#jak-hrat';
+      jak.appendChild(ja2); boxRadky.push(jak);
     }
     var los = D.losovani || {};
     Object.keys(los).filter(function (k) { return rok !== 'vse' && k.split('-')[0] === String(rok); }).sort().reverse().forEach(function (k) {
