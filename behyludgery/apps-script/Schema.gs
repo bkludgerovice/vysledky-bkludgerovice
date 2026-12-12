@@ -177,10 +177,33 @@ var SCHEMA = {
       { klic: 'poznamka', nazev: 'Poznámka',          sirka: 200 }
     ],
     ukazka: []
+  },
+
+  // Ceny kvartálního losování (Losovani.gs). Ceny vyplňuje admin ručně, výherce zapíše losování.
+  ceny: {
+    nazev: 'Ceny',
+    barva: '#c9a227',
+    volitelnyVZaloze: true,   // starší zálohy tenhle list nemají
+    sloupce: [
+      { klic: 'kvartal',    nazev: 'Kvartál',     sirka: 80,  format: '@', popis: 'Rok-kvartál, např. 2027-1 (leden–březen), 2027-2 (duben–červen)…' },
+      { klic: 'poradi',     nazev: 'Pořadí',      sirka: 65,  format: '0', popis: '1, 2 nebo 3 (místo). Losuje se od 1. místa.' },
+      { klic: 'cena',       nazev: 'Cena',        sirka: 220, popis: 'Co výherce dostane. Ukáže se na webu v žebříčku.' },
+      { klic: 'partner',    nazev: 'Partner',     sirka: 160, popis: 'Kdo cenu daroval (firma, obchod…). Ukáže se na webu. Žádné osobní údaje.' },
+      { klic: 'odkaz',      nazev: 'Odkaz',       sirka: 200, popis: 'Nepovinné: web partnera (https://…). Na webu bude jméno partnera odkazem.' },
+      { klic: 'vyherce_id', nazev: 'Výherce ID',  sirka: 90,  popis: 'Zapíše losování (menu #BehyLudgery → Vylosovat výherce kvartálu). Ručně jen opravy.' }
+    ],
+    vzorce: [
+      { nazev: 'Výherce (jméno)', sirka: 170, popis: 'Jen pro čitelnost, nepřepisovat.',
+        vzorec: '=ARRAYFORMULA(IF(F2:F="",,IFERROR(VLOOKUP(F2:F,\'Členové\'!A2:B,2,FALSE),"? neznámé ID")))' }
+    ],
+    zaVzorci: [
+      { klic: 'vylosovano', nazev: 'Vylosováno', sirka: 130, format: '@', popis: 'Kdy se o cenu losovalo. Zapíše losování.' }
+    ],
+    ukazka: []
   }
 };
 
 /** Pořadí listů v sešitu. */
-var PORADI_LISTU = ['clenove', 'vybehy', 'ucasti', 'odznaky', 'nastaveni', 'fotky', 'pocasi'];
+var PORADI_LISTU = ['clenove', 'vybehy', 'ucasti', 'odznaky', 'nastaveni', 'fotky', 'pocasi', 'ceny'];
 
-var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Schema'] = '66c4606c';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Schema'] = '167c3a5e';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

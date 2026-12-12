@@ -8,7 +8,7 @@
  * sloučená ID se započítají cílovému člověku. Nikdy žádné e-maily.
  */
 
-var CACHE_ZEBRICEK = 'zebricek-v3';
+var CACHE_ZEBRICEK = 'zebricek-v4';
 var CACHE_ZEBRICEK_S = 600;
 
 /** Načte vše potřebné jednou: výběhy, členy (se sloučením) a účasti. */
@@ -110,7 +110,7 @@ function zebricek_(ted) {
 }
 
 function spocitatZebricek_(ted) {
-  var d = nacistData_(ted), nast = d.nast, serie = spocitatSerie_(d), hod = spocitatHodnoceni_(d);
+  var d = nacistData_(ted), nast = d.nast, serie = spocitatSerie_(d), hod = hodnoceni_(d);
   var lide = {}, klub = { roky: {}, celkem: { vybehu: 0, ucasti: 0, km: 0, lidi: 0 } }, prubeh = [], vsichniLide = {};
 
   d.cisla.forEach(function (cislo) {
@@ -161,10 +161,15 @@ function spocitatZebricek_(ted) {
   }).sort(function (a, b) { return a.j.localeCompare(b.j, 'cs'); });
 
   var kvartal = stavLosovani_(d, ted);
-  if (kvartal && kvartal.ucasti) {
-    seznam.forEach(function (l) { if (kvartal.ucasti[l.id]) l.q = kvartal.ucasti[l.id]; });
-    delete kvartal.ucasti;
+  if (kvartal && kvartal.stav) {   // u lidí: q = účasti v kvartálu, qb = body v kvartálu, ql = lístky v osudí
+    seznam.forEach(function (l) {
+      var x = kvartal.stav[l.id]; if (!x) return;
+      if (x.n) l.q = x.n;
+      if (x.b) l.qb = x.b;
+      if (x.l) l.ql = x.l;
+    });
   }
+  if (kvartal) delete kvartal.stav;
   var odmeny = {};
   ['kral_ucasti', 'kral_km', 'nejdelsi_serie', 'objev_sezony'].forEach(function (k) { if (nast[k]) odmeny[k] = nast[k]; });
   return {
@@ -178,7 +183,7 @@ function spocitatZebricek_(ted) {
     vyzva: nast.klubova_vyzva_km ? { nazev: nast.klubova_vyzva_nazev || 'Klubová výzva', km: +String(nast.klubova_vyzva_km).replace(/\s/g, '') || 0 } : null,
     cesta: nastaveniCesty_(nast),
     losovaniMin: kvartal ? kvartal.min : 0,
-    kvartal: kvartal,   // aktuální kvartální losování: {k, nazev, mesice, min, n} nebo {min, pristi}; účasti v kvartálu jsou u lidí jako q
+    kvartal: kvartal,   // aktuální kvartální losování: {k, nazev, mesice, min, minBody, n, ceny} nebo {min, minBody, pristi, ceny}; stav lidí v kvartálu je u nich jako q/qb/ql
     losovani: vylosovani_(d),
     partneri: nast.partneri_odkaz || '',
     odznaky: katalogOdznaku_(hod.odznaky),
@@ -217,4 +222,4 @@ function cesta_(ted) {
   return { ok: true, cesta: c, rok: z.rok, km: z.rok >= c.od ? r.km : 0, vybehu: z.rok >= c.od ? r.vybehu : 0 };
 }
 
-var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Statistiky'] = 'b9561590';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Statistiky'] = 'f034cb69';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js
