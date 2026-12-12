@@ -2,7 +2,7 @@
    Stránky a soubory bez ?v= (config.js, cesta.js, JSON): nejdřív síť, bez signálu poslední uložená verze.
    Soubory s ?v=…, obrázky a fonty: z mezipaměti a na pozadí obnovit (nová verze = nové ?v= ve stránkách).
    API (script.google.com) se neukládá nikdy – zápis musí vždy jít na server. */
-var VERZE = 'behy-v19';
+var VERZE = 'behy-v20';
 var ZAKLAD = ['./', './zapis/', './profil/', './fotky/', './jak-to-funguje/', './spolecne.css', './spolecne.js', './config.js', './ikona-192.png', '../logo.png'];
 
 self.addEventListener('install', function (e) {

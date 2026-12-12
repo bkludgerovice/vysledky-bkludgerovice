@@ -530,3 +530,26 @@ Místo losování o sezónní cenu (20 účastí za rok, startovné) se losuje *
 3. V Nastavení smaž hodnoty `kral_ucasti` a `kral_km` (startovné) a smaž řádky `losovani_min_ucasti` a `losovani_cena` (už se nepoužívají).
 4. **Servis → Obnovit list Losování** – vznikne list Losování.
 5. Web: sloučit do `main`.
+
+## Fáze 12r – losování přes účasti NEBO body, 3 ceny, list Ceny
+
+Navazuje na 12q. Rozhodl David 12. 12. 2026.
+
+- **Do osudí** se dostane, kdo v kvartálu splní aspoň jednu podmínku: aspoň `losovani_kvartal_min` účastí (výchozí 9, běh i NW dohromady) **nebo** aspoň `losovani_kvartal_min_body` bodů získaných v kvartálu (nový klíč v Nastavení, sekce Odměny, výchozí 150; 0 = cesta přes body vypnutá). Každá splněná podmínka = **1 lístek**, obě = **2 lístky** (vyšší šance). Skrytí v žebříčku se počítají dál.
+- **Body za kvartál** (`spocitatHodnoceni_` → `kvartaly`): stejná pravidla jako body v žebříčku (účast, km, série, parťák, odznaky), do kvartálu podle data výběhu, kdy nárok vznikl. Bonus za sérii se počítá i za středy v kvartálu, když řada začala v minulém. Součet kvartálů = body celkem.
+- **List Ceny** (Servis → Založit / opravit strukturu): Kvartál (`2027-1`, sloupec je text) · Pořadí (1–3) · Cena · Partner · Odkaz (nepovinné, jen https) · Výherce ID · Výherce (jméno) (vzorec) · Vylosováno. Ceny vyplňuje admin ručně, výherce a datum zapíše losování. List je v zálohách (starší zálohy bez něj jdou obnovit).
+- **Losování** (menu Vylosovat výherce kvartálu): bere ceny z listu Ceny pro daný kvartál a losuje od 1. místa, vážené lístky, po výhře jdou z osudí všechny lístky výherce (jedna výhra na osobu). Bez cen v listu se zeptá jako dřív (počet cen + text). Opakované losování přepíše výsledek i zápis v listu Ceny. Jádro bez dialogů: `provestLosovani_`.
+- **List Losování:** u osudí navíc sloupce Body v kvartálu a Lístky, počet lístků. Připomínka adminovi uvádí lístky, obě podmínky a ceny (nebo upozorní, že v listu Ceny chybí).
+- **Web – žebříček:** podmínky obou cest a lístky, „Ty máš 6 z 9 účastí a 128 ze 150 bodů“, štítek 🎟 v osudí (🎟🎟 = 2 lístky), ceny kvartálu (1.–3. místo, kdo je věnoval, odkaz) – prázdný list = „Ceny pro … připravujeme“; po losování výherci u cen. Před startem losování ukáže ceny prvního kvartálu.
+- **Web – profil:** kartička **Losování X. čtvrtletí RRRR** jen na vlastním profilu (`behy-ja`): účasti X / 9 (chybí, kolik střed v kvartálu zbývá), body X / 150, lístky 0/1/2 s vysvětlením a jak body získat (hodnoty z Nastavení).
+- **Jak to funguje:** oddíl 5 – obě cesty do osudí, lístky, jedna výhra na osobu.
+- API: `?akce=zebricek` → `kvartal` má navíc `minBody` a `ceny` ([{p, c, pa, o}]); u lidí `q` (účasti), `qb` (body), `ql` (lístky) v aktuálním kvartálu; `losovani[k].x` = [{j, p, c, pa, o}] (výherce u ceny). `?akce=profil` → `losovani` ({k, nazev, mesice, pristi, min, minBody, n, b, l, zbyva, pravidla}). Žádné kontakty.
+- Testy: `test/losovani.test.js` (smyšlená jména), e2e kontroluje kartičku na vlastním a cizím profilu.
+
+### Nasazení
+
+1. Apps Script: nahraď **Losovani, Odznaky, Profil, Schema, Setup, Statistiky** (všech šest najednou – navzájem na sobě závisí) → uložit → **Nasadit → Spravovat nasazení → tužka → Nová verze**.
+2. V tabulce obnov stránku, pak **#BehyLudgery → Servis → Založit / opravit strukturu** (vznikne list **Ceny** a do Nastavení přibude `losovani_kvartal_min_body` = 150).
+3. Do listu Ceny vyplň ceny kvartálu (např. `2027-1`, pořadí 1–3, cena, partner, odkaz).
+4. **Servis → Obnovit list Losování** (nové sloupce Body v kvartálu a Lístky).
+5. Kontrola: stránka `/behyludgery/kontrola/` musí být zelená. Web: sloučit do `main` (jen s Davidovým OK).

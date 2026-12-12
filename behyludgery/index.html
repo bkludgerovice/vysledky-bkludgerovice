@@ -103,7 +103,7 @@ details.etapyBox summary{cursor:pointer;font-weight:700;min-height:44px;display:
 /* žebříček */
 .odmena{font-size:15px;background:var(--soft);border-radius:10px;padding:8px 12px;margin-bottom:10px}
 .odmena p{margin:0}.odmena p+p{margin-top:6px}
-.odmena .partneri a{color:var(--red);font-weight:700}
+.odmena .partneri a,.odmena .ceny a{color:var(--red);font-weight:700}
 ol.zeb{list-style:none;margin:0;padding:0}
 ol.zeb li{display:grid;grid-template-columns:40px 36px 1fr auto;gap:4px 10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
 ol.zeb li:first-child{border-top:0}
@@ -360,6 +360,26 @@ footer a{color:inherit}
     return o;
   }
 
+  /** Ceny kvartálu jako odstavec: „1. místo: Cena (Partner)“; po losování i s výhercem (vysledek = nadpis). */
+  function cenyOdstavec(ceny, vysledek, nazev) {
+    var p = el('p', 'ceny');
+    if (!ceny.length) { p.textContent = '🎁 Ceny pro ' + nazev + ' připravujeme.'; return p; }
+    p.appendChild(document.createTextNode(vysledek ? '🎉 Vylosováno za ' + vysledek + ': ' : '🎁 Ceny za ' + nazev + ': '));
+    ceny.forEach(function (c, i) {
+      p.appendChild(document.createElement('br'));
+      p.appendChild(el('b', '', c.p + '. místo'));
+      p.appendChild(document.createTextNode(': ' + c.c));
+      if (c.pa) {
+        p.appendChild(document.createTextNode(' (věnuje '));
+        if (/^https?:\/\//.test(c.o || '')) { var a = el('a', '', c.pa); a.href = c.o; a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a); }
+        else p.appendChild(document.createTextNode(c.pa));
+        p.appendChild(document.createTextNode(')'));
+      }
+      if (c.j) { p.appendChild(document.createTextNode(' → ')); p.appendChild(el('b', '', c.j)); }
+    });
+    return p;
+  }
+
   function vykreslitZebricek() {
     var rok = filtr.sezona, ol = $('zebricek'), kv = D.kvartal;
     $('zebNadpis').textContent = rok === 'vse' ? 'Celkem od roku 2023' : 'Sezóna ' + rok;
@@ -402,7 +422,7 @@ footer a{color:inherit}
       }
       if (jeJa) jm.appendChild(el('span', 'stitek', 'ty'));
       if (rok !== 'vse' && x.h.prvni === +rok) jm.appendChild(el('span', 'stitek', 'nově'));
-      if (rok === D.rok && kv && kv.k && x.l.q >= kv.min) jm.appendChild(el('span', 'stitek', '🎟 v osudí'));
+      if (rok === D.rok && kv && kv.k && (x.l.ql || 0) >= 1) jm.appendChild(el('span', 'stitek', x.l.ql > 1 ? '🎟🎟 v osudí' : '🎟 v osudí'));
       var pod = [];
       if (klic !== 'n') pod.push(x.h.n + ' ' + ucastiSlovo(x.h.n));
       if (klic !== 'km') pod.push((x.h.odhad >= x.h.km && x.h.km > 0 ? '≈ ' : '') + fmt(x.h.km) + ' km');
@@ -431,23 +451,30 @@ footer a{color:inherit}
       else if (klic === 's' && od.nejdelsi_serie) text = '🏆 Nejdelší série v sezóně: ' + od.nejdelsi_serie + '.';
       if (text) boxRadky.push(el('p', '', text));
     }
-    // Kvartální losování: aktuální osudí, výsledky kvartálů vybrané sezóny (nejnovější nahoře) a výzva pro partnery.
+    // Kvartální losování: podmínky, ceny kvartálu, aktuální osudí, výsledky kvartálů vybrané sezóny (nejnovější nahoře) a výzva pro partnery.
     if (rok === D.rok && kv) {
-      if (kv.pristi) boxRadky.push(el('p', '', '🎟 Každé čtvrtletí losujeme o ceny. V osudí je každý, kdo má v kvartálu aspoň ' + kv.min + ' ' + ucastiSlovo(kv.min) +
-        ' (běh i NW dohromady). První losování bude za ' + kv.pristi.nazev + ' (' + kv.pristi.mesice + ').'));
+      var podm = 'aspoň ' + kv.min + ' ' + ucastiSlovo(kv.min) + ' (běh i NW dohromady)' + (kv.minBody ? ', nebo aspoň ' + fmt(kv.minBody, 0) + ' bodů získaných v kvartálu' : '');
+      var lis = kv.minBody ? ' Každá splněná podmínka = 1 lístek, obě = 2 lístky a vyšší šance.' : '';
+      if (kv.pristi) boxRadky.push(el('p', '', '🎟 Každé čtvrtletí losujeme o 3 ceny. Do osudí se dostane každý, kdo má v kvartálu ' + podm + '.' + lis +
+        ' První losování bude za ' + kv.pristi.nazev + ' (' + kv.pristi.mesice + ').'));
       else {
-        var t = '🎟 Losování o ceny za ' + kv.nazev + ' (' + kv.mesice + '): v osudí je každý, kdo má v kvartálu aspoň ' + kv.min + ' ' + ucastiSlovo(kv.min) +
-          ' (běh i NW dohromady). Teď ' + (kv.n === 1 ? 'je v osudí 1 člověk' : kv.n >= 2 && kv.n <= 4 ? 'jsou v osudí ' + kv.n + ' lidé' : 'je v osudí ' + (kv.n || 0) + ' lidí') + '.';
+        var t = '🎟 Losování o ceny za ' + kv.nazev + ' (' + kv.mesice + '): v osudí je každý, kdo má v kvartálu ' + podm + '.' + lis +
+          ' Teď ' + (kv.n === 1 ? 'je v osudí 1 člověk' : kv.n >= 2 && kv.n <= 4 ? 'jsou v osudí ' + kv.n + ' lidé' : 'je v osudí ' + (kv.n || 0) + ' lidí') + '.';
         var mojeL = ja && (D.lide || []).filter(function (l) { return l.id === ja.id; })[0];
-        if (mojeL) t += (mojeL.q || 0) >= kv.min ? ' Ty už v osudí jsi!' : ' Ty máš ' + (mojeL.q || 0) + ' z ' + kv.min + '.';
+        if (mojeL) t += (mojeL.ql || 0) >= 1 ? ' Ty už v osudí jsi' + (mojeL.ql > 1 ? ' se 2 lístky!' : '!')
+          : ' Ty máš ' + (mojeL.q || 0) + ' z ' + kv.min + ' ' + ucastiSlovo(kv.min) + (kv.minBody ? ' a ' + fmt(mojeL.qb || 0, 0) + ' z ' + fmt(kv.minBody, 0) + ' bodů' : '') + '.';
         boxRadky.push(el('p', '', t));
       }
+      boxRadky.push(cenyOdstavec(kv.ceny || [], null, kv.pristi ? kv.pristi.nazev : kv.nazev));
     }
     var los = D.losovani || {};
     Object.keys(los).filter(function (k) { return rok !== 'vse' && k.split('-')[0] === String(rok); }).sort().reverse().forEach(function (k) {
-      var x = los[k];
-      boxRadky.push(el('p', '', '🎉 Losování za ' + x.nazev + (x.c ? ' o ' + x.c : '') + ': ' + x.v.join(', ') +
-        (x.n ? ' (v osudí ' + (x.n === 1 ? 'byl 1 člověk' : x.n <= 4 ? 'byli ' + x.n + ' lidé' : 'bylo ' + x.n + ' lidí') + ')' : '') + '. Gratulujeme!'));
+      var x = los[k], vOsudi = x.n ? ' (v osudí ' + (x.n === 1 ? 'byl 1 člověk' : x.n <= 4 ? 'byli ' + x.n + ' lidé' : 'bylo ' + x.n + ' lidí') + ')' : '';
+      if (x.x && x.x.length) {
+        var p = cenyOdstavec(x.x, x.nazev + vOsudi);
+        p.appendChild(document.createTextNode(' Gratulujeme!'));
+        boxRadky.push(p);
+      } else boxRadky.push(el('p', '', '🎉 Losování za ' + x.nazev + (x.c ? ' o ' + x.c : '') + ': ' + x.v.join(', ') + vOsudi + '. Gratulujeme!'));
     });
     if (rok === D.rok && kv) {
       if (/^(https?:|mailto:)/.test(D.partneri || '')) {

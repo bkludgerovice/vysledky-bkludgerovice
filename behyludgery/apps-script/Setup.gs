@@ -275,7 +275,8 @@ function vychoziNastaveni() {
     ['Odměny', 'kral_km', '', 'Odměna za nejvíc km v sezóně – zvlášť běh a NW. Prázdné = na webu se nezobrazí.'],
     ['Odměny', 'nejdelsi_serie', 'klubové triko', 'Nejdelší série v sezóně. PŘÍKLAD.'],
     ['Odměny', 'objev_sezony', 'klubová čelenka', 'Nejvíc účastí z těch, kdo v sezóně přišli poprvé. PŘÍKLAD.'],
-    ['Odměny', 'losovani_kvartal_min', '9', 'Kvartální losování o ceny: v osudí je každý, kdo má v kvartálu aspoň tolik účastí (běh i NW dohromady). Losuje se v menu #BehyLudgery → Vylosovat výherce kvartálu.'],
+    ['Odměny', 'losovani_kvartal_min', '9', 'Kvartální losování o ceny – 1. cesta do osudí: aspoň tolik účastí v kvartálu (běh i NW dohromady) = 1 lístek. Ceny se vyplňují v listu Ceny, losuje se v menu #BehyLudgery → Vylosovat výherce kvartálu.'],
+    ['Odměny', 'losovani_kvartal_min_body', '150', 'Kvartální losování – 2. cesta do osudí: aspoň tolik bodů získaných v kvartálu = 1 lístek. Kdo splní obě podmínky, má 2 lístky. 0 = cesta přes body vypnutá.'],
     ['Odměny', 'losovani_od', '2027', 'Od které sezóny (nebo kvartálu, např. 2027-2) se losuje. Dřív web jen oznámí první losování.'],
     ['Odměny', 'losovani_zapnuto', 'ano', 'ne = losování se na webu vůbec neukáže a nechodí připomínky.'],
     ['Odměny', 'partneri_odkaz', 'https://www.bkludgerovice.cz/kontakt/', 'Kam vede výzva „Chcete nás podpořit? Darujte ceny do losování“ v žebříčku. Prázdné = výzva se neukáže. Žádný osobní e-mail – web je veřejný.'],
@@ -502,4 +503,4 @@ function schvalitHosty() {
   ui.alert('Schváleno hostů: ' + cekaji.length + '. V žebříčku budou do pár minut.');
 }
 
-var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Setup'] = 'f9585384';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Setup'] = '80d9b7df';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js

@@ -129,6 +129,10 @@ const DOMA = { latitude: api.START.sirka + 0.05, longitude: api.START.delka, acc
     await p.waitForTimeout(800);
     const avatarSloupec = A.M.run('sloupce_(SCHEMA.clenove).avatar') + 1;
     assert(S('Členové', 2, avatarSloupec), 'avatar: v tabulce Členové je nový kód', S('Členové', 2, avatarSloupec));
+    // kartička „Losování X. čtvrtletí“ jen na vlastním profilu (Fáze 12r)
+    const losText = await p.textContent('#sLosovani');
+    assert(await p.isVisible('#sLosovani') && /Losování 1\. čtvrtletí 2027/.test(losText) && /Účasti: 0 \/ 9/.test(losText) && /Body: 0 \/ 150/.test(losText) && /přiveď kamaráda \(\+5 hned, \+20/.test(losText),
+      'losování: kartička na vlastním profilu (účasti, body, jak body získat)', losText);
 
     // cizí zařízení bez klíče: s klic_povinny = ano se avatar neuloží a hláška to řekne
     A.M.nastav('klic_povinny', 'ano');
@@ -136,6 +140,7 @@ const DOMA = { latitude: api.START.sirka + 0.05, longitude: api.START.delka, acc
     let pc = await ctxCizi.newPage();
     await pc.goto(W.url + '/behyludgery/profil/?id=M001');
     await pc.waitForSelector('#obsah:not([hidden])');
+    assert(!(await pc.isVisible('#sLosovani')), 'losování: cizí profil kartičku neukazuje');
     const btnAvatarVidet = await pc.isVisible('#btnAvatar');
     if (btnAvatarVidet) {
       await pc.click('#btnAvatar');

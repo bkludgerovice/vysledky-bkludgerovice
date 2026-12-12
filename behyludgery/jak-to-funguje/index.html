@@ -121,12 +121,19 @@
 
   <section class="card" id="losovani">
     <h2>5. Losování</h2>
-    <p>Šanci má každý, ne jen ti nejrychlejší. <b>Každé čtvrtletí losujeme o ceny.</b></p>
+    <p>Šanci má každý, ne jen ti nejrychlejší. <b>Každé čtvrtletí losujeme o 3 ceny</b> (1., 2. a 3. místo).</p>
     <ul>
-      <li>V osudí je každý, kdo má v kvartálu (leden–březen, duben–červen, červenec–září, říjen–prosinec) aspoň <b><span data-n="losovaniMin">9</span> účastí</b>. Běh i Nordic walking se počítají dohromady.</li>
-      <li>Kolik účastí máš v aktuálním kvartálu, uvidíš v žebříčku. Jakmile jsi v osudí, svítí u tebe štítek 🎟 v osudí.</li>
-      <li>Losujeme po skončení kvartálu, aby se stihly doplnit dodatečné zápisy. Výherce ukážeme v žebříčku u dané sezóny i s tím, kolik lidí bylo v osudí.</li>
-      <li>Ceny se mohou kvartál od kvartálu lišit, oznámíme je včas. První losování bude za 1. čtvrtletí 2027.</li>
+      <li>Do osudí se dostaneš dvěma cestami. Stačí splnit <b>aspoň jednu</b> za kvartál (leden–březen, duben–červen, červenec–září, říjen–prosinec):
+        <ol>
+          <li><b>Účasti:</b> aspoň <b><span data-n="losovaniMin">9</span> účastí</b> v kvartálu. Běh i Nordic walking se počítají dohromady.</li>
+          <li><b>Body:</b> aspoň <b><span data-n="losovaniMinBody">150</span> bodů</b> získaných v kvartálu. Počítají se stejně jako v žebříčku: účast, kilometry, série, přivedený kamarád i odznaky.</li>
+        </ol>
+      </li>
+      <li><b>Lístky:</b> každá splněná podmínka = 1 lístek v osudí. Kdo splní obě, má <b>2 lístky</b> a tím dvojnásobnou šanci.</li>
+      <li>Každý může za kvartál vyhrát jen jednou. Losujeme od 1. místa a po výhře jdou z osudí všechny lístky výherce.</li>
+      <li>Kolik máš účastí a bodů v aktuálním kvartálu a co ti chybí, uvidíš na svém profilu. V žebříčku u tebe svítí štítek 🎟 v osudí.</li>
+      <li>Losujeme po skončení kvartálu, aby se stihly doplnit dodatečné zápisy. Ceny kvartálu i s tím, kdo je věnoval, a po losování i výherce ukážeme v žebříčku.</li>
+      <li>Ceny se mohou kvartál od kvartálu lišit. První losování bude za 1. čtvrtletí 2027.</li>
       <li>I kdo není veřejně v žebříčku, je v osudí. Když vyhraje, ukážeme jen „vylosovaný člen“.</li>
     </ul>
     <p>🤝 <b>Chcete nás podpořit?</b> <a href="https://www.bkludgerovice.cz/kontakt/" target="_blank" rel="noopener">Darujte ceny do losování.</a> Rádi vás jako partnera zmíníme.</p>
@@ -180,6 +187,7 @@
     var p = D.pravidla || {};
     ['ucast', 'km', 'serieOd', 'serieBonus', 'parta', 'partaPrvni'].forEach(function (k) { nastavit(k, p[k]); });
     if (D.losovaniMin) nastavit('losovaniMin', D.losovaniMin);
+    if (D.kvartal && D.kvartal.minBody) nastavit('losovaniMinBody', D.kvartal.minBody);
     if (D.urovne && D.urovne.length) {
       var t = document.getElementById('urovne'); t.innerHTML = '';
       D.urovne.forEach(function (u) {

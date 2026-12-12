@@ -16,6 +16,10 @@
 <link rel="stylesheet" href="../spolecne.css?v=12p">
 <link rel="stylesheet" href="../cesta.css">
 <style>
+.losKarta .losStav{font-size:17px;font-weight:600;margin:0 0 10px}
+.losKarta .losRadek{margin-top:10px;font-size:15px}
+.losKarta .losRadek .bar{margin:4px 0 0;height:8px}
+.losKarta .losRadek b{color:var(--red)}
 .mojeCesta .cStav{font-size:17px;font-weight:600;margin:0 0 4px}
 .mojeCesta .cStav b{color:var(--red)}
 .mojeCesta .cZaj{font-size:15px;color:var(--muted);margin:0 0 10px}
@@ -153,6 +157,16 @@ td.r,th.r{text-align:right}
       <div><b class="num" id="tNejdelsi"></b><span>nejdelší série</span></div>
     </div>
 
+    <section class="card losKarta" id="sLosovani" hidden>
+      <p class="kicker">🎟 Losování o ceny</p>
+      <h2 id="losNadpis"></h2>
+      <p class="losStav" id="losStav"></p>
+      <div class="losRadek"><span id="losUcastiText"></span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="losUcastiBar"><i></i></div></div>
+      <div class="losRadek" id="losBodyRadek"><span id="losBodyText"></span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="losBodyBar"><i></i></div></div>
+      <p class="muted" id="losJak" style="font-size:15px;margin:12px 0 0"></p>
+      <p class="muted" style="font-size:14px;margin:8px 0 0">Každá splněná podmínka = 1 lístek v osudí, obě = 2 lístky a dvojnásobná šance. Každý může vyhrát jen jednou. <a href="../jak-to-funguje/#losovani">Pravidla losování</a></p>
+    </section>
+
     <section class="card mojeCesta" id="sCesta" hidden>
       <p class="kicker" id="cKicker">Moje cesta</p>
       <h2 id="cNazev"></h2>
@@ -259,6 +273,32 @@ td.r,th.r{text-align:right}
     }).catch(function () {});
   }
 
+  /** Kartička „Losování X. čtvrtletí“ – jen na vlastním profilu: účasti a body do osudí, lístky a jak body získat. */
+  function vykreslitLosovani(jeJa) {
+    var L = P.losovani;
+    $('sLosovani').hidden = !(jeJa && L);
+    if (!jeJa || !L) return;
+    var stred = function (n) { return n === 1 ? 'zbývá 1 středa' : n >= 2 && n <= 4 ? 'zbývají ' + n + ' středy' : 'zbývá ' + n + ' střed'; };
+    var radek = function (idT, idB, ma, cil, slovo, dodatek) {
+      var t = $(idT); t.textContent = '';
+      t.appendChild(el('b', '', slovo + ': ' + B.fmt(ma, 0) + ' / ' + B.fmt(cil, 0)));
+      t.appendChild(document.createTextNode(ma >= cil ? ' ✓ splněno' : ' – chybí ' + B.fmt(cil - ma, 0) + (dodatek || '')));
+      var pct = Math.max(2, Math.min(100, Math.round(ma / cil * 100)));
+      $(idB).setAttribute('aria-valuenow', pct); $(idB).firstChild.style.width = pct + '%';
+    };
+    $('losNadpis').textContent = 'Losování ' + L.nazev;
+    $('losStav').textContent = L.pristi ? 'Začínáme ' + L.mesice + ': počítat se bude od první středy kvartálu. Losujeme o 3 ceny.'
+      : L.l >= 2 ? 'Jsi v osudí se 2 lístky – máš dvojnásobnou šanci! 🎉'
+      : L.l === 1 ? 'Jsi v osudí s 1 lístkem. ' + (L.minBody ? 'Splň i druhou podmínku a budeš mít 2 lístky.' : '')
+      : 'Zatím nejsi v osudí. Stačí splnit ' + (L.minBody ? 'jednu z podmínek.' : 'podmínku účastí.');
+    radek('losUcastiText', 'losUcastiBar', L.n, L.min, 'Účasti', ' (v kvartálu ' + stred(L.zbyva) + ')');
+    $('losBodyRadek').hidden = !L.minBody;
+    if (L.minBody) radek('losBodyText', 'losBodyBar', L.b, L.minBody, 'Body');
+    var r = L.pravidla || {};
+    $('losJak').textContent = 'Jak body získat: přijď (+' + B.fmt(r.ucast, 0) + '), doplň km z hodinek (+' + B.fmt(r.km, 1) + ' za km), nevynech středu (od ' +
+      r.serieOd + '. v řadě +' + B.fmt(r.serieBonus, 0) + '), přiveď kamaráda (+' + B.fmt(r.partaPrvni, 0) + ' hned, +' + B.fmt(r.parta, 0) + ' po jeho 3. účasti).';
+  }
+
   function vykreslit() {
     var c = P.clen, jeJa = ja && ja.id === c.id;
     document.title = c.jmeno + ' – #BehyLudgery';
@@ -279,6 +319,7 @@ td.r,th.r{text-align:right}
     $('jsiToTy').hidden = mojeZarizeni || (!!ja && !jeJa);   // cizí profil u zapamatovaného člověka: nic neukazovat
 
     vykreslitCestu();
+    vykreslitLosovani(jeJa);
     pripravitShrnuti();
     $('tUcasti').textContent = P.celkem.n; $('tUcastiS').textContent = B.slovo(P.celkem.n, 'účast', 'účasti', 'účastí');
     $('tKm').textContent = (P.celkem.kmOdhad >= P.celkem.km && P.celkem.km ? '≈ ' : '') + B.fmt(P.celkem.km, 0);

@@ -31,7 +31,7 @@ function datumText_(d) { return Utilities.formatDate(d, 'Europe/Prague', 'd. M. 
 function profil_(clenId, ted) {
   var d = nacistData_(ted), clen = d.cil(String(clenId || '').trim());
   if (!clen || !verejny_(clen)) return { ok: false, kod: 'neznamy_clen', zprava: 'Tenhle profil neexistuje.' };
-  var hod = spocitatHodnoceni_(d), h = hod.lide[clen.id], kat = katalogOdznaku_(hod.odznaky);
+  var hod = hodnoceni_(d), h = hod.lide[clen.id], kat = katalogOdznaku_(hod.odznaky);
   var o = osobniStatistika_(clen.id, ted, d), rok = +Utilities.formatDate(ted, 'Europe/Prague', 'yyyy');
   var popsat = function (x) { var k = kat[x.kod] || [x.kod, '🏅', '']; return { kod: x.kod, nazev: k[0], ikona: k[1], popis: k[2], cislo: x.cislo }; };
 
@@ -60,7 +60,8 @@ function profil_(clenId, ted) {
     odznaky: h ? h.odznaky.map(popsat).reverse() : [],
     blizko: h ? h.blizko.map(function (x) { var p = popsat(x); p.ma = x.ma; p.cil = x.cil; return p; }) : [],
     ucasti: ucasti,
-    shrnuti: shrnutiClena_(clen.id, d, h, popsat, ted)
+    shrnuti: shrnutiClena_(clen.id, d, h, popsat, ted),
+    losovani: losovaniProClena_(clen.id, d, ted)   // kartička „Losování X. čtvrtletí“ (web ji ukáže jen tomu, komu profil patří)
   };
 }
 
@@ -383,4 +384,4 @@ function trenerOdebrat_(p, test) {
   } finally { lock.releaseLock(); }
 }
 
-var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Profil'] = 'a6bc4dd7';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js
+var VERZE_SOUBORU_ = VERZE_SOUBORU_ || {}; VERZE_SOUBORU_['Profil'] = 'c356a041';   // otisk souboru pro kontrolu nasazení – needitovat, přepíše ho test/verze.js
