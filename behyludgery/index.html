@@ -191,6 +191,17 @@ footer a{color:inherit}
 .shrnuti .roky{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .shrnuti .roky button{border:0;border-radius:999px;min-height:36px;padding:0 14px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .shrnuti .roky button[aria-pressed="true"]{background:#fff;color:#b3121b}
+.uvod{padding-top:14px}
+.uvod summary{cursor:pointer;list-style:none;min-height:28px;display:flex;align-items:center}
+.uvod summary::-webkit-details-marker{display:none}
+.uvod summary .kicker{margin:0}
+.uvod summary::after{content:"▾";margin-left:8px;color:var(--red);font-weight:700}
+.uvod details:not([open]) summary::after{content:"▸"}
+.uvod h2{margin:4px 0 8px}
+.uvod p{margin:0 0 8px}
+.uvod .ua{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.uvod .tl{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;text-decoration:none}
+.uvod .tl.hl{background:var(--red);border-color:var(--red);color:#fff}
 .plocha{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .plocha img{width:44px;height:44px;border-radius:10px;flex:none}
 .plocha .pt{flex:1 1 200px;margin:0}
@@ -221,6 +232,15 @@ footer a{color:inherit}
 </header>
 
 <main id="obsah">
+  <section class="card uvod">
+    <details id="uvod" open>
+      <summary><span class="kicker">Co je #BehyLudgery?</span></summary>
+      <h2>Každou středu spolu. Nejde o rychlost, jde o to přijít.</h2>
+      <p>#BehyLudgery jsou společné středeční výběhy BK Ludgeřovice. Běh i Nordic walking, pro členy i hosty, každý svým tempem. Nordic walking startuje v 17:00, běh v 17:30.</p>
+      <p>U kontejneru se zapíšeš přes QR kód a aplikace ti počítá účasti, kilometry, série, body a odznaky. Každé čtvrtletí losujeme o ceny.</p>
+    </details>
+    <div class="ua"><a class="tl hl" href="jak-to-funguje/">Jak to funguje</a><a class="tl" href="https://mapy.com/s/hatevabuse" target="_blank" rel="noopener">Místo startu</a></div>
+  </section>
   <section class="card plocha" id="plocha" hidden>
     <img src="ikona-192.png" alt="">
     <p class="pt"><b>Měj #BehyLudgery na ploše</b><span id="plochaText">Ve středu se pak zapíšeš jedním klepnutím.</span></p>
@@ -338,6 +358,7 @@ footer a{color:inherit}
   var $ = function (id) { return document.getElementById(id); };
   var ja = null;
   try { ja = JSON.parse(localStorage.getItem('behy-ja') || 'null'); } catch (e) {}
+  if (ja && $('uvod')) $('uvod').open = false;   // kdo se už zapsal, vidí úvod sbalený (tlačítka zůstávají)
   var D = null, filtr = { sezona: null, akt: 'vse', podle: 'n' }, vse = false, TOP = 15;
 
   var fmt = function (x, des) { return Number(x || 0).toLocaleString('cs-CZ', { maximumFractionDigits: des == null ? 1 : des }); };
